@@ -299,6 +299,37 @@ const loadFromIDB = async (key) => {
 // 3. MAIN APPLICATION COMPONENT
 // ============================================================================
 
+function AnimatedStatNumber({ value }: { value: number }) {
+  const [display, setDisplay] = React.useState(0);
+  const prevRef = React.useRef(0);
+
+  React.useEffect(() => {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      setDisplay(value);
+      prevRef.current = value;
+      return;
+    }
+    const from = prevRef.current;
+    const duration = 680;
+    const start = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (progress < 1) rafId = requestAnimationFrame(step);
+      else prevRef.current = value;
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [value]);
+
+  return <>{display}</>;
+}
+
 function Phase1AppInner() {
   // Core Navigation & UI State
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -1058,7 +1089,7 @@ function Phase1AppInner() {
           </header>
 
           {/* DYNAMIC MODULE CONTENT */}
-          <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-8 relative z-10">
+          <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 lg:pb-8 relative z-10">
 
             {/* ============================================================== */}
             {/* MODULE 1: STATISTIK UTAMA + JADUAL BULAN SEMASA AUTO-SLIDE     */}
@@ -1066,8 +1097,8 @@ function Phase1AppInner() {
             {activeTab === 'dashboard' && (
               <div className="space-y-4 sm:space-y-5 terra-animate-in">
                 {/* 1. Bar Ringkas Atas + Butang Tambah Pantas */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex items-center justify-end lg:justify-between gap-3">
+                  <div className="hidden lg:block min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7C4A2D] dark:text-[#C98A55] truncate">
                       {currentState.name} • Kumpulan {currentState.group}
                     </p>
@@ -1143,7 +1174,11 @@ function Phase1AppInner() {
 
                 {/* Amaran Pertindihan (jika wujud) */}
                 {conflicts.length > 0 && (
-                  <div className="terra-card px-4 py-2.5 flex items-center justify-between gap-3 border-l-4" style={{ borderLeftColor: '#CB8654' }}>
+                  <div
+                    onClick={() => setActiveTab('reminders')}
+                    className="terra-card px-4 py-2.5 flex items-center justify-between gap-3 border-l-4 cursor-pointer"
+                    style={{ borderLeftColor: '#CB8654' }}
+                  >
                     <div className="flex items-center gap-2 min-w-0">
                       <AlertTriangle className="w-4 h-4 text-[#CB8654] shrink-0" />
                       <p className="text-xs font-semibold truncate">
@@ -1152,8 +1187,8 @@ function Phase1AppInner() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setActiveTab('reminders')}
-                      className="text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); setActiveTab('reminders'); }}
+                      className="hidden lg:inline-flex text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
                     >
                       Semak
                     </button>
@@ -1215,10 +1250,10 @@ function Phase1AppInner() {
                             <Icon className="w-4 h-4" />
                           </span>
                         </div>
-                        <p className="text-2xl sm:text-3xl font-extrabold tracking-tight terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
-                          {stat.val}
+                        <p className="takwim-sf-display text-[40px] lg:text-3xl font-bold tracking-[-0.03em] terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
+                          <AnimatedStatNumber value={Number(stat.val) || 0} />
                         </p>
-                        <p className="text-[11px] mt-1.5 truncate" style={{ color: 'var(--terra-muted)' }}>
+                        <p className="hidden lg:block text-[11px] mt-1.5 truncate" style={{ color: 'var(--terra-muted)' }}>
                           {stat.sub}
                         </p>
                       </button>
@@ -1228,14 +1263,17 @@ function Phase1AppInner() {
 
                 {/* Jalur Ringkas Tarikh Gaji Seterusnya (SPANM) */}
                 {showPaydays && nextPayday && (
-                  <div className="terra-card px-4 py-3 flex items-center justify-between gap-3">
+                  <div
+                    onClick={() => setDayDrawerDate(nextPayday.date)}
+                    className="terra-card px-4 py-3 flex items-center justify-between gap-3 cursor-pointer"
+                  >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="w-8 h-8 rounded-xl bg-[#5B7C6A]/15 text-[#5B7C6A] inline-flex items-center justify-center shrink-0">
                         <Wallet className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--terra-muted)' }}>
-                          Tarikh Gaji Seterusnya (SPANM)
+                          Tarikh Gaji Seterusnya<span className="hidden lg:inline"> (SPANM)</span>
                         </p>
                         <p className="text-xs sm:text-sm font-bold truncate terra-tabular" style={{ color: 'var(--terra-text)' }}>
                           {formatDisplayDate(nextPayday.date)} ({nextPayday.month})
@@ -1244,8 +1282,8 @@ function Phase1AppInner() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setDayDrawerDate(nextPayday.date)}
-                      className="text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); setDayDrawerDate(nextPayday.date); }}
+                      className="hidden lg:inline-flex text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
                     >
                       Lihat
                     </button>

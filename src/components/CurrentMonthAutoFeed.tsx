@@ -182,7 +182,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#7C4A2D]" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-sm sm:text-base font-bold tracking-tight truncate" style={{ color: 'var(--terra-text)' }}>
+            <h2 className="takwim-sf-display text-sm sm:text-base font-bold tracking-tight truncate" style={{ color: 'var(--terra-text)' }}>
               Jadual Bulan Semasa
             </h2>
             <div className="flex items-center gap-1 mt-0.5">
@@ -213,7 +213,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
           {monthItems.length > 1 && (
             <>
               <span
-                className="text-[11px] font-bold px-2 py-1 rounded-full terra-tabular"
+                className="hidden lg:inline-flex text-[11px] font-bold px-2 py-1 rounded-full terra-tabular"
                 style={{
                   backgroundColor: 'var(--terra-surface-2)',
                   color: 'var(--terra-muted)',

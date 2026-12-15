@@ -385,3 +385,176 @@ body {
     display: none !important;
   }
 }
+/* SF Pro Tokens & Mobile Dashboard TERRA Retro-Futuristic Refinements */
+:root {
+  --terra-font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --terra-font-ui: 'SF Pro Text', 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.takwim-sf-display {
+  font-family: var(--terra-font-display);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --terra-grid: rgba(124, 74, 45, 0.085);
+    --terra-grid-major: rgba(182, 81, 72, 0.14);
+  }
+
+  :root.dark,
+  .dark {
+    --terra-grid: rgba(223, 155, 128, 0.09);
+    --terra-grid-major: rgba(223, 155, 128, 0.16);
+  }
+
+  .terra-shell,
+  .terra-shell button,
+  .terra-shell input,
+  .terra-shell select,
+  .terra-shell textarea {
+    font-family: var(--terra-font-ui) !important;
+  }
+
+  /* Geometric grid lebih jelas tetapi kekal lembut di belakang kad */
+  .terra-grid-bg {
+    opacity: 0.95 !important;
+    background-image:
+      linear-gradient(to right, var(--terra-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--terra-grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--terra-grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--terra-grid-major) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    mask-image: radial-gradient(ellipse 110% 85% at 50% 20%, #000 45%, transparent 100%) !important;
+    -webkit-mask-image: radial-gradient(ellipse 110% 85% at 50% 20%, #000 45%, transparent 100%) !important;
+  }
+
+  /* Floating horizontal navigation tanpa bar atau container */
+  .takwim-float-nav {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .takwim-float-item {
+    position: relative;
+    color: var(--terra-muted);
+    transition: color 180ms ease, transform 180ms var(--terra-ease);
+  }
+
+  .takwim-float-item[data-active="true"] {
+    color: var(--terra-primary);
+  }
+
+  .takwim-float-indicator {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 9999px;
+    background: var(--terra-grad-primary);
+    box-shadow: 0 0 10px var(--terra-glow);
+    transform: scaleX(0);
+    transition: transform 240ms var(--terra-ease);
+  }
+
+  .takwim-float-item[data-active="true"] .takwim-float-indicator {
+    transform: scaleX(1);
+  }
+}
+
+/* ============================================================================
+   TAKWIMMY MOBILE DASHBOARD TERRA PATCH (Mobile < 1024px sahaja)
+   ============================================================================ */
+:root {
+  --terra-font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --terra-font-ui: 'SF Pro Text', 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.takwim-sf-display {
+  font-family: var(--terra-font-display);
+}
+
+.terra-shell select.takwim-state-select,
+.terra-shell select.takwim-state-select:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --terra-grid: rgba(124, 74, 45, 0.085);
+    --terra-grid-major: rgba(182, 81, 72, 0.14);
+  }
+
+  :root.dark,
+  .dark {
+    --terra-grid: rgba(223, 155, 128, 0.09);
+    --terra-grid-major: rgba(223, 155, 128, 0.16);
+  }
+
+  .terra-shell,
+  .terra-shell button,
+  .terra-shell input,
+  .terra-shell select,
+  .terra-shell textarea {
+    font-family: var(--terra-font-ui) !important;
+  }
+
+  .terra-grid-bg {
+    opacity: 0.95 !important;
+    background-image:
+      linear-gradient(to right, var(--terra-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--terra-grid) 1px, transparent 1px),
+      linear-gradient(to right, var(--terra-grid-major) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--terra-grid-major) 1px, transparent 1px);
+    background-size: 24px 24px, 24px 24px, 96px 96px, 96px 96px;
+    mask-image: radial-gradient(ellipse 110% 85% at 50% 20%, #000 45%, transparent 100%) !important;
+    -webkit-mask-image: radial-gradient(ellipse 110% 85% at 50% 20%, #000 45%, transparent 100%) !important;
+  }
+
+  .takwim-float-nav {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .takwim-float-item {
+    position: relative;
+    color: var(--terra-muted);
+    transition: color 180ms ease, transform 180ms var(--terra-ease);
+  }
+
+  .takwim-float-item[data-active="true"] {
+    color: var(--terra-primary);
+  }
+
+  .takwim-float-indicator {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 0;
+    height: 2.5px;
+    border-radius: 9999px;
+    background: var(--terra-grad-primary);
+    box-shadow: 0 0 10px var(--terra-glow);
+    transform: scaleX(0);
+    transition: transform 240ms var(--terra-ease);
+  }
+
+  .takwim-float-item[data-active="true"] .takwim-float-indicator {
+    transform: scaleX(1);
+  }
+
+  .takwim-fab-theme {
+    background-color: var(--terra-surface-glass);
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    border: 1px solid var(--terra-border-strong);
+    box-shadow: var(--terra-shadow-md), 0 0 18px -4px var(--terra-glow);
+  }
+}

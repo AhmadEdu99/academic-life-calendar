@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alc-malaysia-pwa-v1';
+const CACHE_NAME = 'alc-malaysia-pwa-v3';
 const CORE_SHELL = [
   '/',
   '/index.html',
@@ -47,6 +47,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/src/') || url.pathname.startsWith('/@') || url.pathname.startsWith('/node_modules/')) return;
 
   // Navigasi halaman: cuba rangkaian dahulu (supaya kemas kini Vercel sentiasa segar), jatuh ke cache bila luar talian
   if (req.mode === 'navigate') {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BarChart3,
   Bell,
@@ -52,17 +52,7 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
   onToggleDarkMode,
   unreadReminders,
 }) => {
-  const [isPinned, setIsPinned] = useState(false);
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setIsPinned(window.scrollY > 38);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (activeBtnRef.current) {
@@ -76,79 +66,45 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
 
   return (
     <>
-      <div
-        className="lg:hidden px-4 pt-3.5 pb-2 flex items-center justify-between gap-2"
-        style={{ backgroundColor: 'var(--terra-bg)' }}
-      >
+      <div className="lg:hidden px-4 pt-6 pb-2 relative z-20 text-center">
         <button
           type="button"
           onClick={() => onSelectTab('dashboard')}
-          className="inline-flex items-baseline select-none cursor-pointer"
+          className="inline-flex items-baseline justify-center select-none cursor-pointer"
           aria-label="TakwimMY Utama"
         >
-          <span className="text-[24px] font-black leading-none tracking-[-0.055em]">
-            <span className="text-[#7C4A2D] dark:text-[#C98A55]">Takwim</span>
-            <span className="text-[#111111] dark:text-[#F4F5F7]">MY</span>
+          <span className="takwim-sf-display text-[34px] font-bold leading-none tracking-[-0.04em]">
+            <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
+            <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
           </span>
         </button>
 
-        <div className="flex items-center gap-1.5">
-          <label
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-[11px] font-semibold max-w-[138px]"
-            style={{
-              backgroundColor: 'var(--terra-surface)',
-              borderColor: 'var(--terra-border)',
-              color: 'var(--terra-text)',
-            }}
+        <div className="mt-2 flex items-center justify-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5 shrink-0 text-[#B65148] dark:text-[#DF9B80]" />
+          <select
+            value={selectedStateId}
+            onChange={(e) => onSelectState(e.target.value)}
+            aria-label="Pilih Negeri"
+            className="takwim-state-select bg-transparent border-0 p-0 text-[13px] font-medium tracking-[-0.01em] text-[#4B4F56] dark:text-[#D1D5DB] focus:outline-none focus:ring-0 cursor-pointer"
           >
-            <MapPin className="w-3 h-3 shrink-0 text-[#7C4A2D] dark:text-[#C98A55]" />
-            <select
-              value={selectedStateId}
-              onChange={(e) => onSelectState(e.target.value)}
-              aria-label="Pilih Negeri"
-              className="bg-transparent outline-none truncate text-[11px] font-semibold pr-0.5 cursor-pointer"
-            >
-              {states.map((st) => (
-                <option key={st.id} value={st.id} className="text-black">
-                  {st.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button
-            type="button"
-            onClick={onToggleDarkMode}
-            aria-label="Tukar Tema"
-            className="w-8 h-8 rounded-full border inline-flex items-center justify-center cursor-pointer transition"
-            style={{
-              backgroundColor: 'var(--terra-surface)',
-              borderColor: 'var(--terra-border)',
-              color: 'var(--terra-text)',
-            }}
-          >
-            {darkMode ? <Sun className="w-3.5 h-3.5 text-[#DF9B80]" /> : <Moon className="w-3.5 h-3.5 text-[#7C4A2D]" />}
-          </button>
+            {states.map((st) => (
+              <option
+                key={st.id}
+                value={st.id}
+                className="bg-white text-[#1D1D1F] dark:bg-[#1E2026] dark:text-[#F4F5F7]"
+              >
+                {st.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       <nav
         aria-label="Navigasi Fungsi TakwimMY"
-        className={`lg:hidden sticky top-0 z-30 transition-all duration-200 ${
-          isPinned
-            ? 'backdrop-blur-xl shadow-sm border-b'
-            : 'border-b border-transparent'
-        }`}
-        style={{
-          backgroundColor: isPinned
-            ? darkMode
-              ? 'rgba(20, 22, 27, 0.88)'
-              : 'rgba(248, 246, 242, 0.90)'
-            : 'var(--terra-bg)',
-          borderColor: isPinned ? 'var(--terra-border)' : 'transparent',
-        }}
+        className="lg:hidden sticky top-0 z-30 takwim-float-nav pt-1 pb-1"
       >
-        <div className="flex items-center gap-2 overflow-x-auto terra-no-scrollbar px-3.5 py-2.5 snap-x">
+        <div className="flex items-center gap-6 overflow-x-auto terra-no-scrollbar px-5 py-2 snap-x snap-mandatory touch-pan-x">
           {MOBILE_FUNCTION_BUBBLES.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -159,29 +115,42 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
                 key={item.id}
                 ref={isActive ? activeBtnRef : null}
                 type="button"
+                data-active={isActive}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className={`snap-start shrink-0 relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-all duration-200 cursor-pointer ${
-                  isActive
-                    ? 'bg-[#7C4A2D] text-white border-[#7C4A2D] shadow-md scale-[1.02]'
-                    : 'bg-white/90 dark:bg-[#1E2128] text-[#2D2A26] dark:text-[#E5E7EB] border-[#E5E1D8] dark:border-[#2E323C] hover:border-[#7C4A2D]/50'
-                }`}
+                className="takwim-float-item snap-center shrink-0 flex flex-col items-center gap-1 pb-2 text-[12px] font-semibold bg-transparent border-0 cursor-pointer"
               >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{item.label}</span>
-                {showDot && (
-                  <span
-                    className={`ml-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold inline-flex items-center justify-center terra-tabular ${
-                      isActive ? 'bg-white text-[#7C4A2D]' : 'bg-[#B65148] text-white'
+                <span className="relative">
+                  <Icon
+                    className={`w-[18px] h-[18px] transition-transform ${
+                      isActive ? 'scale-110' : ''
                     }`}
-                  >
-                    {unreadReminders}
-                  </span>
-                )}
+                  />
+                  {showDot && (
+                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#B65148]" />
+                  )}
+                </span>
+                <span className="whitespace-nowrap">{item.label}</span>
+                <span className="takwim-float-indicator" aria-hidden="true" />
               </button>
             );
           })}
         </div>
       </nav>
+
+      <button
+        type="button"
+        onClick={onToggleDarkMode}
+        aria-label={darkMode ? 'Tukar ke Mod Cerah' : 'Tukar ke Mod Gelap'}
+        className="lg:hidden fixed right-4 z-40 w-12 h-12 rounded-full inline-flex items-center justify-center cursor-pointer takwim-fab-theme print:hidden"
+        style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
+      >
+        {darkMode ? (
+          <Sun className="w-5 h-5 text-[#DF9B80]" />
+        ) : (
+          <Moon className="w-5 h-5 text-[#8C4730]" />
+        )}
+      </button>
     </>
   );
 };

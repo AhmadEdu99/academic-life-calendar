@@ -1,6 +1,17 @@
 export function registerPwaServiceWorker(): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
+  // Elak cache lama menyekat kemas kini semasa npm run dev
+  if (import.meta.env.DEV) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => reg.unregister());
+    });
+    if ('caches' in window) {
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+    }
+    return;
+  }
+
   const cacheLoadedAssets = (sw: ServiceWorker | null) => {
     if (!sw) return;
     const urls = new Set<string>(['/', '/index.html', '/manifest.webmanifest']);
@@ -23,9 +34,7 @@ export function registerPwaServiceWorker(): void {
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
       .then((reg) => {
-        if (reg.active) {
-          cacheLoadedAssets(reg.active);
-        }
+        if (reg.active) cacheLoadedAssets(reg.active);
         reg.addEventListener('updatefound', () => {
           const installing = reg.installing;
           if (!installing) return;
@@ -36,8 +45,6 @@ export function registerPwaServiceWorker(): void {
           });
         });
       })
-      .catch(() => {
-        // Senyap pada persekitaran dev/pratinjau yang menyekat SW
-      });
+      .catch(() => {});
   });
 }
