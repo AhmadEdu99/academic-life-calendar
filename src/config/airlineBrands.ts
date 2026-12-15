@@ -255,15 +255,16 @@ export function getAirlineUiTokens(airlineNameOrCode?: string | null): AirlineUi
 
   const bothLight = primaryLum > 0.45 && accentLum > 0.45;
   const headerText: '#FFFFFF' | '#1D1D1B' = bothLight ? '#1D1D1B' : '#FFFFFF';
-  const baseGradient = `linear-gradient(90deg, ${brand.primary} 0%, ${brand.accent} 100%)`;
+  // Kanan = Warna 1 (Primary, dominan ~64%), Kiri = Warna 2 (Accent, ~36%)
+  const baseGradient = `linear-gradient(90deg, ${brand.accent} 0%, ${brand.primary} 36%, ${brand.primary} 100%)`;
 
   let headerGradient = baseGradient;
   let headerTextShadow: string | undefined;
 
   if (!bothLight && (primaryLum > 0.45 || accentLum > 0.45)) {
-    const leftAlpha = primaryLum > 0.45 ? 0.34 : 0.04;
-    const rightAlpha = accentLum > 0.85 ? 0.42 : accentLum > 0.45 ? 0.28 : 0.05;
-    headerGradient = `linear-gradient(90deg, rgba(0, 0, 0, ${leftAlpha}) 0%, rgba(0, 0, 0, ${rightAlpha}) 100%), ${baseGradient}`;
+    const leftAlpha = accentLum > 0.85 ? 0.42 : accentLum > 0.45 ? 0.28 : 0.05;
+    const rightAlpha = primaryLum > 0.45 ? 0.34 : 0.04;
+    headerGradient = `linear-gradient(90deg, rgba(0, 0, 0, ${leftAlpha}) 0%, rgba(0, 0, 0, ${rightAlpha}) 36%, rgba(0, 0, 0, ${rightAlpha}) 100%), ${baseGradient}`;
     headerTextShadow = '0 1px 2px rgba(0, 0, 0, 0.28)';
   }
 

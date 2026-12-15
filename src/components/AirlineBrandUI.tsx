@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Search } from 'lucide-react';
 import { AIRLINE_BRANDS, getAirlineUiTokens } from '../config/airlineBrands';
 
 interface AirlineTicketIdentityProps {
@@ -11,7 +11,6 @@ export const AirlineTicketIdentity: React.FC<AirlineTicketIdentityProps> = ({ ai
 
   return (
     <span data-airline-identity="true" className="inline-flex items-center gap-2 min-w-0">
-      {/* Bekas Logo Jenama */}
       <span
         aria-hidden="true"
         style={{
@@ -28,7 +27,6 @@ export const AirlineTicketIdentity: React.FC<AirlineTicketIdentityProps> = ({ ai
         />
       </span>
 
-      {/* Lencana Nama Syarikat Penerbangan */}
       <span
         style={{
           backgroundColor: ui.badgeBg,
@@ -50,76 +48,117 @@ export const AirlineTicketIdentity: React.FC<AirlineTicketIdentityProps> = ({ ai
 
 interface AirlineBrandSelectProps {
   value: string;
-  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onChange: (e: { target: { value: string } }) => void;
   className?: string;
   required?: boolean;
+  placeholder?: string;
 }
 
+/**
+ * Carian & pilihan syarikat penerbangan yang bersih tanpa paparan tema warna airlines.
+ */
 export const AirlineBrandSelect: React.FC<AirlineBrandSelectProps> = ({
   value,
   onChange,
   className = '',
   required,
+  placeholder = 'Cari atau pilih syarikat penerbangan...',
 }) => {
-  const ui = getAirlineUiTokens(value);
-  const isKnown = AIRLINE_BRANDS.some(
-    (b) => b.name.toLowerCase() === (value || '').trim().toLowerCase()
-  );
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(value || '');
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setQuery(value || '');
+  }, [value]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return AIRLINE_BRANDS;
+    return AIRLINE_BRANDS.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        a.code.toLowerCase().includes(q) ||
+        a.aliases.some((al) => al.toLowerCase().includes(q))
+    );
+  }, [query]);
+
+  const emitChange = (nextVal: string) => {
+    onChange({ target: { value: nextVal } });
+  };
 
   return (
-    <div className="space-y-1.5">
+    <div ref={containerRef} className="relative">
       <div className="relative flex items-center">
-        {/* Pratonton Bekas Logo Warna Jenama */}
-        <span
-          aria-hidden="true"
-          style={{
-            backgroundColor: ui.logoBg,
-            color: ui.logoText,
-            boxShadow: `inset 0 0 0 1.5px ${ui.logoRing}`,
-          }}
-          className="pointer-events-none absolute left-2.5 z-10 inline-flex items-center justify-center w-6 h-6 rounded-lg text-[9.5px] font-extrabold tracking-[0.02em]"
-        >
-          {ui.brand.code}
-        </span>
-
-        <select
-          value={value}
-          onChange={onChange}
+        <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-3 pointer-events-none" />
+        <input
+          type="text"
+          value={query}
           required={required}
-          style={{ borderColor: value ? ui.cardBorder : undefined }}
-          className={`w-full appearance-none pl-11 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#232731] border border-black/[0.1] dark:border-white/[0.12] text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none cursor-pointer transition-colors ${className}`}
+          placeholder={placeholder}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            const v = e.target.value;
+            setQuery(v);
+            emitChange(v);
+            setOpen(true);
+          }}
+          className={`w-full pl-8 pr-8 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.06] dark:border-white/[0.08] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:outline-none focus:border-[#1D1D1F]/30 dark:focus:border-white/30 transition-colors ${className}`}
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Buka senarai syarikat penerbangan"
+          onClick={() => setOpen((prev) => !prev)}
+          className="absolute right-2.5 text-[#86868B] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer"
         >
-          <option value="" disabled>
-            Pilih Syarikat Penerbangan (40 pilihan)
-          </option>
-          {!isKnown && value?.trim() && (
-            <option value={value}>{value}</option>
-          )}
-          {AIRLINE_BRANDS.map((airline) => (
-            <option key={airline.id} value={airline.name} className="bg-white dark:bg-[#1E2026]">
-              {airline.name} ({airline.code})
-            </option>
-          ))}
-        </select>
-
-        <ChevronDown className="w-4 h-4 text-[#86868B] absolute right-3 pointer-events-none" />
+          <ChevronDown className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
       </div>
 
-      {/* Bar Mikro Identiti Warna Jenama */}
-      {value?.trim() && (
-        <div className="flex items-center justify-between px-1">
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[#6E6E73] dark:text-[#9CA3AF]">
-            <span
-              className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/15"
-              style={{ backgroundColor: ui.primary }}
-            />
-            <span
-              className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/15"
-              style={{ backgroundColor: ui.accent }}
-            />
-            <span>Tema {ui.brand.name}</span>
-          </span>
-          <span className="h-1 w-14 rounded-full overflow-hidden" style={{ background: ui.accentBar }} />
+      {open && (
+        <div className="absolute z-30 mt-1.5 w-full max-h-52 overflow-y-auto rounded-2xl bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] shadow-xl py-1">
+          {filtered.length > 0 ? (
+            filtered.map((airline) => {
+              const selected = airline.name.toLowerCase() === (value || '').trim().toLowerCase();
+              return (
+                <button
+                  key={airline.id}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    setQuery(airline.name);
+                    emitChange(airline.name);
+                    setOpen(false);
+                  }}
+                  className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                    selected
+                      ? 'bg-[#F2F3F6] dark:bg-[#2A2E38] font-bold text-[#1D1D1F] dark:text-white'
+                      : 'text-[#374151] dark:text-[#D1D5DB] hover:bg-[#F5F6F8] dark:hover:bg-[#272A32]'
+                  }`}
+                >
+                  <span className="truncate">{airline.name}</span>
+                  <span className="text-[10px] font-mono text-[#86868B] ml-2 shrink-0">
+                    {airline.code}
+                  </span>
+                </button>
+              );
+            })
+          ) : (
+            <div className="px-3 py-2.5 text-[11px] text-[#86868B]">
+              Guna nama &ldquo;{query.trim()}&rdquo;
+            </div>
+          )}
         </div>
       )}
     </div>
