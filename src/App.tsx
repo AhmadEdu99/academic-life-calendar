@@ -7,9 +7,12 @@ import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-stat
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
 import { TransferModalHost, openTransferModal } from './modules/calendar-transfer/TransferModal';
 import { TravelPlannerPanel } from './modules/life-travel';
+import { readFullBackupPayload, restoreFullBackupPayload } from './modules/calendar-transfer/backupRestore';
+import { buildIcsCalendarContent, extractPersonalItemsFromAppState } from './modules/calendar-transfer/icsGenerator';
 import {
   KPM_ACADEMIC_2027,
   PAYDAYS_2027,
+  getNextPayday,
   OFFICIAL_HOLIDAYS,
   formatDateISO,
   formatDisplayDate,
@@ -240,12 +243,19 @@ const saveToIDB = async (key, value) => {
       runSafeSchemaMigration(db);
     };
     return await new Promise((resolve) => {
+      req.onblocked = () => resolve(false);
       req.onsuccess = (e) => {
         const db = e.target.result;
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put(value, key);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(value, key);
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); resolve(false); };
+          tx.onabort = () => { db.close(); resolve(false); };
+        } catch {
+          db.close();
+          resolve(false);
+        }
       };
       req.onerror = () => resolve(false);
     });
@@ -263,12 +273,18 @@ const loadFromIDB = async (key) => {
       runSafeSchemaMigration(db);
     };
     return await new Promise((resolve) => {
+      req.onblocked = () => resolve(null);
       req.onsuccess = (e) => {
         const db = e.target.result;
-        const tx = db.transaction(IDB_STORE, 'readonly');
-        const getReq = tx.objectStore(IDB_STORE).get(key);
-        getReq.onsuccess = () => resolve(getReq.result || null);
-        getReq.onerror = () => resolve(null);
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const getReq = tx.objectStore(IDB_STORE).get(key);
+          getReq.onsuccess = () => { db.close(); resolve(getReq.result || null); };
+          getReq.onerror = () => { db.close(); resolve(null); };
+        } catch {
+          db.close();
+          resolve(null);
+        }
       };
       req.onerror = () => resolve(null);
     });
@@ -325,6 +341,7 @@ function Phase1AppInner() {
     { id: 'log-1', time: new Date().toLocaleTimeString('ms-MY'), action: 'Sistem dimulakan dengan data rasmi KPM 2027 & SPANM Bil. 5/2026.' }
   ]);
   const [idbStatus, setIdbStatus] = useState('Active');
+  const [isHydrated, setIsHydrated] = useState(false);
   const [toast, setToast] = useState(null);
 
   // Modals State
@@ -368,26 +385,31 @@ function Phase1AppInner() {
   // Load persisted data from IndexedDB on mount
   useEffect(() => {
     (async () => {
-      const saved = await loadFromIDB('alc_state_v1');
-      if (saved) {
-        if (saved.events) setEvents(saved.events);
-        if (saved.flights) setFlights(saved.flights);
-        if (saved.vacations) setVacations(saved.vacations);
-        if (saved.reminders) setReminders(saved.reminders);
-        if (saved.selectedStateId) setSelectedStateId(saved.selectedStateId);
-        setSelectedYear(2027);
-        if (typeof saved.darkMode === 'boolean') setDarkMode(saved.darkMode);
-        if (typeof saved.showPaydays === 'boolean') setShowPaydays(saved.showPaydays);
+      try {
+        const saved = await loadFromIDB('alc_state_v1');
+        if (saved) {
+          if (saved.events) setEvents(saved.events);
+          if (saved.flights) setFlights(saved.flights);
+          if (saved.vacations) setVacations(saved.vacations);
+          if (saved.reminders) setReminders(saved.reminders);
+          if (saved.selectedStateId) setSelectedStateId(saved.selectedStateId);
+          setSelectedYear(2027);
+          if (typeof saved.darkMode === 'boolean') setDarkMode(saved.darkMode);
+          if (typeof saved.showPaydays === 'boolean') setShowPaydays(saved.showPaydays);
+        }
+      } finally {
+        setIsHydrated(true);
       }
     })();
   }, []);
 
-  // Auto-save to IndexedDB whenever core state changes
+  // Auto-save to IndexedDB whenever core state changes (after initial hydration)
   useEffect(() => {
+    if (!isHydrated) return;
     saveToIDB('alc_state_v1', {
       events, flights, vacations, reminders, selectedStateId, selectedYear, darkMode, showPaydays
     }).then(ok => setIdbStatus(ok ? 'Synced (IndexedDB)' : 'In-Memory Mode'));
-  }, [events, flights, vacations, reminders, selectedStateId, selectedYear, darkMode, showPaydays]);
+  }, [isHydrated, events, flights, vacations, reminders, selectedStateId, selectedYear, darkMode, showPaydays]);
 
   // Sync calendar cursor year when selectedYear changes
   useEffect(() => {
@@ -400,6 +422,7 @@ function Phase1AppInner() {
   );
 
   const todayISO = useMemo(() => formatDateISO(new Date()), []);
+  const nextPayday = useMemo(() => getNextPayday(todayISO) || PAYDAYS_2027[0], [todayISO]);
 
   // ============================================================================
   // 4. MASTER UNIFIED CALENDAR ITEMS & CONFLICT DETECTION ENGINE
@@ -618,49 +641,66 @@ function Phase1AppInner() {
   };
 
   const handleExportICS = () => {
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Academic & Life Calendar//Malaysia Edition//MY',
-      'CALSCALE:GREGORIAN',
-    ];
-    masterItems.forEach(item => {
-      const dtStart = item.startDate.replace(/-/g, '');
-      const dtEnd = item.endDate.replace(/-/g, '');
-      lines.push('BEGIN:VEVENT');
-      lines.push(`UID:${item.id}@academiclifecalendar.my`);
-      lines.push(`DTSTART;VALUE=DATE:${dtStart}`);
-      lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
-      lines.push(`SUMMARY:${item.title}`);
-      lines.push(`DESCRIPTION:${(item.notes || '').replace(/\n/g, ' ')}`);
-      lines.push(`LOCATION:${item.location || currentState.name}`);
-      lines.push('END:VEVENT');
+    const personalItems = extractPersonalItemsFromAppState({
+      alc_state_v1: { events, flights, vacations }
     });
-    lines.push('END:VCALENDAR');
-    downloadFile(lines.join('\r\n'), `Academic_Life_Calendar_${currentState.id}_${selectedYear}.ics`, 'text/calendar;charset=utf-8;');
-    logAudit('Eksport iCalendar (.ics) berjaya.');
-    showToast('Fail .ICS (Apple/Google Calendar) berjaya dimuat turun!');
+    const { content, eventCount } = buildIcsCalendarContent(
+      {
+        year: selectedYear,
+        stateCode: selectedStateId as any,
+        includePublicAndStateHolidays: true,
+        includeKpmAdditionalHolidays: !customInstitution,
+        includeKpmSchoolBreaks: !customInstitution,
+        includePaydays: showPaydays,
+        includePersonalEvents: true,
+      },
+      personalItems
+    );
+    downloadFile(content, `Academic_Life_Calendar_${currentState.id}_${selectedYear}.ics`, 'text/calendar;charset=utf-8;');
+    logAudit(`Eksport iCalendar (.ics) berjaya (${eventCount} acara).`);
+    showToast(`${eventCount} acara dieksport ke fail .ICS (RFC 5545)!`);
   };
 
-  const handleExportJSON = () => {
-    const backup = { version: 1, exportedAt: new Date().toISOString(), selectedStateId, selectedYear, events, flights, vacations, reminders };
-    downloadFile(JSON.stringify(backup, null, 2), `ALC_Backup_${formatDateISO(new Date())}.json`, 'application/json');
-    logAudit('Backup penuh JSON dimuat turun.');
-    showToast('Backup JSON berjaya disimpan!');
+  const handleExportJSON = async () => {
+    try {
+      const backup = await readFullBackupPayload();
+      downloadFile(JSON.stringify(backup, null, 2), `alc-malaysia-backup-${currentState.id.toLowerCase()}-${formatDateISO(new Date())}.json`, 'application/json');
+      logAudit('Backup penuh JSON dimuat turun.');
+      showToast('Backup JSON berjaya disimpan!');
+    } catch {
+      showToast('Gagal menjana backup JSON.', 'error');
+    }
   };
 
   const handleImportJSON = (e) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (ev) => {
+    reader.onload = async (ev) => {
       try {
-        const parsed = JSON.parse(ev.target.result);
-        if (parsed.events) setEvents(parsed.events);
-        if (parsed.flights) setFlights(parsed.flights);
-        if (parsed.vacations) setVacations(parsed.vacations);
-        if (parsed.reminders) setReminders(parsed.reminders);
-        if (parsed.selectedStateId) setSelectedStateId(parsed.selectedStateId);
+        const raw = String(ev.target?.result || '');
+        const parsed = JSON.parse(raw);
+        if (parsed?.app === 'AcademicLifeCalendarMY') {
+          const res = await restoreFullBackupPayload(raw);
+          if (!res.ok) {
+            showToast(res.message, 'error');
+            return;
+          }
+          const core = parsed.appState?.alc_state_v1;
+          if (core?.events) setEvents(core.events);
+          if (core?.flights) setFlights(core.flights);
+          if (core?.vacations) setVacations(core.vacations);
+          if (core?.reminders) setReminders(core.reminders);
+          if (core?.selectedStateId) setSelectedStateId(core.selectedStateId);
+          await malaysiaState.reloadFromPhase1DB();
+        } else {
+          if (parsed.events) setEvents(parsed.events);
+          if (parsed.flights) setFlights(parsed.flights);
+          if (parsed.vacations) setVacations(parsed.vacations);
+          if (parsed.reminders) setReminders(parsed.reminders);
+          if (parsed.selectedStateId) setSelectedStateId(parsed.selectedStateId);
+        }
         logAudit('Data dipulihkan daripada fail backup JSON.');
         showToast('Backup JSON berjaya dipulihkan!');
       } catch {
@@ -781,7 +821,7 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
-      <div className="min-h-screen flex bg-[#F5F5F7] dark:bg-[#0B0F19] text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
+      <div className="min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
 
         {/* DESKTOP LEFT SIDEBAR */}
         <aside className={`hidden lg:flex flex-col border-r border-[#E5E7EB]/80 dark:border-[#2E323C] bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'} sticky top-0 h-screen z-30 print:hidden`}>
@@ -810,11 +850,9 @@ function Phase1AppInner() {
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    active
-                      ? 'bg-[#B65148] text-white shadow-sm shadow-[#B65148]/25'
-                      : 'text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]/70'
-                  }`}
+                  data-active={active}
+                  aria-current={active ? 'page' : undefined}
+                  className="terra-nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium"
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   {sidebarOpen && <span className="truncate flex-1 text-left">{item.label}</span>}
@@ -839,8 +877,8 @@ function Phase1AppInner() {
         {/* MOBILE SLIDE-OUT DRAWER */}
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[#1E2026] h-full shadow-2xl p-4 flex flex-col z-10">
+            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm terra-fade-in" onClick={() => setMobileMenuOpen(false)} />
+            <div className="terra-drawer-in relative w-72 max-w-[85vw] bg-white dark:bg-[#1E2026] h-full shadow-2xl p-4 flex flex-col z-10">
               <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#2E323C]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B65148] to-[#CB8654] flex items-center justify-center text-white">
@@ -862,9 +900,9 @@ function Phase1AppInner() {
                     <button
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
-                      className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium ${
-                        activeTab === item.id ? 'bg-[#B65148] text-white' : 'text-[#374151] dark:text-[#D1D5DB]'
-                      }`}
+                      data-active={activeTab === item.id}
+                      aria-current={activeTab === item.id ? 'page' : undefined}
+                      className="terra-nav-item w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium"
                     >
                       <Icon className="w-4 h-4" />
                       <span className="flex-1 text-left">{item.label}</span>
@@ -881,7 +919,7 @@ function Phase1AppInner() {
         <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
 
           {/* TOP GLOBAL HEADER */}
-          <header className="sticky top-0 z-20 bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl border-b border-[#E5E7EB]/80 dark:border-[#2E323C] px-4 lg:px-6 py-3 print:hidden terra-glass relative z-20">
+          <header className="sticky top-0 z-20 border-b px-4 lg:px-6 pt-3 pb-0 lg:pb-3 print:hidden terra-glass">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
@@ -973,19 +1011,10 @@ function Phase1AppInner() {
                 </button>
               </div>
             </div>
-          </header>
-
-          {/* DYNAMIC MODULE CONTENT */}
-          <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 md:pb-8 relative z-10">
-
-            {/* ============================================================== */}
-            {/* MODULE 1: SMART DASHBOARD                                      */}
-            {/* ============================================================== */}
-            {/* Airbnb-Inspired Category Navigation Pill Rail */}
+            {/* Airbnb-style category rail (sticky inside header) */}
             <nav
               aria-label="Navigasi Kategori Utama"
-              className="terra-category-rail terra-no-scrollbar lg:hidden flex items-center gap-2 overflow-x-auto pb-2 mb-4 border-b"
-              style={{ borderColor: 'var(--terra-border)' }}
+              className="terra-category-rail terra-no-scrollbar lg:hidden flex items-stretch gap-1 overflow-x-auto mt-2 -mx-4 px-4"
             >
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -995,38 +1024,31 @@ function Phase1AppInner() {
                     key={item.id}
                     type="button"
                     onClick={() => setActiveTab(item.id)}
-                    className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border cursor-pointer ${
-                      isActive ? 'terra-btn-primary border-transparent shadow-sm' : ''
-                    }`}
-                    style={
-                      isActive
-                        ? undefined
-                        : {
-                            backgroundColor: 'var(--terra-surface)',
-                            borderColor: 'var(--terra-border)',
-                            color: 'var(--terra-text-secondary)',
-                          }
-                    }
+                    data-active={isActive}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="terra-rail-item shrink-0 flex flex-col items-center gap-1 px-3 pt-1.5 pb-2 text-[11px] font-semibold cursor-pointer"
                   >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{item.label}</span>
-                    {item.badge > 0 && (
-                      <span
-                        className="text-[10px] font-bold px-1.5 py-0.2 rounded-full terra-tabular"
-                        style={
-                          isActive
-                            ? { backgroundColor: 'rgba(255,255,255,0.25)', color: '#FFFFFF' }
-                            : { backgroundColor: 'var(--terra-primary-soft)', color: 'var(--terra-primary)' }
-                        }
-                      >
-                        {item.badge}
-                      </span>
-                    )}
+                    <span className="relative">
+                      <Icon className="w-5 h-5" />
+                      {item.badge > 0 && (
+                        <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#B65148] text-white text-[9px] font-bold flex items-center justify-center terra-tabular">
+                          {item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className="whitespace-nowrap">{item.label}</span>
                   </button>
                 );
               })}
             </nav>
+          </header>
 
+          {/* DYNAMIC MODULE CONTENT */}
+          <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 md:pb-8 relative z-10">
+
+            {/* ============================================================== */}
+            {/* MODULE 1: SMART DASHBOARD                                      */}
+            {/* ============================================================== */}
             {activeTab === 'dashboard' && (
               <div className="space-y-6 terra-animate-in">
                 {/* 1. Header Editorial Bersih + Jam Kompak + Menu +Tambah Tunggal */}
@@ -1214,7 +1236,7 @@ function Phase1AppInner() {
                                   {formatDisplayDate(ev.startDate)} • {ev.startTime}
                                 </p>
                               </div>
-                              <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${CATEGORIES[ev.category]?.badge || ''}`}>
+                              <span className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full shrink-0 ${CATEGORIES[ev.category]?.bg || ''}`}>
                                 {ev.category}
                               </span>
                             </div>
@@ -1282,7 +1304,7 @@ function Phase1AppInner() {
                           </div>
                           <div className="min-w-0">
                             <p className="text-xs font-medium" style={{ color: 'var(--terra-muted)' }}>Gaji Penjawat Awam</p>
-                            <p className="text-sm font-bold truncate">25 Januari 2027 (SPANM)</p>
+                            <p className="text-sm font-bold truncate">{formatDisplayDate(nextPayday.date)} ({nextPayday.month} • SPANM)</p>
                           </div>
                         </div>
                         <button
@@ -1305,13 +1327,37 @@ function Phase1AppInner() {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1))} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]">
+                    <button
+                      onClick={() => {
+                        const d = new Date(calCursor);
+                        if (calView === 'daily') d.setDate(d.getDate() - 1);
+                        else if (calView === 'weekly') d.setDate(d.getDate() - 7);
+                        else if (calView === 'yearly') d.setFullYear(d.getFullYear() - 1);
+                        else d.setMonth(d.getMonth() - 1, 1);
+                        setCalCursor(d);
+                      }}
+                      className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
+                    >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <h2 className="text-base sm:text-lg font-bold min-w-[160px] text-center">
-                      {calView === 'yearly' ? calCursor.getFullYear() : `${MONTH_NAMES[calCursor.getMonth()]} ${calCursor.getFullYear()}`}
+                    <h2 className="text-base sm:text-lg font-bold min-w-[180px] text-center">
+                      {calView === 'yearly'
+                        ? calCursor.getFullYear()
+                        : calView === 'daily'
+                        ? formatDisplayDate(formatDateISO(calCursor))
+                        : `${MONTH_NAMES[calCursor.getMonth()]} ${calCursor.getFullYear()}`}
                     </h2>
-                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1))} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]">
+                    <button
+                      onClick={() => {
+                        const d = new Date(calCursor);
+                        if (calView === 'daily') d.setDate(d.getDate() + 1);
+                        else if (calView === 'weekly') d.setDate(d.getDate() + 7);
+                        else if (calView === 'yearly') d.setFullYear(d.getFullYear() + 1);
+                        else d.setMonth(d.getMonth() + 1, 1);
+                        setCalCursor(d);
+                      }}
+                      className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
+                    >
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
@@ -2200,7 +2246,7 @@ function Phase1AppInner() {
                       <button onClick={handleExportICS} className="px-3.5 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5">
                         <CalendarIcon className="w-3.5 h-3.5" /> Export ICS
                       </button>
-                      <button onClick={() => window.print()} className="px-3.5 py-2 rounded-xl bg-[#F2F3F6] text-white text-xs font-semibold flex items-center gap-1.5">
+                      <button onClick={() => window.print()} className="px-3.5 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-[#1D1D1F] dark:text-[#F4F5F7] border border-[#E5E7EB] dark:border-[#2E323C] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] text-xs font-semibold flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5" /> Cetak / PDF
                       </button>
                     </div>
@@ -2313,12 +2359,12 @@ function Phase1AppInner() {
         </div>
 
         {/* MOBILE BOTTOM NAVIGATION */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/92 dark:bg-[#1E2026]/92 backdrop-blur-xl border-t border-[#E5E7EB] dark:border-[#2E323C] flex justify-around py-2 px-1 z-30 print:hidden alc-safe-bottom">
+        <nav className="terra-bottom-nav terra-glass lg:hidden fixed bottom-0 inset-x-0 border-t flex justify-around py-2 px-1 z-30 print:hidden alc-safe-bottom">
           {NAV_ITEMS.slice(0, 5).map(item => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl ${active ? 'text-[#B65148]' : 'text-[#6E727A]'}`}>
+              <button key={item.id} onClick={() => setActiveTab(item.id)} data-active={active} aria-current={active ? 'page' : undefined} className="terra-bottom-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl">
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-semibold">{item.label.split(' ')[0]}</span>
               </button>
@@ -2423,6 +2469,7 @@ function Phase1AppInner() {
 // ============================================================================
 
 function EventModalForm({ initial, onClose, onSave }) {
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     id: initial?.id || null,
     title: initial?.title || '',
@@ -2464,7 +2511,14 @@ function EventModalForm({ initial, onClose, onSave }) {
           </div>
           <textarea placeholder="Nota tambahan..." rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
-        <button onClick={() => form.title.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold">
+        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+        <button
+          onClick={() => {
+            if (!form.title.trim()) { setError('Sila masukkan tajuk acara.'); return; }
+            onSave({ ...form, endDate: form.endDate < form.startDate ? form.startDate : form.endDate });
+          }}
+          className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
+        >
           Simpan Acara
         </button>
       </div>
@@ -2473,6 +2527,7 @@ function EventModalForm({ initial, onClose, onSave }) {
 }
 
 function FlightModalForm({ initial, onClose, onSave }) {
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     id: initial?.id || null,
     airline: initial?.airline || 'Malaysia Airlines',
@@ -2513,7 +2568,14 @@ function FlightModalForm({ initial, onClose, onSave }) {
           <input placeholder="Seat" value={form.seat} onChange={e => setForm({ ...form, seat: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input type="number" placeholder="Harga (RM)" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
-        <button onClick={() => form.flightNumber.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold">
+        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+        <button
+          onClick={() => {
+            if (!form.flightNumber.trim()) { setError('Sila masukkan nombor penerbangan.'); return; }
+            onSave({ ...form, arrDate: (form.arrDate || form.depDate) < form.depDate ? form.depDate : (form.arrDate || form.depDate) });
+          }}
+          className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
+        >
           Simpan Penerbangan
         </button>
       </div>
@@ -2522,6 +2584,7 @@ function FlightModalForm({ initial, onClose, onSave }) {
 }
 
 function VacationModalForm({ initial, onClose, onSave }) {
+  const [error, setError] = useState('');
   const [form, setForm] = useState({
     id: initial?.id || null,
     name: initial?.name || '',
@@ -2545,13 +2608,20 @@ function VacationModalForm({ initial, onClose, onSave }) {
           <input placeholder="Nama Percutian" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input placeholder="Destinasi" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value, endDate: e.target.value > form.endDate ? e.target.value : form.endDate })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
             <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           </div>
           <input placeholder="Penginapan" value={form.accommodation} onChange={e => setForm({ ...form, accommodation: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input type="number" placeholder="Bajet (RM)" value={form.budget} onChange={e => setForm({ ...form, budget: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
-        <button onClick={() => form.name.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#CB8654] text-white text-xs font-bold">
+        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+        <button
+          onClick={() => {
+            if (!form.name.trim()) { setError('Sila masukkan nama percutian.'); return; }
+            onSave({ ...form, endDate: form.endDate < form.startDate ? form.startDate : form.endDate });
+          }}
+          className="w-full py-2.5 rounded-xl bg-[#CB8654] text-white text-xs font-bold"
+        >
           Simpan Percutian
         </button>
       </div>
@@ -2560,6 +2630,7 @@ function VacationModalForm({ initial, onClose, onSave }) {
 }
 
 function ReminderModalForm({ onClose, onSave }) {
+  const [error, setError] = useState('');
   const [form, setForm] = useState({ title: '', date: '2027-01-10', time: '09:00', category: 'Personal', priority: 'Medium' });
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
@@ -2578,7 +2649,14 @@ function ReminderModalForm({ onClose, onSave }) {
             {Object.keys(CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
-        <button onClick={() => form.title.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold">
+        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+        <button
+          onClick={() => {
+            if (!form.title.trim()) { setError('Sila masukkan tajuk peringatan.'); return; }
+            onSave(form);
+          }}
+          className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
+        >
           Simpan Peringatan
         </button>
       </div>
@@ -2604,3 +2682,4 @@ export default function App() {
     </MalaysiaStateProvider>
   );
 }
+

@@ -78,6 +78,16 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   useEffect(() => {
+    const isKpm = settings.institutionType === 'KPM_SCHOOL';
+    setIcsOpts((prev) => ({
+      ...prev,
+      stateCode: activeStateCode,
+      includeKpmAdditionalHolidays: isKpm,
+      includeKpmSchoolBreaks: isKpm,
+    }));
+  }, [isOpen, activeStateCode, settings.institutionType]);
+
+  useEffect(() => {
     return () => {
       if (readyFile?.url) {
         URL.revokeObjectURL(readyFile.url);

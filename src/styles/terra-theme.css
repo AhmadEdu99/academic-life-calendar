@@ -11,6 +11,7 @@
   --terra-coral: #DF9B80;
   --terra-terracotta: #CB8654;
   --terra-olive: #7E8E64;
+  --terra-sand: #E8DFCD;
 
   --terra-bg: #F4F5F7;
   --terra-bg-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5F6F8 52%, #ECEEF1 100%);
@@ -46,7 +47,7 @@
 .dark {
   color-scheme: dark;
 
-  --terra-bg: #121316;
+  --terra-bg: #101114;
   --terra-bg-gradient: linear-gradient(180deg, #101114 0%, #16181D 55%, #1B1E24 100%);
   --terra-surface: #1E2026;
   --terra-surface-2: #272A32;
@@ -261,3 +262,71 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================================
+   NAVIGATION — Airbnb-inspired rail, sidebar, bottom bar (token-driven)
+   ============================================================================ */
+
+.terra-glass { border-bottom-color: var(--terra-border); }
+
+.terra-nav-item {
+  color: var(--terra-text-secondary);
+  background: transparent;
+  transition: background-color var(--terra-dur-fast) ease,
+              color var(--terra-dur-fast) ease,
+              transform var(--terra-dur-fast) var(--terra-ease),
+              box-shadow var(--terra-dur-base) var(--terra-ease);
+}
+.terra-nav-item:hover { background-color: var(--terra-surface-2); color: var(--terra-text); }
+.terra-nav-item[data-active="true"] {
+  background: var(--terra-grad-primary);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -6px rgba(182, 81, 72, 0.5);
+}
+.terra-nav-item svg { transition: transform var(--terra-dur-base) var(--terra-ease); }
+.terra-nav-item:hover svg { transform: translateX(1px) scale(1.06); }
+
+.terra-category-rail { border-top: 1px solid transparent; scroll-snap-type: x proximity; }
+.terra-rail-item {
+  position: relative;
+  color: var(--terra-muted);
+  scroll-snap-align: start;
+  transition: color var(--terra-dur-fast) ease, transform var(--terra-dur-fast) var(--terra-ease);
+}
+.terra-rail-item::after {
+  content: '';
+  position: absolute;
+  left: 18%; right: 18%; bottom: 0;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--terra-grad-primary);
+  transform: scaleX(0);
+  transition: transform var(--terra-dur-base) var(--terra-ease);
+}
+.terra-rail-item:hover { color: var(--terra-text); }
+.terra-rail-item[data-active="true"] { color: var(--terra-primary); }
+.terra-rail-item[data-active="true"]::after { transform: scaleX(1); }
+.terra-rail-item svg { transition: transform var(--terra-dur-base) var(--terra-ease); }
+.terra-rail-item[data-active="true"] svg { transform: translateY(-1px) scale(1.08); }
+
+.terra-bottom-nav { border-top-color: var(--terra-border); background-color: var(--terra-surface-glass); }
+.terra-bottom-item {
+  color: var(--terra-muted);
+  transition: color var(--terra-dur-fast) ease, background-color var(--terra-dur-fast) ease;
+}
+.terra-bottom-item[data-active="true"] { color: var(--terra-primary); background-color: var(--terra-primary-soft); }
+.terra-bottom-item svg { transition: transform var(--terra-dur-base) var(--terra-ease); }
+.terra-bottom-item[data-active="true"] svg { transform: translateY(-1px) scale(1.1); }
+
+.terra-nav-item:focus-visible,
+.terra-rail-item:focus-visible,
+.terra-bottom-item:focus-visible {
+  outline: 2px solid var(--terra-primary);
+  outline-offset: 2px;
+}
+
+@keyframes terraFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes terraDrawerIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.terra-fade-in { animation: terraFadeIn var(--terra-dur-base) ease both; }
+.terra-drawer-in { animation: terraDrawerIn 280ms var(--terra-ease) both; }

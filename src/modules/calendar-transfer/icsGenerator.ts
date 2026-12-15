@@ -85,7 +85,33 @@ export function extractPersonalItemsFromAppState(appState: unknown): PersonalCal
     });
   };
 
+  // Ekstrak rekod bersarang di dalam kunci utama alc_state_v1 (events, flights, vacations)
+  const coreState = root.alc_state_v1;
+  if (coreState && typeof coreState === 'object') {
+    const core = coreState as Record<string, unknown>;
+    collectArray(core.events, 'Acara Peribadi');
+    if (Array.isArray(core.flights)) {
+      const mappedFlights = core.flights.map((f) => {
+        if (!f || typeof f !== 'object') return f;
+        const fl = f as Record<string, unknown>;
+        const title = fl.flightNumber
+          ? `✈️ ${fl.airline ?? ''} ${fl.flightNumber} (${fl.depAirport ?? ''} → ${fl.arrAirport ?? ''})`.trim()
+          : fl.title;
+        return {
+          ...fl,
+          title,
+          startDate: fl.depDate,
+          endDate: fl.arrDate || fl.depDate,
+          notes: `PNR: ${fl.pnr ?? '-'} | ${fl.notes ?? ''}`.trim(),
+        };
+      });
+      collectArray(mappedFlights, 'Penerbangan');
+    }
+    collectArray(core.vacations, 'Percutian');
+  }
+
   Object.entries(root).forEach(([key, val]) => {
+    if (key === 'alc_state_v1') return;
     const lower = key.toLowerCase();
     const label = lower.includes('trip')
       ? 'Percutian'
