@@ -158,59 +158,30 @@ function getCategoryAccent(category: string): {
   };
 }
 
-function getStateFlagBackground(state: MalaysiaStateItem): string {
+function getStateFlagSrc(state: MalaysiaStateItem): string {
   const key = `${state.id} ${state.name}`.toLowerCase();
-
-  if (key.includes('johor')) {
-    return 'linear-gradient(90deg, #C8102E 0% 50%, transparent 50%) 0 0 / 100% 50% no-repeat, #002B7F';
-  }
-  if (key.includes('kedah')) {
-    return 'linear-gradient(180deg, #C8102E 0% 36%, #007A3D 36% 64%, #C8102E 64% 100%)';
-  }
-  if (key.includes('kelantan')) {
-    return 'radial-gradient(circle at 50% 50%, #FFFFFF 0% 24%, #D21034 25% 100%)';
-  }
-  if (key.includes('melaka') || key.includes('malacca')) {
-    return 'linear-gradient(180deg, #CE1126 0% 50%, #FFFFFF 50% 100%)';
-  }
-  if (key.includes('sembilan')) {
-    return 'linear-gradient(135deg, #171717 0% 24%, #CE1126 24% 44%, #FCD116 44% 100%)';
-  }
-  if (key.includes('pahang')) {
-    return 'linear-gradient(180deg, #FFFFFF 0% 50%, #171717 50% 100%)';
-  }
-  if (key.includes('pinang') || key.includes('penang')) {
-    return 'linear-gradient(90deg, #38B6FF 0% 34%, #FFFFFF 34% 66%, #FFD100 66% 100%)';
-  }
-  if (key.includes('perak')) {
-    return 'linear-gradient(180deg, #FFFFFF 0% 33%, #FFD100 33% 67%, #171717 67% 100%)';
-  }
-  if (key.includes('perlis')) {
-    return 'linear-gradient(180deg, #FFD100 0% 50%, #0038A8 50% 100%)';
-  }
-  if (key.includes('sabah')) {
-    return 'linear-gradient(180deg, #0052B4 0% 34%, #FFFFFF 34% 67%, #CE1126 67% 100%)';
-  }
-  if (key.includes('sarawak')) {
-    return 'linear-gradient(180deg, #FFD100 0% 50%, #CE1126 50% 100%)';
-  }
-  if (key.includes('selangor')) {
-    return 'conic-gradient(#FFD100 0deg 90deg, #CE1126 90deg 180deg, #FFD100 180deg 270deg, #CE1126 270deg 360deg)';
-  }
-  if (key.includes('terengganu')) {
-    return 'radial-gradient(circle at 50% 50%, #171717 0% 54%, #FFFFFF 55% 100%)';
-  }
-  if (key.includes('kuala lumpur')) {
-    return 'linear-gradient(180deg, #CE1126 0% 14%, #FFFFFF 14% 26%, #0032A0 26% 74%, #FFFFFF 74% 86%, #CE1126 86% 100%)';
-  }
-  if (key.includes('labuan')) {
-    return 'linear-gradient(180deg, #CE1126 0% 33%, #FFFFFF 33% 67%, #0032A0 67% 100%)';
-  }
-  if (key.includes('putrajaya')) {
-    return 'linear-gradient(90deg, #0032A0 0% 25%, #FFD100 25% 75%, #0032A0 75% 100%)';
-  }
-
-  return 'linear-gradient(135deg, #0032A0 0%, #CE1126 50%, #FFD100 100%)';
+  const map: Array<[string, string]> = [
+    ['kuala lumpur', 'kuala-lumpur'],
+    ['johor', 'johor'],
+    ['kedah', 'kedah'],
+    ['kelantan', 'kelantan'],
+    ['melaka', 'melaka'],
+    ['malacca', 'melaka'],
+    ['sembilan', 'negeri-sembilan'],
+    ['pahang', 'pahang'],
+    ['pinang', 'pulau-pinang'],
+    ['penang', 'pulau-pinang'],
+    ['perak', 'perak'],
+    ['perlis', 'perlis'],
+    ['sabah', 'sabah'],
+    ['sarawak', 'sarawak'],
+    ['selangor', 'selangor'],
+    ['terengganu', 'terengganu'],
+    ['labuan', 'labuan'],
+    ['putrajaya', 'putrajaya'],
+  ];
+  const hit = map.find(([needle]) => key.includes(needle));
+  return `${import.meta.env.BASE_URL}flags/${hit ? hit[1] : 'johor'}.svg`;
 }
 
 function normalizeSubTab(raw: string): NormalizedSubTab {
@@ -733,7 +704,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                         aria-pressed={isSelected}
                         aria-label={`${state.name}: ${isOff ? 'Cuti' : 'Tidak cuti'}`}
                         style={{
-                          background: getStateFlagBackground(state),
+                          backgroundColor: '#FFFFFF',
                           transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
                         }}
                         className={`relative w-[54px] h-[54px] sm:w-[62px] sm:h-[62px] rounded-full overflow-hidden cursor-pointer select-none transition-all duration-300 focus:outline-none ${
@@ -744,6 +715,13 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                               : 'scale-[0.9] z-10 opacity-35 saturate-0 ring-1 ring-black/10 dark:ring-white/10 hover:opacity-70 hover:scale-100'
                         }`}
                       >
+                        {/* Bendera rasmi (SVG) */}
+                        <img
+                          src={getStateFlagSrc(state)}
+                          alt=""
+                          draggable={false}
+                          className="absolute inset-0 w-full h-full object-cover rounded-full pointer-events-none"
+                        />
                         {/* Kilauan lembut ala kaca */}
                         <span
                           aria-hidden="true"

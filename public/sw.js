@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alc-malaysia-pwa-v37';
+const CACHE_NAME = 'alc-malaysia-pwa-v38';
 const CORE_SHELL = [
   '/',
   '/index.html',
