@@ -541,6 +541,55 @@ function Phase1AppInner() {
   const [calCursor, setCalCursor] = useState(new Date(2027, 0, 1)); // Jan 2027
   const [activeCategories, setActiveCategories] = useState(Object.keys(CATEGORIES));
   const [calendarFiltersOpen, setCalendarFiltersOpen] = useState(false);
+  const [calSlideDir, setCalSlideDir] = useState<'none' | 'next' | 'prev'>('none');
+  const [calSwipeOffset, setCalSwipeOffset] = useState(0);
+  const calTouchStartXRef = React.useRef<number | null>(null);
+  const calTouchStartYRef = React.useRef<number | null>(null);
+
+  const stepCalendarCursor = React.useCallback(
+    (dir: 'prev' | 'next') => {
+      const delta = dir === 'next' ? 1 : -1;
+      setCalSlideDir(dir);
+      setCalCursor((prev) => {
+        const d = new Date(prev);
+        if (calView === 'daily') d.setDate(d.getDate() + delta);
+        else if (calView === 'weekly') d.setDate(d.getDate() + delta * 7);
+        else if (calView === 'yearly') d.setFullYear(d.getFullYear() + delta);
+        else d.setMonth(d.getMonth() + delta, 1);
+        return d;
+      });
+    },
+    [calView]
+  );
+
+  const handleCalBubbleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    calTouchStartXRef.current = e.touches[0].clientX;
+    calTouchStartYRef.current = e.touches[0].clientY;
+  };
+
+  const handleCalBubbleTouchMove = (e: React.TouchEvent) => {
+    if (calTouchStartXRef.current === null || calTouchStartYRef.current === null) return;
+    const dx = e.touches[0].clientX - calTouchStartXRef.current;
+    const dy = e.touches[0].clientY - calTouchStartYRef.current;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      const clamped = Math.max(-68, Math.min(68, dx));
+      setCalSwipeOffset(clamped);
+    }
+  };
+
+  const handleCalBubbleTouchEnd = () => {
+    if (calTouchStartXRef.current !== null) {
+      if (calSwipeOffset <= -34) {
+        stepCalendarCursor('next');
+      } else if (calSwipeOffset >= 34) {
+        stepCalendarCursor('prev');
+      }
+    }
+    calTouchStartXRef.current = null;
+    calTouchStartYRef.current = null;
+    setCalSwipeOffset(0);
+  };
   const [draggedEventId, setDraggedEventId] = useState(null);
 
   // Holidays Sub-tab State
@@ -1680,229 +1729,360 @@ function Phase1AppInner() {
 
             {/* MODULE 2: INTERACTIVE MASTER CALENDAR                          */}
             {/* ============================================================== */}
-            {activeTab === 'calendar' && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => {
-                        const d = new Date(calCursor);
-                        if (calView === 'daily') d.setDate(d.getDate() - 1);
-                        else if (calView === 'weekly') d.setDate(d.getDate() - 7);
-                        else if (calView === 'yearly') d.setFullYear(d.getFullYear() - 1);
-                        else d.setMonth(d.getMonth() - 1, 1);
-                        setCalCursor(d);
-                      }}
-                      className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <h2 className="text-base sm:text-lg font-bold min-w-[180px] text-center">
-                      {calView === 'yearly'
-                        ? calCursor.getFullYear()
-                        : calView === 'daily'
-                        ? formatDisplayDate(formatDateISO(calCursor))
-                        : `${MONTH_NAMES[calCursor.getMonth()]} ${calCursor.getFullYear()}`}
-                    </h2>
-                    <button
-                      onClick={() => {
-                        const d = new Date(calCursor);
-                        if (calView === 'daily') d.setDate(d.getDate() + 1);
-                        else if (calView === 'weekly') d.setDate(d.getDate() + 7);
-                        else if (calView === 'yearly') d.setFullYear(d.getFullYear() + 1);
-                        else d.setMonth(d.getMonth() + 1, 1);
-                        setCalCursor(d);
-                      }}
-                      className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
+            {activeTab === 'calendar' && (() => {
+              const prevPreviewDate = new Date(calCursor);
+              const nextPreviewDate = new Date(calCursor);
+              if (calView === 'yearly') {
+                prevPreviewDate.setFullYear(prevPreviewDate.getFullYear() - 1);
+                nextPreviewDate.setFullYear(nextPreviewDate.getFullYear() + 1);
+              } else if (calView === 'daily') {
+                prevPreviewDate.setDate(prevPreviewDate.getDate() - 1);
+                nextPreviewDate.setDate(nextPreviewDate.getDate() + 1);
+              } else if (calView === 'weekly') {
+                prevPreviewDate.setDate(prevPreviewDate.getDate() - 7);
+                nextPreviewDate.setDate(nextPreviewDate.getDate() + 7);
+              } else {
+                prevPreviewDate.setMonth(prevPreviewDate.getMonth() - 1, 1);
+                nextPreviewDate.setMonth(nextPreviewDate.getMonth() + 1, 1);
+              }
 
-                  {/* 5 Calendar Views Switcher */}
-                  <div className="flex items-center bg-[#F2F3F6] dark:bg-[#272A32] p-1 rounded-xl">
-                    {['monthly', 'weekly', 'daily', 'yearly', 'agenda'].map(v => (
+              const currentCalTitle =
+                calView === 'yearly'
+                  ? `${calCursor.getFullYear()}`
+                  : calView === 'daily'
+                  ? formatDisplayDate(formatDateISO(calCursor))
+                  : `${MONTH_NAMES[calCursor.getMonth()]} ${calCursor.getFullYear()}`;
+
+              const prevCalHint =
+                calView === 'yearly'
+                  ? `${prevPreviewDate.getFullYear()}`
+                  : calView === 'daily'
+                  ? `${prevPreviewDate.getDate()} ${MONTH_NAMES[prevPreviewDate.getMonth()].slice(0, 3)}`
+                  : MONTH_NAMES[prevPreviewDate.getMonth()].slice(0, 3);
+
+              const nextCalHint =
+                calView === 'yearly'
+                  ? `${nextPreviewDate.getFullYear()}`
+                  : calView === 'daily'
+                  ? `${nextPreviewDate.getDate()} ${MONTH_NAMES[nextPreviewDate.getMonth()].slice(0, 3)}`
+                  : MONTH_NAMES[nextPreviewDate.getMonth()].slice(0, 3);
+
+              const CAL_VIEW_OPTIONS = [
+                { id: 'monthly', label: 'Bulanan' },
+                { id: 'weekly', label: 'Mingguan' },
+                { id: 'daily', label: 'Harian' },
+                { id: 'yearly', label: 'Tahunan' },
+                { id: 'agenda', label: 'Agenda' },
+              ];
+
+              const LEGEND_GROUPS = [
+                {
+                  label: 'Cuti Umum',
+                  fullClass: 'bg-[#B65148] text-white border-[#9B3E36]',
+                  cats: ['Public Holiday'],
+                },
+                {
+                  label: 'Cuti Negeri',
+                  fullClass: 'bg-[#CB8654] text-white border-[#B06F40]',
+                  cats: ['State Holiday'],
+                },
+                {
+                  label: 'Cuti Sekolah',
+                  fullClass: 'bg-[#5B7C6A] text-white border-[#476454]',
+                  cats: ['School Holiday', 'KPM Additional Holiday'],
+                },
+                {
+                  label: 'Gaji',
+                  fullClass: 'bg-[#16A34A] text-white border-[#15803D]',
+                  cats: ['Payday'],
+                },
+                {
+                  label: 'Acara',
+                  fullClass: 'bg-[#7C4A2D] text-white border-[#633921]',
+                  cats: ['Academic', 'School Events', 'Examination', 'Meeting', 'Personal', 'Flight', 'Vacation', 'Others'],
+                },
+              ];
+
+              const SUB_CAT_FULL_STYLES: Record<string, string> = {
+                'Public Holiday': 'bg-[#B65148] text-white border-[#9B3E36]',
+                'State Holiday': 'bg-[#CB8654] text-white border-[#B06F40]',
+                'School Holiday': 'bg-[#5B7C6A] text-white border-[#476454]',
+                'KPM Additional Holiday': 'bg-[#0D9488] text-white border-[#0F766E]',
+                'Payday': 'bg-[#16A34A] text-white border-[#15803D]',
+                'Academic': 'bg-[#7C4A2D] text-white border-[#633921]',
+                'School Events': 'bg-[#4F46E5] text-white border-[#4338CA]',
+                'Examination': 'bg-[#DC2626] text-white border-[#B91C1C]',
+                'Meeting': 'bg-[#D97706] text-white border-[#B45309]',
+                'Personal': 'bg-[#475569] text-white border-[#334155]',
+                'Flight': 'bg-[#0284C7] text-white border-[#0369A1]',
+                'Vacation': 'bg-[#9333EA] text-white border-[#7E22CE]',
+                'Others': 'bg-[#64748B] text-white border-[#475569]',
+              };
+
+              return (
+                <div className="space-y-4">
+                  {/* ========================================================== */}
+                  {/* PAPARAN TELEFON (< 1024px): Apple Clear Translucent Slide   */}
+                  {/* Bubble (Januari 2027 di tengah) + Bubble "+ Acara" Tengah  */}
+                  {/* ========================================================== */}
+                  <div className="lg:hidden flex flex-col items-center gap-3 pt-1">
+                    {/* 1. Slide Bubble Translucent Clear Apple UI/UX */}
+                    <div
+                      onTouchStart={handleCalBubbleTouchStart}
+                      onTouchMove={handleCalBubbleTouchMove}
+                      onTouchEnd={handleCalBubbleTouchEnd}
+                      style={{
+                        transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
+                      }}
+                      className="takwim-cal-slide-bubble w-full max-w-[360px] rounded-full px-2 py-1.5 flex items-center justify-between select-none touch-pan-y"
+                      aria-label="Leret kiri atau kanan untuk tukar bulan"
+                    >
                       <button
-                        key={v}
-                        onClick={() => setCalView(v)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
-                          calView === v ? 'bg-white dark:bg-[#F2F3F6] text-[#B65148] shadow-sm' : 'text-[#6E727A]'
-                        }`}
+                        type="button"
+                        onClick={() => stepCalendarCursor('prev')}
+                        aria-label="Bulan sebelumnya"
+                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
                       >
-                        {v}
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>{prevCalHint}</span>
                       </button>
-                    ))}
-                  </div>
 
-                  <button onClick={() => setEventModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
-                    <Plus className="w-4 h-4" /> Tambah Acara
-                  </button>
-                </div>
-
-                {/* Pembayang Ringkas & Penapis Kategori */}
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {[
-                      {
-                        label: 'Cuti Umum',
-                        swatch: 'bg-[#F4DFDC] dark:bg-[#B65148]/45 border-[#D89D96] dark:border-[#B65148]',
-                        cats: ['Public Holiday'],
-                      },
-                      {
-                        label: 'Cuti Negeri',
-                        swatch: 'bg-[#F6E6D4] dark:bg-[#CB8654]/45 border-[#DFB484] dark:border-[#CB8654]',
-                        cats: ['State Holiday'],
-                      },
-                      {
-                        label: 'Cuti Sekolah',
-                        swatch: 'bg-[#E4EFE1] dark:bg-[#5B7C6A]/45 border-[#AFC9A8] dark:border-[#7E8E64]',
-                        cats: ['School Holiday', 'KPM Additional Holiday'],
-                      },
-                      {
-                        label: 'Gaji',
-                        swatch: 'bg-green-500 border-green-600',
-                        cats: ['Payday'],
-                      },
-                      {
-                        label: 'Acara',
-                        swatch: 'bg-[#7C4A2D] border-[#7C4A2D]',
-                        cats: ['Academic', 'School Events', 'Examination', 'Meeting', 'Personal', 'Flight', 'Vacation', 'Others'],
-                      },
-                    ].map((group) => {
-                      const isOn = group.cats.some((c) => activeCategories.includes(c));
-                      return (
-                        <button
-                          key={group.label}
-                          type="button"
-                          onClick={() =>
-                            setActiveCategories((prev) =>
-                              isOn
-                                ? prev.filter((c) => !group.cats.includes(c))
-                                : Array.from(new Set([...prev, ...group.cats]))
-                            )
-                          }
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
-                            isOn
-                              ? 'bg-white dark:bg-[#272A32] border-[#D1D5DB] dark:border-[#2E323C] shadow-xs'
-                              : 'opacity-40 border-transparent'
+                      <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
+                        <h2
+                          key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
+                          className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
+                            calSlideDir === 'next'
+                              ? 'takwim-cal-slide-next'
+                              : calSlideDir === 'prev'
+                              ? 'takwim-cal-slide-prev'
+                              : ''
                           }`}
                         >
-                          <span className={`w-2.5 h-2.5 rounded-sm border ${group.swatch}`} />
-                          <span>{group.label}</span>
-                        </button>
-                      );
-                    })}
+                          {currentCalTitle}
+                        </h2>
+                      </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setCalendarFiltersOpen((prev) => !prev)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#D1D5DB] dark:border-[#2E323C] text-[#6E727A] dark:text-[#9BA1AE] cursor-pointer"
-                    >
-                      <Filter className="w-3 h-3" />
-                      <span>{calendarFiltersOpen ? 'Ringkas' : 'Penapis'}</span>
+                      <button
+                        type="button"
+                        onClick={() => stepCalendarCursor('next')}
+                        aria-label="Bulan seterusnya"
+                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                      >
+                        <span>{nextCalHint}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    {/* Penukar Paparan Kalendar Kompak (Translucent Clear Pill) */}
+                    <div className="takwim-cal-slide-bubble inline-flex items-center p-1 rounded-full max-w-full overflow-x-auto terra-no-scrollbar">
+                      {CAL_VIEW_OPTIONS.map((v) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => setCalView(v.id)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                            calView === v.id
+                              ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-xs'
+                              : 'text-[#6E6E73] dark:text-[#9BA1AE]'
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* 2. Bubble "+ Acara" di Tengah dengan Warna Tetap */}
+                    <div className="w-full flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setEventModal({ open: true, data: null })}
+                        style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                        className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-bold tracking-[-0.01em] shadow-[0_10px_22px_-8px_rgba(182,81,72,0.58)] active:scale-95 transition cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4 stroke-[2.5]" />
+                        <span>Acara</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ========================================================== */}
+                  {/* PAPARAN DESKTOP (>= 1024px): Dikekalkan Kemas Seperti Asal  */}
+                  {/* ========================================================== */}
+                  <div className="hidden lg:flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => stepCalendarCursor('prev')}
+                        className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <h2 className="text-base sm:text-lg font-bold min-w-[180px] text-center">
+                        {currentCalTitle}
+                      </h2>
+                      <button
+                        onClick={() => stepCalendarCursor('next')}
+                        className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    {/* 5 Calendar Views Switcher */}
+                    <div className="flex items-center bg-[#F2F3F6] dark:bg-[#272A32] p-1 rounded-xl">
+                      {['monthly', 'weekly', 'daily', 'yearly', 'agenda'].map(v => (
+                        <button
+                          key={v}
+                          onClick={() => setCalView(v)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
+                            calView === v ? 'bg-white dark:bg-[#F2F3F6] text-[#B65148] shadow-sm' : 'text-[#6E727A]'
+                          }`}
+                        >
+                          {v}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button onClick={() => setEventModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                      <Plus className="w-4 h-4" /> Tambah Acara
                     </button>
                   </div>
 
-                  {calendarFiltersOpen && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {Object.keys(CATEGORIES).map((cat) => {
-                        const active = activeCategories.includes(cat);
-                        return (
-                          <button
-                            key={cat}
-                            type="button"
-                            onClick={() =>
-                              setActiveCategories((prev) =>
-                                active ? prev.filter((c) => c !== cat) : [...prev, cat]
-                              )
-                            }
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition cursor-pointer ${
-                              active
-                                ? 'bg-white dark:bg-[#272A32] border-[#D1D5DB] dark:border-[#2E323C] shadow-xs'
-                                : 'opacity-40 border-transparent'
-                            }`}
-                          >
-                            <span className={`w-2 h-2 rounded-full ${CATEGORIES[cat].dot}`} />
-                            {cat}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  {/* ========================================================== */}
+                  {/* 4. KALENDAR BULANAN — WARNAAKAN KESELURUHAN PETAK HARI     */}
+                  {/* ========================================================== */}
+                  {calView === 'monthly' && (() => {
+                    const year = calCursor.getFullYear();
+                    const month = calCursor.getMonth();
+                    const firstDay = new Date(year, month, 1).getDay();
+                    const daysInMonth = new Date(year, month + 1, 0).getDate();
+                    const cells = [];
+                    for (let i = 0; i < firstDay; i++) cells.push(null);
+                    for (let d = 1; d <= daysInMonth; d++) cells.push(formatDateISO(new Date(year, month, d)));
 
-                {/* MONTHLY VIEW (With Drag & Drop) */}
-                {calView === 'monthly' && (() => {
-                  const year = calCursor.getFullYear();
-                  const month = calCursor.getMonth();
-                  const firstDay = new Date(year, month, 1).getDay();
-                  const daysInMonth = new Date(year, month + 1, 0).getDate();
-                  const cells = [];
-                  for (let i = 0; i < firstDay; i++) cells.push(null);
-                  for (let d = 1; d <= daysInMonth; d++) cells.push(formatDateISO(new Date(year, month, d)));
+                    const EVENT_CATS = new Set(['Academic', 'School Events', 'Examination', 'Meeting', 'Personal', 'Flight', 'Vacation', 'Others']);
 
-                  return (
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] overflow-hidden shadow-sm">
-                      <div className="grid grid-cols-7 border-b border-[#E5E7EB] dark:border-[#2E323C] bg-[#F4F5F7] dark:bg-[#272A32]/75">
-                        {DAY_SHORT.map((d, idx) => (
-                          <div key={d} className={`py-2.5 text-center text-xs font-bold ${currentState.weekend.includes(idx) ? 'text-rose-500' : 'text-[#6E727A]'}`}>
-                            {d}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="grid grid-cols-7 auto-rows-fr">
-                        {cells.map((iso, idx) => {
-                          if (!iso) return <div key={`empty-${idx}`} className="min-h-[96px] border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 bg-[#F4F5F7]/40 dark:bg-[#1E2026]/40" />;
-                          const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
-                          const isWknd = currentState.weekend.includes(getDayOfWeek(iso));
-                          const dayNum = Number(iso.split('-')[2]);
-                          const hasPublicHol = dayItems.some(it => it.category === 'Public Holiday');
-                          const hasStateHol = dayItems.some(it => it.category === 'State Holiday');
-                          const hasSchoolHol = dayItems.some(it => it.category === 'School Holiday' || it.category === 'KPM Additional Holiday');
-                          const holidayCellClass = hasPublicHol
-                            ? 'bg-[#F4DFDC] dark:bg-[#B65148]/30 hover:bg-[#EED0CC] dark:hover:bg-[#B65148]/40'
-                            : hasStateHol
-                            ? 'bg-[#F6E6D4] dark:bg-[#CB8654]/28 hover:bg-[#F0D9BF] dark:hover:bg-[#CB8654]/38'
-                            : hasSchoolHol
-                            ? 'bg-[#E4EFE1] dark:bg-[#5B7C6A]/30 hover:bg-[#D7E8D2] dark:hover:bg-[#5B7C6A]/40'
-                            : isWknd
-                            ? 'bg-[#F4F5F7]/70 dark:bg-[#272A32]/20 hover:bg-[#F2F3F6]/40 dark:hover:bg-[#B65148]/12'
-                            : 'hover:bg-[#F2F3F6]/40 dark:hover:bg-[#B65148]/12';
-                          const holidayNumClass = hasPublicHol
-                            ? 'text-[#9B3E36] dark:text-[#F4B8B0]'
-                            : hasStateHol
-                            ? 'text-[#9F5E32] dark:text-[#F2C79B]'
-                            : hasSchoolHol
-                            ? 'text-[#3D6147] dark:text-[#A9CEB1]'
-                            : isWknd
-                            ? 'text-rose-500'
-                            : '';
+                    return (
+                      <div
+                        onTouchStart={handleCalBubbleTouchStart}
+                        onTouchMove={handleCalBubbleTouchMove}
+                        onTouchEnd={handleCalBubbleTouchEnd}
+                        className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] overflow-hidden shadow-sm"
+                      >
+                        <div className="grid grid-cols-7 border-b border-[#E5E7EB] dark:border-[#2E323C] bg-[#F4F5F7] dark:bg-[#272A32]/75">
+                          {DAY_SHORT.map((d, idx) => (
+                            <div key={d} className={`py-2.5 text-center text-xs font-bold ${currentState.weekend.includes(idx) ? 'text-rose-500' : 'text-[#6E727A]'}`}>
+                              {d}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-7 auto-rows-fr">
+                          {cells.map((iso, idx) => {
+                            if (!iso) return <div key={`empty-${idx}`} className="min-h-[78px] sm:min-h-[96px] border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 bg-[#F4F5F7]/40 dark:bg-[#1E2026]/40" />;
+                            const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                            const isWknd = currentState.weekend.includes(getDayOfWeek(iso));
+                            const dayNum = Number(iso.split('-')[2]);
 
-                          return (
-                            <div
-                              key={iso}
-                              onClick={() => setDayDrawerDate(iso)}
-                              onDragOver={(e) => e.preventDefault()}
-                              onDrop={() => handleDropOnDate(iso)}
-                              className={`min-h-[100px] p-1.5 border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 cursor-pointer transition ${holidayCellClass}`}
-                            >
-                              <div className="flex items-center justify-between mb-1">
-                                <span className={`text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
-                                  iso === todayISO ? 'bg-[#B65148] text-white' : holidayNumClass
-                                }`}>
-                                  {dayNum}
-                                </span>
-                                {dayItems.length > 3 && <span className="text-[9px] text-[#868B94]">+{dayItems.length - 3}</span>}
-                              </div>
-                              <div className="space-y-1">
-                                {dayItems.slice(0, 3).map(it => (
-                                  <div
-                                    key={it.id}
-                                    draggable={!it.readonly}
-                                    onDragStart={() => !it.readonly && setDraggedEventId(it.id)}
-                                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded truncate ${CATEGORIES[it.category]?.bg || ''}`}
-                                    title={it.title}
+                            const hasPublicHol = dayItems.some(it => it.category === 'Public Holiday');
+                            const hasStateHol = dayItems.some(it => it.category === 'State Holiday');
+                            const hasSchoolHol = dayItems.some(it => it.category === 'School Holiday' || it.category === 'KPM Additional Holiday');
+                            const hasPayday = dayItems.some(it => it.category === 'Payday');
+                            const hasEvent = dayItems.some(it => EVENT_CATS.has(it.category));
+                            const isColoredDay = hasPublicHol || hasStateHol || hasSchoolHol || hasPayday || hasEvent;
+
+                            const fullCellClass = hasPublicHol
+                              ? 'bg-[#B65148] text-white hover:brightness-95'
+                              : hasStateHol
+                              ? 'bg-[#CB8654] text-white hover:brightness-95'
+                              : hasSchoolHol
+                              ? 'bg-[#5B7C6A] text-white hover:brightness-95'
+                              : hasPayday
+                              ? 'bg-[#16A34A] text-white hover:brightness-95'
+                              : hasEvent
+                              ? 'bg-[#7C4A2D] text-white hover:brightness-95'
+                              : isWknd
+                              ? 'bg-[#F4F5F7]/70 dark:bg-[#272A32]/20 hover:bg-[#F2F3F6]/40 dark:hover:bg-[#B65148]/12'
+                              : 'hover:bg-[#F2F3F6]/40 dark:hover:bg-[#B65148]/12';
+
+                            const todayRingClass =
+                              iso === todayISO && isColoredDay
+                                ? 'ring-2 ring-inset ring-white dark:ring-[#F4F5F7]'
+                                : '';
+
+                            return (
+                              <div
+                                key={iso}
+                                onClick={() => setDayDrawerDate(iso)}
+                                onDragOver={(e) => e.preventDefault()}
+                                onDrop={() => handleDropOnDate(iso)}
+                                className={`min-h-[78px] sm:min-h-[100px] p-1 sm:p-1.5 border-b border-r border-[#E5E7EB]/70 dark:border-[#2E323C]/60 cursor-pointer transition ${fullCellClass} ${todayRingClass}`}
+                              >
+                                <div className="flex items-center justify-between mb-1">
+                                  <span
+                                    className={`text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
+                                      iso === todayISO
+                                        ? isColoredDay
+                                          ? 'bg-white text-[#1D1D1F] shadow-xs'
+                                          : 'bg-[#B65148] text-white'
+                                        : isColoredDay
+                                        ? 'text-white'
+                                        : isWknd
+                                        ? 'text-rose-500'
+                                        : ''
+                                    }`}
                                   >
+                                    {dayNum}
+                                  </span>
+                                  {dayItems.length > 2 && (
+                                    <span className={`text-[9px] font-bold ${isColoredDay ? 'text-white/90' : 'text-[#868B94]'}`}>
+                                      +{dayItems.length - 2}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="space-y-0.5 sm:space-y-1">
+                                  {dayItems.slice(0, 2).map(it => (
+                                    <div
+                                      key={it.id}
+                                      draggable={!it.readonly}
+                                      onDragStart={() => !it.readonly && setDraggedEventId(it.id)}
+                                      className={`text-[9.5px] sm:text-[10px] font-semibold px-1 sm:px-1.5 py-0.5 rounded truncate ${
+                                        isColoredDay
+                                          ? 'bg-black/18 text-white backdrop-blur-[2px]'
+                                          : CATEGORIES[it.category]?.bg || ''
+                                      }`}
+                                      title={it.title}
+                                    >
+                                      {it.title}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* WEEKLY VIEW */}
+                  {calView === 'weekly' && (() => {
+                    const startOfWeek = new Date(calCursor);
+                    startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+                    const days = Array.from({ length: 7 }, (_, i) => {
+                      const d = new Date(startOfWeek);
+                      d.setDate(d.getDate() + i);
+                      return formatDateISO(d);
+                    });
+                    return (
+                      <div className="grid grid-cols-1 md:grid-cols-7 gap-2.5">
+                        {days.map(iso => {
+                          const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                          return (
+                            <div key={iso} onClick={() => setDayDrawerDate(iso)} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#2E323C] min-h-[240px] cursor-pointer hover:border-[#B65148]">
+                              <p className="text-xs font-bold text-[#6E727A]">{DAY_SHORT[getDayOfWeek(iso)]}</p>
+                              <p className="text-lg font-black mb-2">{Number(iso.split('-')[2])}</p>
+                              <div className="space-y-1.5">
+                                {dayItems.map(it => (
+                                  <div key={it.id} className={`p-1.5 rounded-lg text-[11px] font-semibold ${CATEGORIES[it.category]?.bg || ''}`}>
                                     {it.title}
                                   </div>
                                 ))}
@@ -1911,120 +2091,168 @@ function Phase1AppInner() {
                           );
                         })}
                       </div>
-                    </div>
-                  );
-                })()}
+                    );
+                  })()}
 
-                {/* WEEKLY VIEW */}
-                {calView === 'weekly' && (() => {
-                  const startOfWeek = new Date(calCursor);
-                  startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
-                  const days = Array.from({ length: 7 }, (_, i) => {
-                    const d = new Date(startOfWeek);
-                    d.setDate(d.getDate() + i);
-                    return formatDateISO(d);
-                  });
-                  return (
-                    <div className="grid grid-cols-1 md:grid-cols-7 gap-2.5">
-                      {days.map(iso => {
-                        const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                  {/* DAILY VIEW */}
+                  {calView === 'daily' && (() => {
+                    const iso = formatDateISO(calCursor);
+                    const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                    return (
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
+                        <h3 className="text-lg font-bold">{formatDisplayDate(iso)} ({DAY_SHORT[getDayOfWeek(iso)]})</h3>
+                        {dayItems.length === 0 ? (
+                          <p className="text-sm text-[#6E727A]">Tiada acara atau cuti pada tarikh ini.</p>
+                        ) : dayItems.map(it => (
+                          <div key={it.id} className="p-4 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center justify-between">
+                            <div>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
+                              <p className="font-bold text-sm mt-1">{it.title}</p>
+                              <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
+                              {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] mt-1">{it.notes}</p>}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+
+                  {/* YEARLY VIEW */}
+                  {calView === 'yearly' && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {MONTH_NAMES.map((mName, mIdx) => {
+                        const yr = calCursor.getFullYear();
+                        const first = new Date(yr, mIdx, 1).getDay();
+                        const totalDays = new Date(yr, mIdx + 1, 0).getDate();
+                        const mCells = [...Array(first).fill(null), ...Array.from({ length: totalDays }, (_, i) => i + 1)];
                         return (
-                          <div key={iso} onClick={() => setDayDrawerDate(iso)} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#2E323C] min-h-[240px] cursor-pointer hover:border-[#B65148]">
-                            <p className="text-xs font-bold text-[#6E727A]">{DAY_SHORT[getDayOfWeek(iso)]}</p>
-                            <p className="text-lg font-black mb-2">{Number(iso.split('-')[2])}</p>
-                            <div className="space-y-1.5">
-                              {dayItems.map(it => (
-                                <div key={it.id} className={`p-1.5 rounded-lg text-[11px] font-semibold ${CATEGORIES[it.category]?.bg || ''}`}>
-                                  {it.title}
-                                </div>
-                              ))}
+                          <div key={mName} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#2E323C]">
+                            <p className="text-xs font-bold text-[#B65148] mb-2">{mName} {yr}</p>
+                            <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
+                              {DAY_SHORT.map(d => <span key={d} className="text-[#868B94] font-semibold">{d[0]}</span>)}
+                              {mCells.map((day, i) => {
+                                if (!day) return <span key={i} />;
+                                const iso = `${yr}-${String(mIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                                const dItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                                const hasPub = dItems.some(it => it.category === 'Public Holiday');
+                                const hasSt = dItems.some(it => it.category === 'State Holiday');
+                                const hasSch = dItems.some(it => it.category === 'School Holiday' || it.category === 'KPM Additional Holiday');
+                                const hasPay = dItems.some(it => it.category === 'Payday');
+                                const hasEv = dItems.length > 0 && !hasPub && !hasSt && !hasSch && !hasPay;
+                                const miniCellClass = hasPub
+                                  ? 'bg-[#B65148] text-white'
+                                  : hasSt
+                                  ? 'bg-[#CB8654] text-white'
+                                  : hasSch
+                                  ? 'bg-[#5B7C6A] text-white'
+                                  : hasPay
+                                  ? 'bg-[#16A34A] text-white'
+                                  : hasEv
+                                  ? 'bg-[#7C4A2D] text-white'
+                                  : 'hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]';
+                                return (
+                                  <button
+                                    key={i}
+                                    onClick={() => setDayDrawerDate(iso)}
+                                    className={`py-1 rounded-md font-semibold ${miniCellClass}`}
+                                  >
+                                    {day}
+                                  </button>
+                                );
+                              })}
                             </div>
                           </div>
                         );
                       })}
                     </div>
-                  );
-                })()}
+                  )}
 
-                {/* DAILY VIEW */}
-                {calView === 'daily' && (() => {
-                  const iso = formatDateISO(calCursor);
-                  const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
-                  return (
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
-                      <h3 className="text-lg font-bold">{formatDisplayDate(iso)} ({DAY_SHORT[getDayOfWeek(iso)]})</h3>
-                      {dayItems.length === 0 ? (
-                        <p className="text-sm text-[#6E727A]">Tiada acara atau cuti pada tarikh ini.</p>
-                      ) : dayItems.map(it => (
-                        <div key={it.id} className="p-4 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center justify-between">
-                          <div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
-                            <p className="font-bold text-sm mt-1">{it.title}</p>
-                            <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
-                            {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] mt-1">{it.notes}</p>}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
-
-                {/* YEARLY VIEW */}
-                {calView === 'yearly' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {MONTH_NAMES.map((mName, mIdx) => {
-                      const yr = calCursor.getFullYear();
-                      const first = new Date(yr, mIdx, 1).getDay();
-                      const totalDays = new Date(yr, mIdx + 1, 0).getDate();
-                      const mCells = [...Array(first).fill(null), ...Array.from({ length: totalDays }, (_, i) => i + 1)];
-                      return (
-                        <div key={mName} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#2E323C]">
-                          <p className="text-xs font-bold text-[#B65148] mb-2">{mName} {yr}</p>
-                          <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
-                            {DAY_SHORT.map(d => <span key={d} className="text-[#868B94] font-semibold">{d[0]}</span>)}
-                            {mCells.map((day, i) => {
-                              if (!day) return <span key={i} />;
-                              const iso = `${yr}-${String(mIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                              const hasHol = stateHolidaysForYear.some(h => h.date === iso);
-                              return (
-                                <button
-                                  key={i}
-                                  onClick={() => setDayDrawerDate(iso)}
-                                  className={`py-1 rounded-md font-semibold ${hasHol ? 'bg-[#B65148] text-white' : 'hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]'}`}
-                                >
-                                  {day}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* AGENDA VIEW */}
-                {calView === 'agenda' && (
-                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2.5">
-                    {masterItems
-                      .filter(it => activeCategories.includes(it.category) && it.startDate.startsWith(String(selectedYear)))
-                      .sort((a, b) => a.startDate.localeCompare(b.startDate))
-                      .map(it => (
-                        <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/60 border border-[#E5E7EB] dark:border-[#2E323C] cursor-pointer">
-                          <div className="flex items-center gap-3">
-                            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-[#F2F3F6]'}`} />
-                            <div>
-                              <p className="text-sm font-bold">{it.title}</p>
-                              <p className="text-xs text-[#6E727A]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
+                  {/* AGENDA VIEW */}
+                  {calView === 'agenda' && (
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2.5">
+                      {masterItems
+                        .filter(it => activeCategories.includes(it.category) && it.startDate.startsWith(String(selectedYear)))
+                        .sort((a, b) => a.startDate.localeCompare(b.startDate))
+                        .map(it => (
+                          <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/60 border border-[#E5E7EB] dark:border-[#2E323C] cursor-pointer">
+                            <div className="flex items-center gap-3">
+                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-[#F2F3F6]'}`} />
+                              <div>
+                                <p className="text-sm font-bold">{it.title}</p>
+                                <p className="text-xs text-[#6E727A]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
+                              </div>
                             </div>
+                            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
                           </div>
-                          <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
-                        </div>
-                      ))}
+                        ))}
+                    </div>
+                  )}
+
+                  {/* ========================================================== */}
+                  {/* 3. PETUNJUK — FULL WARNA & DILETAKKAN DI BAHAGIAN BAWAH    */}
+                  {/* ========================================================== */}
+                  <div className="pt-1 pb-2 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                      {LEGEND_GROUPS.map((group) => {
+                        const isOn = group.cats.some((c) => activeCategories.includes(c));
+                        return (
+                          <button
+                            key={group.label}
+                            type="button"
+                            onClick={() =>
+                              setActiveCategories((prev) =>
+                                isOn
+                                  ? prev.filter((c) => !group.cats.includes(c))
+                                  : Array.from(new Set([...prev, ...group.cats]))
+                              )
+                            }
+                            className={`inline-flex items-center justify-center px-3.5 py-1.5 rounded-full text-[11.5px] font-bold border shadow-xs transition cursor-pointer ${
+                              group.fullClass
+                            } ${isOn ? 'opacity-100 scale-100' : 'opacity-35 scale-[0.97]'}`}
+                          >
+                            <span>{group.label}</span>
+                          </button>
+                        );
+                      })}
+
+                      <button
+                        type="button"
+                        onClick={() => setCalendarFiltersOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#D1D5DB] dark:border-[#2E323C] bg-white/80 dark:bg-[#272A32] text-[#4B4F56] dark:text-[#D1D5DB] cursor-pointer"
+                      >
+                        <Filter className="w-3 h-3" />
+                        <span>{calendarFiltersOpen ? 'Ringkas' : 'Penapis'}</span>
+                      </button>
+                    </div>
+
+                    {calendarFiltersOpen && (
+                      <div className="flex flex-wrap justify-center lg:justify-start gap-1.5 pt-1">
+                        {Object.keys(CATEGORIES).map((cat) => {
+                          const active = activeCategories.includes(cat);
+                          const fullStyle = SUB_CAT_FULL_STYLES[cat] || 'bg-[#475569] text-white border-[#334155]';
+                          return (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() =>
+                                setActiveCategories((prev) =>
+                                  active ? prev.filter((c) => c !== cat) : [...prev, cat]
+                                )
+                              }
+                              className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 border transition cursor-pointer ${fullStyle} ${
+                                active ? 'opacity-100 shadow-xs' : 'opacity-35'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              );
+            })()}
 
             {/* ============================================================== */}
             {/* MODULE 3: ACADEMIC CALENDAR (KPM 2027 OFFICIAL DATA)           */}

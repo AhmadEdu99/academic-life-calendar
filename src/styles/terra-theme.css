@@ -878,3 +878,59 @@ body {
   border-top: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow: 0 -12px 32px -10px rgba(0, 0, 0, 0.62);
 }
+
+
+/* ============================================================================
+   TAKWIMMY MOBILE KALENDAR — APPLE CLEAR TRANSLUCENT SLIDE BUBBLE
+   ============================================================================ */
+@keyframes takwim-cal-slide-in-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes takwim-cal-slide-in-prev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.takwim-cal-slide-bubble {
+  background: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 12px 28px -10px rgba(15, 23, 42, 0.14),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+  will-change: transform;
+}
+
+.dark .takwim-cal-slide-bubble {
+  background: rgba(30, 32, 38, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 14px 30px -10px rgba(0, 0, 0, 0.62),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.takwim-cal-slide-next {
+  animation: takwim-cal-slide-in-next 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.takwim-cal-slide-prev {
+  animation: takwim-cal-slide-in-prev 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
