@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
 import { getAirlineUiTokens } from './config/airlineBrands';
+import { syncFlightReminders, checkDueFlightNotifications } from './config/flightReminders';
 import { AirlineBrandSelect } from './components/AirlineBrandUI';
 import React, { useState, useEffect, useMemo } from 'react';
 import { TerraAmbientBackdrop, TerraDigitalClock } from './modules/terra-ui';
@@ -1231,6 +1232,23 @@ function Phase1AppInner() {
     }
     setFlightModal({ open: false, data: null });
   };
+
+  // Peringatan Automatik Penerbangan (1 minggu, 2 hari, 1 hari & 3 jam sebelum berlepas)
+  useEffect(() => {
+    if (!isHydrated) return;
+    setReminders(prev => syncFlightReminders(flights, prev));
+  }, [isHydrated, flights]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    const runCheck = () =>
+      checkDueFlightNotifications(reminders, (rem) => {
+        showToast(rem.title, 'info');
+      });
+    runCheck();
+    const timer = window.setInterval(runCheck, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [isHydrated, reminders]);
 
   const saveVacation = (formData) => {
     if (formData.id) {
