@@ -1,5 +1,7 @@
 // @ts-nocheck
 import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
+import { getAirlineUiTokens } from './config/airlineBrands';
+import { AirlineBrandSelect, AirlineTicketIdentity } from './components/AirlineBrandUI';
 import React, { useState, useEffect, useMemo } from 'react';
 import { TerraAmbientBackdrop, TerraDigitalClock } from './modules/terra-ui';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
@@ -2960,12 +2962,25 @@ function Phase1AppInner() {
               <div className="space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-bold">Flight Manager</h2>
-                    <p className="text-xs text-[#6E727A]">Mod kemas kini manual — status penerbangan sebenar tidak direka tanpa kunci API tracking.</p>
+                    <div
+                role="img"
+                aria-label="Penerbangan"
+                title="Penerbangan"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#1D1D1F]/[0.06] dark:bg-white/[0.09] border border-black/[0.06] dark:border-white/[0.1] text-[#1D1D1F] dark:text-[#F5F5F7]"
+              >
+                <Plane className="w-5 h-5" />
+              </div>
                   </div>
-                  <button onClick={() => setFlightModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5">
-                    <Plus className="w-4 h-4" /> Tambah Penerbangan
-                  </button>
+                  <button
+              type="button"
+              onClick={() => setFlightModal({ open: true, data: null })}
+              aria-label="Tambah Penerbangan"
+              title="Tambah Penerbangan"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] shadow-[0_8px_20px_-8px_rgba(15,23,42,0.4)] hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.75]" />
+              <Plane className="w-4 h-4 -ml-0.5" />
+            </button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -3952,7 +3967,10 @@ function FlightModalForm({ initial, onClose, onSave }) {
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <input placeholder="Syarikat (cth: AirAsia)" value={form.airline} onChange={e => setForm({ ...form, airline: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <AirlineBrandSelect
+                value={form.airline}
+                onChange={e => setForm({ ...form, airline: e.target.value })}
+              />
           <input placeholder="No. Flight (cth: AK 5110)" value={form.flightNumber} onChange={e => setForm({ ...form, flightNumber: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input placeholder="Berlepas (KUL)" value={form.depAirport} onChange={e => setForm({ ...form, depAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input placeholder="Tiba (BKI)" value={form.arrAirport} onChange={e => setForm({ ...form, arrAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
