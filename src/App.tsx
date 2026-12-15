@@ -91,14 +91,14 @@ const MALAYSIA_STATES = [
 
 const CATEGORIES = {
   'Academic': { color: '#B65148', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-[#272A32] dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
-  'School Events': { color: '#4F46E5', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-indigo-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
+  'School Events': { color: '#4F46E5', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-[#B65148]/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
   'Examination': { color: '#DC2626', bg: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300', dot: 'bg-red-600' },
   'Public Holiday': { color: '#E11D48', bg: 'bg-[#F4DFDC] text-[#9B3E36] dark:bg-rose-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
-  'State Holiday': { color: '#D97706', bg: 'bg-[#F3E4D5] text-[#9F5E32] dark:bg-amber-900/40 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
+  'State Holiday': { color: '#D97706', bg: 'bg-[#F3E4D5] text-[#9F5E32] dark:bg-[#CB8654]/14 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
   'School Holiday': { color: '#059669', bg: 'bg-[#E6ECDC] text-[#5D6B47] dark:bg-emerald-900/40 dark:text-[#9BAA7D]', dot: 'bg-[#7E8E64]' },
   'KPM Additional Holiday': { color: '#0D9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', dot: 'bg-teal-600' },
   'Payday': { color: '#16A34A', bg: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300', dot: 'bg-green-600' },
-  'Meeting': { color: '#7C3AED', bg: 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/40 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
+  'Meeting': { color: '#CB8654', bg: 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-[#CB8654]/15 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
   'Personal': { color: '#475569', bg: 'bg-[#ECEEF2] text-[#374151] dark:bg-[#272A32] dark:text-[#D1D5DB]', dot: 'bg-[#F2F3F6]' },
   'Flight': { color: '#0284C7', bg: 'bg-[#ECEEF2] text-[#8F5531] dark:bg-sky-900/40 dark:text-sky-300', dot: 'bg-sky-600' },
   'Vacation': { color: '#9333EA', bg: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300', dot: 'bg-fuchsia-600' },
@@ -785,7 +785,7 @@ function Phase1AppInner() {
         <aside className={`hidden lg:flex flex-col border-r border-[#E5E7EB]/80 dark:border-[#2E323C] bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'} sticky top-0 h-screen z-30 print:hidden`}>
           <div className="p-4 flex items-center justify-between border-b border-[#E5E7EB]/70 dark:border-[#2E323C]">
             <div className="flex items-center gap-3 overflow-hidden">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] flex items-center justify-center text-white shadow-md shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B65148] to-[#CB8654] flex items-center justify-center text-white shadow-md shrink-0">
                 <CalendarDays className="w-5 h-5" />
               </div>
               {sidebarOpen && (
@@ -810,7 +810,7 @@ function Phase1AppInner() {
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                     active
-                      ? 'bg-[#B65148] text-white shadow-sm shadow-blue-500/25'
+                      ? 'bg-[#B65148] text-white shadow-sm shadow-[#B65148]/25'
                       : 'text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]/70'
                   }`}
                 >
@@ -827,7 +827,7 @@ function Phase1AppInner() {
           </nav>
 
           {sidebarOpen && (
-            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-[#B65148] to-purple-50 dark:from-[#B65148]/40 dark:to-purple-950/40 border border-[#DF9B80] dark:border-[#2E323C]/40">
+            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-[#B65148] to-[#F2F3F6] dark:from-[#B65148]/40 dark:to-[#CB8654]/40 border border-[#DF9B80] dark:border-[#2E323C]/40">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#B65148] dark:text-[#DF9B80]">
                 <ShieldCheck className="w-4 h-4" />
                 <span>KPM 2027 Verified</span>
@@ -849,7 +849,7 @@ function Phase1AppInner() {
             <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[#1E2026] h-full shadow-2xl p-4 flex flex-col z-10">
               <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#2E323C]">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] flex items-center justify-center text-white">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B65148] to-[#CB8654] flex items-center justify-center text-white">
                     <CalendarDays className="w-4 h-4" />
                   </div>
                   <div>
@@ -975,7 +975,7 @@ function Phase1AppInner() {
                   className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] transition-colors"
                   title="Tukar Tema"
                 >
-                  {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#4B5563]" />}
+                  {darkMode ? <Sun className="w-4 h-4 text-[#CB8654]" /> : <Moon className="w-4 h-4 text-[#4B5563]" />}
                 </button>
               </div>
             </div>
@@ -987,6 +987,52 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {/* MODULE 1: SMART DASHBOARD                                      */}
             {/* ============================================================== */}
+            {/* Airbnb-Inspired Category Navigation Pill Rail */}
+            <nav
+              aria-label="Navigasi Kategori Utama"
+              className="terra-category-rail terra-no-scrollbar flex items-center gap-2 overflow-x-auto pb-2 mb-5 border-b"
+              style={{ borderColor: 'var(--terra-border)' }}
+            >
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border cursor-pointer ${
+                      isActive ? 'terra-btn-primary border-transparent shadow-sm' : ''
+                    }`}
+                    style={
+                      isActive
+                        ? undefined
+                        : {
+                            backgroundColor: 'var(--terra-surface)',
+                            borderColor: 'var(--terra-border)',
+                            color: 'var(--terra-text-secondary)',
+                          }
+                    }
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{item.label}</span>
+                    {item.badge > 0 && (
+                      <span
+                        className="text-[10px] font-bold px-1.5 py-0.2 rounded-full terra-tabular"
+                        style={
+                          isActive
+                            ? { backgroundColor: 'rgba(255,255,255,0.25)', color: '#FFFFFF' }
+                            : { backgroundColor: 'var(--terra-primary-soft)', color: 'var(--terra-primary)' }
+                        }
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
             {activeTab === 'dashboard' && (
               <div className="space-y-6">
             <TerraDashboardHero
@@ -997,57 +1043,62 @@ function Phase1AppInner() {
               onToggleDark={() => setDarkMode(!darkMode)}
               onNavigate={setActiveTab}
             />
-                {/* Hero Banner */}
-                <div className="rounded-3xl bg-gradient-to-r from-[#B65148] via-[#B65148] to-[#7C3AED] p-6 text-white shadow-lg shadow-blue-500/15">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#B65148]">
-                        One Calendar. Every State. Every Plan.
-                      </p>
-                      <h2 className="text-2xl sm:text-3xl font-bold mt-1">
-                        {new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
-                          📍 {currentState.name}
-                        </span>
-                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
-                          🎓 KPM Kumpulan {currentState.group} ({currentState.group === 'A' ? 'Cuti Jum-Sab' : 'Cuti Sab-Ahd'})
-                        </span>
-                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
-                          📅 Tahun Akademik {selectedYear}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Quick Actions */}
-                    <div className="flex flex-wrap gap-2">
-                      <button onClick={() => setEventModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white text-[#B65148] font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:bg-[#F2F3F6] transition">
-                        <Plus className="w-3.5 h-3.5" /> Add Event
-                      </button>
-                      <button onClick={() => setFlightModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
-                        <Plane className="w-3.5 h-3.5" /> Add Flight
-                      </button>
-                      <button onClick={() => setVacationModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
-                        <Palmtree className="w-3.5 h-3.5" /> Plan Vacation
-                      </button>
-                      <button onClick={() => setReminderModal({ open: true })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
-                        <Bell className="w-3.5 h-3.5" /> Reminder
-                      </button>
-                      <button onClick={() => { setActiveTab('holidays'); setHolidaySubTab('checker'); }} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
-                        <Search className="w-3.5 h-3.5" /> Is It a Holiday?
-                      </button>
-                    </div>
+                {/* Airbnb-Inspired Quick Action Strip (Merged from Legacy Hero) */}
+                <div className="terra-card p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--terra-muted)' }}>
+                    <span className="terra-telemetry">QUICK ACTIONS</span>
+                    <span className="hidden md:inline">Cipta jadual, penerbangan, percutian atau peringatan pantas</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEventModal({ open: true, data: null })}
+                      className="terra-btn-primary px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add Event
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFlightModal({ open: true, data: null })}
+                      className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                      style={{ backgroundColor: 'var(--terra-surface-2)', borderColor: 'var(--terra-border)', color: 'var(--terra-text)' }}
+                    >
+                      <Plane className="w-3.5 h-3.5 text-[#CB8654]" /> Add Flight
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setVacationModal({ open: true, data: null })}
+                      className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                      style={{ backgroundColor: 'var(--terra-surface-2)', borderColor: 'var(--terra-border)', color: 'var(--terra-text)' }}
+                    >
+                      <Palmtree className="w-3.5 h-3.5 text-[#7E8E64]" /> Plan Vacation
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReminderModal({ open: true })}
+                      className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                      style={{ backgroundColor: 'var(--terra-surface-2)', borderColor: 'var(--terra-border)', color: 'var(--terra-text)' }}
+                    >
+                      <Bell className="w-3.5 h-3.5 text-[#B65148]" /> Reminder
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab('holidays'); setHolidaySubTab('checker'); }}
+                      className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                      style={{ backgroundColor: 'var(--terra-surface-2)', borderColor: 'var(--terra-border)', color: 'var(--terra-text)' }}
+                    >
+                      <Search className="w-3.5 h-3.5 text-[#CB8654]" /> Is It a Holiday?
+                    </button>
                   </div>
                 </div>
 
                 {/* Conflict Alert Banner */}
                 {conflicts.length > 0 && (
-                  <div className="rounded-2xl bg-[#F7ECE0] dark:bg-[#3D3025] border border-amber-200 dark:border-amber-800/60 p-4 flex items-center justify-between gap-4">
+                  <div className="rounded-2xl bg-[#F7ECE0] dark:bg-[#3D3025] border border-[#CB8654]/45 dark:border-[#CB8654]/40/60 p-4 flex items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <AlertTriangle className="w-5 h-5 text-[#CB8654] dark:text-amber-400 shrink-0" />
+                      <AlertTriangle className="w-5 h-5 text-[#CB8654] dark:text-[#CB8654] shrink-0" />
                       <div>
-                        <p className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                        <p className="text-sm font-bold text-[#CB8654] dark:text-[#CB8654]">
                           {conflicts.length} Pertindihan Jadual Dikesan
                         </p>
                         <p className="text-xs text-[#9F5E32] dark:text-[#DF9B80]">{conflicts[0].suggestion}</p>
@@ -1064,9 +1115,9 @@ function Phase1AppInner() {
                   {[
                     { label: 'Baki Hari Sekolah', value: `${remainingSchoolDays2027} hari`, sub: `Kump. ${currentState.group} (2027)`, icon: GraduationCap, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-[#B65148]/12' },
                     { label: `Cuti ${selectedYear}`, value: stateHolidaysForYear.length, sub: currentState.name, icon: Flag, color: 'text-[#B65148] bg-[#F9EAE8] dark:bg-rose-950/50' },
-                    { label: 'Acara Peribadi', value: events.length, sub: 'Master Calendar', icon: CalendarIcon, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-indigo-950/50' },
+                    { label: 'Acara Peribadi', value: events.length, sub: 'Master Calendar', icon: CalendarIcon, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-[#B65148]/50' },
                     { label: 'Penerbangan', value: flights.length, sub: flights[0] ? `${flights[0].depAirport}→${flights[0].arrAirport}` : 'Tiada', icon: Plane, color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50' },
-                    { label: 'Peringatan Aktif', value: reminders.filter(r => !r.read).length, sub: 'Belum dibaca', icon: Bell, color: 'text-[#CB8654] bg-[#F5E9DF] dark:bg-purple-950/50' },
+                    { label: 'Peringatan Aktif', value: reminders.filter(r => !r.read).length, sub: 'Belum dibaca', icon: Bell, color: 'text-[#CB8654] bg-[#F5E9DF] dark:bg-[#CB8654]/15' },
                     {
                       label: 'Countdown Cuti',
                       value: vacations[0] ? `${Math.max(0, daysBetween(todayISO, vacations[0].startDate))} hari` : '-',
@@ -1187,8 +1238,8 @@ function Phase1AppInner() {
                         </div>
                       )}
                       {vacations[0] && (
-                        <div className="p-3.5 rounded-2xl bg-[#F5E9DF] dark:bg-[#272A32] border border-purple-100 dark:border-purple-900/50">
-                          <p className="text-xs font-bold text-purple-900 dark:text-purple-200">🌴 {vacations[0].name}</p>
+                        <div className="p-3.5 rounded-2xl bg-[#F5E9DF] dark:bg-[#272A32] border border-[#CB8654] dark:border-[#CB8654]/50">
+                          <p className="text-xs font-bold text-[#CB8654] dark:text-[#CB8654]">🌴 {vacations[0].name}</p>
                           <p className="text-[11px] text-[#9F5D34] dark:text-[#DF9B80] mt-1">
                             {formatDisplayDate(vacations[0].startDate)} – {formatDisplayDate(vacations[0].endDate)} ({daysBetween(vacations[0].startDate, vacations[0].endDate) + 1} Hari)
                           </p>
@@ -1464,7 +1515,7 @@ function Phase1AppInner() {
                   </div>
 
                   {customInstitution ? (
-                    <div className="bg-[#F7ECE0] dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center">
+                    <div className="bg-[#F7ECE0] dark:bg-[#CB8654]/14 border border-[#CB8654]/45 dark:border-[#CB8654]/40 rounded-2xl p-6 text-center">
                       <GraduationCap className="w-10 h-10 text-[#CB8654] mx-auto mb-2" />
                       <h3 className="font-bold text-base">Mod Kalendar Institusi Tersuai Aktif</h3>
                       <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] max-w-lg mx-auto mt-1">
@@ -1663,7 +1714,7 @@ function Phase1AppInner() {
                           return (
                             <div key={st.id} className={`p-3 rounded-xl border ${
                               isHol ? 'bg-[#EEF2E7] dark:bg-emerald-950/30 border-[#C7D1B7] dark:border-emerald-800'
-                                : isUnconfirmed ? 'bg-[#F7ECE0] dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
+                                : isUnconfirmed ? 'bg-[#F7ECE0] dark:bg-[#CB8654]/14 border-[#CB8654]/45 dark:border-[#CB8654]/40'
                                 : 'bg-[#F4F5F7] dark:bg-[#272A32]/65 border-[#E5E7EB] dark:border-[#2E323C]'
                             }`}>
                               <p className="text-xs font-bold">{st.name}</p>
@@ -1689,10 +1740,10 @@ function Phase1AppInner() {
                       </h3>
                       <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
                         {longWeekendOpportunities.map(op => (
-                          <div key={op.id} className="p-3.5 rounded-xl bg-[#F5E9DF]/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50">
+                          <div key={op.id} className="p-3.5 rounded-xl bg-[#F5E9DF]/70 dark:bg-[#CB8654]/15 border border-[#CB8654] dark:border-[#CB8654]/50">
                             <div className="flex justify-between items-center">
-                              <span className="text-xs font-bold text-purple-900 dark:text-purple-200">{op.holiday}</span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-200 dark:bg-purple-800 text-purple-900 dark:text-purple-100">
+                              <span className="text-xs font-bold text-[#CB8654] dark:text-[#CB8654]">{op.holiday}</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#CB8654]/15 dark:bg-[#CB8654]/15 text-[#CB8654] dark:text-[#CB8654]">
                                 {op.totalDays} Hari Cuti
                               </span>
                             </div>
@@ -1848,7 +1899,7 @@ function Phase1AppInner() {
                 <div className="space-y-5">
                   <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold">Vacation Planner</h2>
-                    <button onClick={() => setVacationModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-semibold flex items-center gap-1.5">
+                    <button onClick={() => setVacationModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#CB8654] text-white text-xs font-semibold flex items-center gap-1.5">
                       <Plus className="w-4 h-4" /> Rancang Percutian
                     </button>
                   </div>
@@ -1860,7 +1911,7 @@ function Phase1AppInner() {
                         key={v.id}
                         onClick={() => setSelectedVacId(v.id)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
-                          activeVac?.id === v.id ? 'bg-[#CB8654] text-white border-purple-600' : 'bg-white dark:bg-[#1E2026] border-[#E5E7EB] dark:border-[#2E323C]'
+                          activeVac?.id === v.id ? 'bg-[#CB8654] text-white border-[#CB8654]' : 'bg-white dark:bg-[#1E2026] border-[#E5E7EB] dark:border-[#2E323C]'
                         }`}
                       >
                         🌴 {v.name}
@@ -1907,7 +1958,7 @@ function Phase1AppInner() {
                               setVacations(prev => prev.map(v => v.id === activeVac.id ? { ...v, expenses: [...v.expenses, newExp] } : v));
                               showToast('Perbelanjaan RM150 ditambah');
                             }}
-                            className="w-full py-2 rounded-xl border border-dashed border-[#D1D5DB] dark:border-[#2E323C] text-xs font-semibold text-[#6E727A] hover:border-purple-500"
+                            className="w-full py-2 rounded-xl border border-dashed border-[#D1D5DB] dark:border-[#2E323C] text-xs font-semibold text-[#6E727A] hover:border-[#CB8654]"
                           >
                             + Tambah Perbelanjaan Pantas (RM150)
                           </button>
@@ -1919,7 +1970,7 @@ function Phase1AppInner() {
                         <h4 className="font-bold text-sm">Itinerari Harian</h4>
                         {activeVac.itinerary.map(it => (
                           <div key={it.id} className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center gap-3">
-                            <span className="w-8 h-8 rounded-lg bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/50 dark:text-[#DF9B80] text-xs font-bold flex items-center justify-center shrink-0">
+                            <span className="w-8 h-8 rounded-lg bg-[#F0E1D4] text-[#9F5D34] dark:bg-[#272A32] dark:text-[#DF9B80] text-xs font-bold flex items-center justify-center shrink-0">
                               H{it.day}
                             </span>
                             <div>
@@ -2009,8 +2060,8 @@ function Phase1AppInner() {
 
                 {/* Conflict Center */}
                 {conflicts.length > 0 && (
-                  <div className="bg-[#F7ECE0] dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 space-y-2">
-                    <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200 flex items-center gap-2">
+                  <div className="bg-[#F7ECE0] dark:bg-[#CB8654]/14 border border-[#CB8654]/45 dark:border-[#CB8654]/40 rounded-2xl p-4 space-y-2">
+                    <h3 className="text-sm font-bold text-[#CB8654] dark:text-[#CB8654] flex items-center gap-2">
                       <AlertTriangle className="w-4 h-4" /> Amaran Pertindihan Jadual ({conflicts.length})
                     </h3>
                     {conflicts.map(c => (
@@ -2069,7 +2120,7 @@ function Phase1AppInner() {
                 name: cat,
                 value: masterItems.filter(i => i.category === cat && i.startDate.startsWith(String(selectedYear))).length
               })).filter(c => c.value > 0);
-              const PIE_COLORS = ['#B65148', '#7C3AED', '#E11D48', '#059669', '#D97706', '#0284C7', '#4F46E5'];
+              const PIE_COLORS = ['#B65148', '#CB8654', '#E11D48', '#059669', '#D97706', '#0284C7', '#4F46E5'];
 
               return (
                 <div className="space-y-6">
@@ -2436,7 +2487,7 @@ function VacationModalForm({ initial, onClose, onSave }) {
           <input placeholder="Penginapan" value={form.accommodation} onChange={e => setForm({ ...form, accommodation: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input type="number" placeholder="Bajet (RM)" value={form.budget} onChange={e => setForm({ ...form, budget: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
-        <button onClick={() => form.name.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold">
+        <button onClick={() => form.name.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#CB8654] text-white text-xs font-bold">
           Simpan Percutian
         </button>
       </div>
