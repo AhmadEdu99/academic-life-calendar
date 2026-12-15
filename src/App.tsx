@@ -4,6 +4,20 @@ import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-stat
 import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
 import {
+  KPM_ACADEMIC_2027,
+  PAYDAYS_2027,
+  OFFICIAL_HOLIDAYS,
+  formatDateISO,
+  formatDisplayDate,
+  daysBetween,
+  getDayOfWeek,
+  isDateInRange,
+  calculateRemainingSchoolDays,
+  evaluateDateStatus,
+  findLongWeekendOpportunities,
+  calculateDateRangeStats,
+} from './modules/malaysia-calendar';
+import {
   LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree,
   Bell, BarChart3, Settings, Search, Sun, Moon, Plus, ChevronLeft, ChevronRight,
   MapPin, Clock, AlertTriangle, CheckCircle2, Info, Trash2, Edit3, Download,
@@ -39,9 +53,6 @@ const MALAYSIA_STATES = [
   { id: 'PJY', name: 'WP Putrajaya', group: 'B', weekend: [0, 6] },
 ];
 
-const ALL_STATE_IDS = MALAYSIA_STATES.map(s => s.id);
-const GROUP_A_IDS = ['KDH', 'KTN', 'TRG'];
-const GROUP_B_IDS = ALL_STATE_IDS.filter(id => !GROUP_A_IDS.includes(id));
 
 const CATEGORIES = {
   'Academic': { color: '#2563EB', bg: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300', dot: 'bg-blue-600' },
@@ -60,138 +71,10 @@ const CATEGORIES = {
 };
 
 // Official KPM 2027 Academic Calendar (Lampiran A & B)
-const KPM_ACADEMIC_2027 = {
-  A: {
-    groupName: 'Kumpulan A (Kedah, Kelantan, Terengganu)',
-    totalSchoolDays: 201,
-    totalSchoolWeeks: 44,
-    totalBreakDays: 63,
-    totalBreakWeeks: 8,
-    openingDate: '2027-01-04',
-    terms: [
-      { id: 'a-p1-1', name: 'Penggal 1 (Bahagian 1)', type: 'school', start: '2027-01-04', end: '2027-03-04', days: 39, weeks: 9 },
-      { id: 'a-c1', name: 'Cuti Penggal 1, Tahun 2027', type: 'break', start: '2027-03-05', end: '2027-03-13', days: 9, weeks: 1 },
-      { id: 'a-p1-2', name: 'Penggal 1 (Bahagian 2)', type: 'school', start: '2027-03-14', end: '2027-05-20', days: 43, weeks: 10 },
-      { id: 'a-cpt', name: 'Cuti Pertengahan Tahun 2027', type: 'break', start: '2027-05-21', end: '2027-06-05', days: 16, weeks: 2 },
-      { id: 'a-p2-1', name: 'Penggal 2 (Bahagian 1)', type: 'school', start: '2027-06-06', end: '2027-08-26', days: 57, weeks: 12 },
-      { id: 'a-c2', name: 'Cuti Penggal 2, Tahun 2027', type: 'break', start: '2027-08-27', end: '2027-09-04', days: 9, weeks: 1 },
-      { id: 'a-p2-2', name: 'Penggal 2 (Bahagian 2)', type: 'school', start: '2027-09-05', end: '2027-12-02', days: 62, weeks: 13 },
-      { id: 'a-cat', name: 'Cuti Akhir Persekolahan Tahun 2027', type: 'break', start: '2027-12-03', end: '2027-12-31', days: 29, weeks: 4 },
-    ]
-  },
-  B: {
-    groupName: 'Kumpulan B (Johor, Melaka, N. Sembilan, Pahang, Perak, Perlis, P. Pinang, Sabah, Sarawak, Selangor & WP)',
-    totalSchoolDays: 203,
-    totalSchoolWeeks: 44,
-    totalBreakDays: 62,
-    totalBreakWeeks: 8,
-    openingDate: '2027-01-04',
-    terms: [
-      { id: 'b-p1-1', name: 'Penggal 1 (Bahagian 1)', type: 'school', start: '2027-01-04', end: '2027-03-05', days: 39, weeks: 9 },
-      { id: 'b-c1', name: 'Cuti Penggal 1, Tahun 2027', type: 'break', start: '2027-03-06', end: '2027-03-14', days: 9, weeks: 1 },
-      { id: 'b-p1-2', name: 'Penggal 1 (Bahagian 2)', type: 'school', start: '2027-03-15', end: '2027-05-21', days: 45, weeks: 10 },
-      { id: 'b-cpt', name: 'Cuti Pertengahan Tahun 2027', type: 'break', start: '2027-05-22', end: '2027-06-06', days: 16, weeks: 2 },
-      { id: 'b-p2-1', name: 'Penggal 2 (Bahagian 1)', type: 'school', start: '2027-06-07', end: '2027-08-27', days: 58, weeks: 12 },
-      { id: 'b-c2', name: 'Cuti Penggal 2, Tahun 2027', type: 'break', start: '2027-08-28', end: '2027-09-05', days: 9, weeks: 1 },
-      { id: 'b-p2-2', name: 'Penggal 2 (Bahagian 2)', type: 'school', start: '2027-09-06', end: '2027-12-03', days: 61, weeks: 13 },
-      { id: 'b-cat', name: 'Cuti Akhir Persekolahan Tahun 2027', type: 'break', start: '2027-12-04', end: '2027-12-31', days: 28, weeks: 4 },
-    ]
-  }
-};
 
 // Official SPANM Bil. 5/2026 Government Paydays 2027
-const PAYDAYS_2027 = [
-  { date: '2027-01-25', month: 'Januari', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-02-25', month: 'Februari', note: 'Tahun Baharu Cina (6 & 7 Feb)' },
-  { date: '2027-03-25', month: 'Mac', note: 'Hari Raya Puasa (10 & 11 Mac)' },
-  { date: '2027-04-22', month: 'April', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-05-12', month: 'Mei', note: 'Awal sempena Hari Raya Haji (17 & 18 Mei)' },
-  { date: '2027-06-17', month: 'Jun', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-07-21', month: 'Julai', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-08-25', month: 'Ogos', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-09-23', month: 'September', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-10-21', month: 'Oktober', note: 'Awal sempena Hari Deepavali (28 Okt)' },
-  { date: '2027-11-25', month: 'November', note: 'Pembayaran Emolumen Bulanan' },
-  { date: '2027-12-20', month: 'Disember', note: 'Awal sempena Hari Krismas (25 Dis)' },
-];
 
 // Comprehensive Malaysia Holidays 2026 & 2027 (with strict verification status)
-const OFFICIAL_HOLIDAYS = [
-  // --- 2027 FEDERAL, STATE & KPM ADDITIONAL HOLIDAYS ---
-  { id: 'h27-ny', name: 'Tahun Baru 2027', date: '2027-01-01', year: 2027, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['KUL', 'LBN', 'PJY', 'MLK', 'NSN', 'PHG', 'PNG', 'PRK', 'SBH', 'SWK', 'SGR'], status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-tp', name: 'Hari Thaipusam', date: '2027-01-22', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['JHR', 'KUL', 'NSN', 'PNG', 'PRK', 'PJY', 'SGR'], unconfirmedStates: ['KDH'], status: 'Provisional', source: 'Warta Kerajaan Negeri', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-wp', name: 'Hari Wilayah Persekutuan', date: '2027-02-01', year: 2027, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['KUL', 'LBN', 'PJY'], status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  // KPM Cuti Tambahan TBC 2027 (Lampiran C)
-  { id: 'h27-kpm-tbc1', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-05', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_B_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-tbc1', name: 'Tahun Baharu Cina (Hari Pertama)', date: '2027-02-06', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM & Portal Kerajaan Malaysia', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-tbc2', name: 'Tahun Baharu Cina (Hari Kedua)', date: '2027-02-07', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM & Portal Kerajaan Malaysia', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-tbc2', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-08', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ['KTN', 'TRG'], status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-tbc3', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-09', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-tbc4', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-10', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-tbc5', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-11', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-tbc6', name: 'Cuti Tambahan KPM (Tahun Baharu Cina)', date: '2027-02-12', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_B_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-nz', name: 'Hari Nuzul Al-Quran', date: '2027-02-24', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['KUL', 'LBN', 'PJY', 'KTN', 'PHG', 'PRK', 'PLS', 'PNG', 'SGR', 'TRG'], status: 'Provisional', source: 'Portal Kerajaan Negeri (Tertakluk Cerapan)', url: 'https://www.malaysia.gov.my/' },
-  // Aidilfitri 2027
-  { id: 'h27-hra1', name: 'Hari Raya Aidilfitri (Hari Pertama)', date: '2027-03-10', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C & SPANM 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-hra2', name: 'Hari Raya Aidilfitri (Hari Kedua)', date: '2027-03-11', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C & SPANM 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-hra', name: 'Cuti Tambahan KPM (Hari Raya Puasa)', date: '2027-03-14', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_A_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-gf', name: 'Good Friday', date: '2027-03-26', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SBH', 'SWK'], status: 'Verified', source: 'Kerajaan Negeri Sabah & Sarawak', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-hp', name: 'Hari Pekerja', date: '2027-05-01', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  // Aidiladha 2027 + KPM Cuti Tambahan
-  { id: 'h27-kpm-hrh1', name: 'Cuti Tambahan KPM (Hari Raya Korban)', date: '2027-05-16', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_A_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-hrh1', name: 'Hari Raya Aidiladha (Hari Pertama)', date: '2027-05-17', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C & SPANM 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-hrh2', name: 'Hari Raya Aidiladha (Hari Kedua)', date: '2027-05-18', year: 2027, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['KTN', 'TRG'], unconfirmedStates: ['KDH', 'PLS'], status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-hrh2', name: 'Cuti Tambahan KPM (Hari Raya Korban)', date: '2027-05-18', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ['KDH', ...GROUP_B_IDS], status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-hrh3', name: 'Cuti Tambahan KPM (Hari Raya Korban)', date: '2027-05-19', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  // Wesak 2027
-  { id: 'h27-wsk', name: 'Hari Wesak', date: '2027-05-20', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-wsk', name: 'Cuti Tambahan KPM (Hari Wesak)', date: '2027-05-21', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_B_IDS, status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  // Kaamatan & Gawai 2027
-  { id: 'h27-km1', name: 'Pesta Kaamatan (Hari Pertama)', date: '2027-05-30', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SBH', 'LBN'], status: 'Verified', source: 'KPM Lampiran C & Kerajaan Sabah', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-km2', name: 'Pesta Kaamatan (Hari Kedua)', date: '2027-05-31', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SBH', 'LBN'], status: 'Verified', source: 'KPM Lampiran C & Kerajaan Sabah', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-gw1', name: 'Hari Gawai Dayak (Hari Pertama)', date: '2027-06-01', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SWK'], status: 'Verified', source: 'KPM Lampiran C & Kerajaan Sarawak', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-gw2', name: 'Hari Gawai Dayak (Hari Kedua)', date: '2027-06-02', year: 2027, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SWK'], status: 'Verified', source: 'KPM Lampiran C & Kerajaan Sarawak', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-am', name: 'Awal Muharram (Maal Hijrah)', date: '2027-06-06', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Provisional', source: 'Portal Kerajaan Malaysia (Tertakluk Pengesahan)', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-ydpa', name: 'Hari Keputeraan Rasmi YDP Agong', date: '2027-06-07', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-mr', name: 'Maulidur Rasul', date: '2027-08-15', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Provisional', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-mdk', name: 'Hari Kebangsaan (Merdeka)', date: '2027-08-31', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h27-hm', name: 'Hari Malaysia', date: '2027-09-16', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  // Deepavali 2027 + KPM Cuti Tambahan
-  { id: 'h27-kpm-dp1', name: 'Cuti Tambahan KPM (Hari Deepavali)', date: '2027-10-27', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ALL_STATE_IDS.filter(s => s !== 'SWK'), status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-dp', name: 'Hari Deepavali', date: '2027-10-28', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan (Kecuali Sarawak)', states: ALL_STATE_IDS.filter(s => s !== 'SWK'), status: 'Verified', source: 'KPM Lampiran C & SPANM 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-dp-swk', name: 'Cuti Tambahan KPM (Hari Deepavali - Sarawak)', date: '2027-10-28', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: ['SWK'], status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-kpm-dp2', name: 'Cuti Tambahan KPM (Hari Deepavali)', date: '2027-10-29', year: 2027, category: 'KPM Additional Holiday', subType: 'Cuti Tambahan KPM', states: GROUP_B_IDS.filter(s => s !== 'SWK'), status: 'Verified', source: 'KPM Lampiran C 2027', url: 'https://www.moe.gov.my/' },
-  { id: 'h27-xmas', name: 'Hari Krismas', date: '2027-12-25', year: 2027, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'KPM & Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-
-  // --- 2026 VERIFIED HIGHLIGHTS (FROM KALENDAR KUDA 2026 PDF) ---
-  { id: 'h26-ny', name: 'Tahun Baru 2026', date: '2026-01-01', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['KUL', 'LBN', 'PJY', 'MLK', 'NSN', 'PHG', 'PNG', 'PRK', 'SBH', 'SWK', 'SGR'], status: 'Verified', source: 'Kalendar 2026 Rasmi', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-nsn', name: 'Hari Keputeraan YDP Besar Negeri Sembilan', date: '2026-01-14', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['NSN'], status: 'Verified', source: 'Kerajaan Negeri Sembilan', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-im', name: 'Cuti Ganti Israk dan Mikraj', date: '2026-01-18', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ['TRG'], status: 'Verified', source: 'Kerajaan Negeri Terengganu', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-tp', name: 'Hari Thaipusam', date: '2026-02-01', year: 2026, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['JHR', 'KUL', 'NSN', 'PNG', 'PRK', 'PJY', 'SGR'], status: 'Verified', source: 'Warta Kerajaan Negeri 2026', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-wp', name: 'Hari Wilayah Persekutuan', date: '2026-02-01', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['KUL', 'LBN', 'PJY'], status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-tpg', name: 'Cuti Ganti Hari Thaipusam', date: '2026-02-02', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ['JHR', 'KUL', 'NSN', 'PNG', 'PRK', 'PJY', 'SGR'], status: 'Verified', source: 'Warta Kerajaan Negeri 2026', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-trg', name: 'Hari Pertabalan Sultan Terengganu', date: '2026-03-04', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['TRG'], status: 'Verified', source: 'Kerajaan Negeri Terengganu', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-nzg', name: 'Cuti Ganti Nuzul Al-Quran', date: '2026-03-08', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ['KTN', 'TRG'], status: 'Verified', source: 'Kerajaan Negeri Kelantan & Terengganu', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-hra', name: 'Hari Raya Aidilfitri', date: '2026-03-21', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-gf', name: 'Good Friday', date: '2026-04-03', year: 2026, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SBH', 'SWK'], status: 'Verified', source: 'Kerajaan Sabah & Sarawak', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-hp', name: 'Hari Pekerja', date: '2026-05-01', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-hpg', name: 'Cuti Ganti Hari Pekerja', date: '2026-05-03', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ['KDH'], status: 'Verified', source: 'Kerajaan Negeri Kedah', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-ydpa', name: 'Hari Keputeraan Rasmi YDP Agong', date: '2026-06-01', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-gw1', name: 'Hari Gawai Dayak', date: '2026-06-01', year: 2026, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SWK'], status: 'Verified', source: 'Kerajaan Negeri Sarawak', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-gw2', name: 'Hari Gawai Dayak (Hari Kedua)', date: '2026-06-02', year: 2026, category: 'State Holiday', subType: 'Cuti Perayaan Negeri', states: ['SWK'], status: 'Verified', source: 'Kerajaan Negeri Sarawak', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-png1', name: 'Hari Perisytiharan Tapak Warisan Dunia', date: '2026-07-07', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['PNG'], status: 'Verified', source: 'Kerajaan Pulau Pinang', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-jhr', name: 'Hari Hol Almarhum Sultan Iskandar', date: '2026-07-21', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['JHR'], status: 'Verified', source: 'Kerajaan Negeri Johor', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-mr', name: 'Maulidur Rasul', date: '2026-08-25', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-mdk', name: 'Hari Merdeka', date: '2026-08-31', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-hm', name: 'Hari Malaysia', date: '2026-09-16', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-prk', name: 'Hari Keputeraan Sultan Perak', date: '2026-11-06', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['PRK'], status: 'Verified', source: 'Kerajaan Negeri Perak', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-dp', name: 'Hari Deepavali', date: '2026-11-08', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan (Kecuali Sarawak)', states: ALL_STATE_IDS.filter(s => s !== 'SWK'), status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-dpg', name: 'Cuti Ganti Deepavali', date: '2026-11-09', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ALL_STATE_IDS.filter(s => s !== 'SWK' && !GROUP_A_IDS.includes(s)), status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-sgr', name: 'Hari Keputeraan Sultan Selangor', date: '2026-12-11', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['SGR'], status: 'Verified', source: 'Kerajaan Negeri Selangor', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-xmas-e', name: 'Christmas Eve', date: '2026-12-24', year: 2026, category: 'State Holiday', subType: 'Cuti Umum Negeri', states: ['SBH'], status: 'Verified', source: 'Kerajaan Negeri Sabah', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-xmas', name: 'Hari Krismas', date: '2026-12-25', year: 2026, category: 'Public Holiday', subType: 'Cuti Umum Persekutuan', states: ALL_STATE_IDS, status: 'Verified', source: 'Portal Kerajaan Malaysia', url: 'https://www.malaysia.gov.my/' },
-  { id: 'h26-xmas-g', name: 'Cuti Ganti Hari Krismas', date: '2026-12-27', year: 2026, category: 'State Holiday', subType: 'Cuti Gantian', states: ['KDH'], status: 'Verified', source: 'Kerajaan Negeri Kedah', url: 'https://www.malaysia.gov.my/' },
-];
 
 // Initial Seed Data (Clearly editable user entries)
 const INITIAL_EVENTS = [
@@ -306,33 +189,10 @@ const INITIAL_REMINDERS = [
 // 2. UTILITY & DATE HELPERS
 // ============================================================================
 
-const formatDateISO = (d) => {
-  const dt = new Date(d);
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, '0');
-  const day = String(dt.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
 
-const formatDisplayDate = (isoStr) => {
-  if (!isoStr) return '-';
-  const [y, m, d] = isoStr.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
-};
 
-const daysBetween = (startISO, endISO) => {
-  const s = new Date(startISO + 'T00:00:00');
-  const e = new Date(endISO + 'T00:00:00');
-  return Math.round((e - s) / (1000 * 60 * 60 * 24));
-};
 
-const getDayOfWeek = (isoStr) => {
-  const [y, m, d] = isoStr.split('-').map(Number);
-  return new Date(y, m - 1, d).getDay(); // 0=Sun, 5=Fri, 6=Sat
-};
 
-const isDateInRange = (target, start, end) => target >= start && target <= end;
 
 const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const DAY_SHORT = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
@@ -667,219 +527,26 @@ function Phase1AppInner() {
   // 5. SMART CALCULATORS & LONG WEEKEND FINDER
   // ============================================================================
 
-  const remainingSchoolDays2027 = useMemo(() => {
-    const kpm = KPM_ACADEMIC_2027[currentState.group];
-    const refDate = todayISO < '2027-01-04' ? '2027-01-04' : todayISO;
-    if (refDate > '2027-12-03') return 0;
-    if (refDate <= '2027-01-04') return kpm.totalSchoolDays;
-    // Approximate exact remaining ratio from terms
-    let remaining = 0;
-    kpm.terms.filter(t => t.type === 'school').forEach(t => {
-      if (refDate <= t.start) remaining += t.days;
-      else if (refDate <= t.end) {
-        const totalSpan = Math.max(1, daysBetween(t.start, t.end) + 1);
-        const leftSpan = Math.max(0, daysBetween(refDate, t.end) + 1);
-        remaining += Math.round((leftSpan / totalSpan) * t.days);
-      }
-    });
-    return remaining;
-  }, [currentState, todayISO]);
+  const remainingSchoolDays2027 = useMemo(
+    () => calculateRemainingSchoolDays(2027, selectedStateId as any, todayISO),
+    [selectedStateId, todayISO]
+  );
 
   // Holiday Checker Logic
-  const checkDateStatus = (dateISO, stateId) => {
-    const st = MALAYSIA_STATES.find(s => s.id === stateId) || MALAYSIA_STATES[0];
-    const dow = getDayOfWeek(dateISO);
-    const isWeekend = st.weekend.includes(dow);
-    const year = Number(dateISO.split('-')[0]);
-
-    const matches = OFFICIAL_HOLIDAYS.filter(h => h.date === dateISO && h.states.includes(stateId));
-    const unconfirmedMatches = OFFICIAL_HOLIDAYS.filter(h => h.date === dateISO && h.unconfirmedStates?.includes(stateId));
-
-    const kpmBreak = year === 2027
-      ? KPM_ACADEMIC_2027[st.group].terms.find(t => t.type === 'break' && isDateInRange(dateISO, t.start, t.end))
-      : null;
-
-    if (matches.length > 0) {
-      const primary = matches[0];
-      return {
-        verdict: primary.subType,
-        category: primary.category,
-        title: primary.name,
-        reason: `${primary.name} adalah ${primary.subType} bagi negeri ${st.name}.`,
-        status: primary.status,
-        source: primary.source,
-        url: primary.url,
-        isWeekend,
-        kpmBreak
-      };
-    }
-
-    if (unconfirmedMatches.length > 0) {
-      const u = unconfirmedMatches[0];
-      return {
-        verdict: 'Belum Disahkan',
-        category: 'State Holiday',
-        title: u.name,
-        reason: `Tarikh ${u.name} bagi negeri ${st.name} masih menunggu pengesahan warta rasmi kerajaan negeri.`,
-        status: 'Pending Announcement',
-        source: u.source,
-        url: u.url,
-        isWeekend,
-        kpmBreak
-      };
-    }
-
-    if (kpmBreak) {
-      return {
-        verdict: 'Cuti Sekolah',
-        category: 'School Holiday',
-        title: kpmBreak.name,
-        reason: `Termasuk dalam ${kpmBreak.name} (Kumpulan ${st.group} KPM 2027). Bukan cuti umum pekerjaan.`,
-        status: 'Verified',
-        source: 'Kementerian Pendidikan Malaysia (KPM)',
-        url: 'https://www.moe.gov.my/',
-        isWeekend,
-        kpmBreak
-      };
-    }
-
-    return {
-      verdict: isWeekend ? 'Hujung Minggu' : 'Bukan Cuti Umum',
-      category: 'Personal',
-      title: isWeekend ? `Hujung Minggu (${st.group === 'A' ? 'Jumaat/Sabtu' : 'Sabtu/Ahad'})` : 'Hari Bekerja / Persekolahan Biasa',
-      reason: isWeekend
-        ? `Hari rehat hujung minggu rasmi bagi negeri ${st.name} (Kumpulan ${st.group}).`
-        : `Tiada rekod cuti umum atau cuti sekolah rasmi pada tarikh ini bagi negeri ${st.name}.`,
-      status: 'Verified',
-      source: 'Takwim Rasmi Malaysia',
-      url: 'https://www.malaysia.gov.my/',
-      isWeekend,
-      kpmBreak: null
-    };
-  };
+  const checkDateStatus = (dateISO: string, stateId: string) =>
+    evaluateDateStatus(dateISO, stateId as any);
 
   // Smart Long Weekend Optimizer
-  const longWeekendOpportunities = useMemo(() => {
-    const ops = [];
-    const st = currentState;
-    const isGroupA = st.group === 'A';
-    // Group B weekend: Sat(6), Sun(0). Bridge days: Mon(1) -> Tue holiday, Fri(5) -> Thu holiday
-    // Group A weekend: Fri(5), Sat(6). Bridge days: Sun(0) -> Mon holiday, Thu(4) -> Wed holiday
-    const hols = stateHolidaysForYear.filter(h => h.category === 'Public Holiday' || h.category === 'State Holiday');
-
-    hols.forEach(h => {
-      const dow = getDayOfWeek(h.date);
-      if (!isGroupA) {
-        if (dow === 2) { // Tuesday -> take Monday off = 4 days
-          const d = new Date(h.date + 'T00:00:00');
-          d.setDate(d.getDate() - 1);
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: formatDateISO(d),
-            totalDays: 4,
-            leaveNeeded: 1,
-            type: 'Cuti Pekerjaan',
-            tip: `Ambil 1 hari cuti pada ${formatDisplayDate(formatDateISO(d))} (Isnin) untuk nikmati 4 hari cuti berterusan!`
-          });
-        } else if (dow === 4) { // Thursday -> take Friday off = 4 days
-          const d = new Date(h.date + 'T00:00:00');
-          d.setDate(d.getDate() + 1);
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: formatDateISO(d),
-            totalDays: 4,
-            leaveNeeded: 1,
-            type: 'Cuti Pekerjaan',
-            tip: `Ambil 1 hari cuti pada ${formatDisplayDate(formatDateISO(d))} (Jumaat) untuk nikmati 4 hari cuti berterusan!`
-          });
-        } else if (dow === 1 || dow === 5) {
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: null,
-            totalDays: 3,
-            leaveNeeded: 0,
-            type: 'Hujung Minggu Panjang Automatik',
-            tip: `Hujung minggu panjang 3 hari tanpa perlu mengambil cuti tambahan!`
-          });
-        }
-      } else {
-        if (dow === 1) { // Monday -> take Sunday off = 4 days
-          const d = new Date(h.date + 'T00:00:00');
-          d.setDate(d.getDate() - 1);
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: formatDateISO(d),
-            totalDays: 4,
-            leaveNeeded: 1,
-            type: 'Cuti Pekerjaan (Kumpulan A)',
-            tip: `Ambil 1 hari cuti pada ${formatDisplayDate(formatDateISO(d))} (Ahad) untuk nikmati 4 hari cuti berterusan!`
-          });
-        } else if (dow === 3) { // Wednesday -> take Thursday off = 4 days
-          const d = new Date(h.date + 'T00:00:00');
-          d.setDate(d.getDate() + 1);
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: formatDateISO(d),
-            totalDays: 4,
-            leaveNeeded: 1,
-            type: 'Cuti Pekerjaan (Kumpulan A)',
-            tip: `Ambil 1 hari cuti pada ${formatDisplayDate(formatDateISO(d))} (Khamis) untuk nikmati 4 hari cuti berterusan!`
-          });
-        } else if (dow === 0 || dow === 4) {
-          ops.push({
-            id: `lw-${h.id}`,
-            holiday: h.name,
-            holidayDate: h.date,
-            leaveDate: null,
-            totalDays: 3,
-            leaveNeeded: 0,
-            type: 'Hujung Minggu Panjang Automatik',
-            tip: `Hujung minggu panjang 3 hari secara automatik bagi Kumpulan A!`
-          });
-        }
-      }
-    });
-    return ops;
-  }, [stateHolidaysForYear, currentState]);
+  const longWeekendOpportunities = useMemo(
+    () => findLongWeekendOpportunities(selectedStateId as any, selectedYear),
+    [selectedStateId, selectedYear]
+  );
 
   // Working Day & School Day Calculator
-  const calcStats = useMemo(() => {
-    if (!calcStart || !calcEnd || calcEnd < calcStart) return { total: 0, working: 0, school: 0, weekends: 0, holidays: 0 };
-    let total = 0, working = 0, school = 0, weekends = 0, holidays = 0;
-    const cur = new Date(calcStart + 'T00:00:00');
-    const end = new Date(calcEnd + 'T00:00:00');
-    const st = currentState;
-    const holDates = new Set(OFFICIAL_HOLIDAYS.filter(h => h.states.includes(st.id) && (h.category === 'Public Holiday' || h.category === 'State Holiday')).map(h => h.date));
-    const kpmAddDates = new Set(OFFICIAL_HOLIDAYS.filter(h => h.states.includes(st.id) && h.category === 'KPM Additional Holiday').map(h => h.date));
-
-    while (cur <= end && total < 1000) {
-      total++;
-      const iso = formatDateISO(cur);
-      const isWknd = st.weekend.includes(cur.getDay());
-      const isHol = holDates.has(iso);
-      const isKpmAdd = kpmAddDates.has(iso);
-      const isKpmBreak = KPM_ACADEMIC_2027[st.group].terms.some(t => t.type === 'break' && isDateInRange(iso, t.start, t.end));
-
-      if (isWknd) weekends++;
-      else if (isHol) holidays++;
-      else {
-        working++;
-        if (!isKpmBreak && !isKpmAdd) school++;
-      }
-      cur.setDate(cur.getDate() + 1);
-    }
-    return { total, working, school, weekends, holidays };
-  }, [calcStart, calcEnd, currentState]);
+  const calcStats = useMemo(
+    () => calculateDateRangeStats(calcStart, calcEnd, selectedStateId as any),
+    [calcStart, calcEnd, selectedStateId]
+  );
 
   // ============================================================================
   // 6. EXPORT & IMPORT HANDLERS (CSV, ICS, JSON)
