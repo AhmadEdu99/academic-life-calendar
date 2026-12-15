@@ -17,8 +17,7 @@ import { readFullBackupPayload, restoreFullBackupPayload } from './modules/calen
 import { buildIcsCalendarContent, extractPersonalItemsFromAppState } from './modules/calendar-transfer/icsGenerator';
 import {
   KPM_ACADEMIC_2027, PAYDAYS_2027, getNextPayday, OFFICIAL_HOLIDAYS, formatDateISO, formatDisplayDate, daysBetween, getDayOfWeek, isDateInRange, calculateRemainingSchoolDays, evaluateDateStatus, findLongWeekendOpportunities, calculateDateRangeStats, } from './modules/malaysia-calendar';
-import {
-  LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree, Bell, BarChart3, Settings, Search, Sun, Moon, Plus, Banknote, ChevronLeft, ChevronRight, Clock, ChevronDown, AlertTriangle, CheckCircle2, Trash2, Edit3, Download, Upload, FileText, Check, X, Sparkles, Calculator, ShieldCheck, Wallet, RefreshCw, Menu, ExternalLink, CalendarDays, Filter, ArrowRight, BellRing, History, Database } from 'lucide-react';
+import { LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree, Bell, BarChart3, Settings, Search, Sun, Moon, Plus, Banknote, ChevronLeft, ChevronRight, Clock, ChevronDown, AlertTriangle, CheckCircle2, Trash2, Edit3, Download, Upload, FileText, Check, X, Sparkles, Calculator, ShieldCheck, Wallet, RefreshCw, Menu, ExternalLink, CalendarDays, Filter, ArrowRight, BellRing, History, Database, Pencil } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
@@ -2965,6 +2964,9 @@ function Phase1AppInner() {
                     <h2 className="takwim-sf-display text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
                 Ready Nak Fly?
               </h2>
+              <p className="text-xs sm:text-[13px] font-medium text-[#86868B] dark:text-[#9CA3AF] mt-0.5">
+                Mestilah kena ready.
+              </p>
                   </div>
                   <button
               type="button"
@@ -2982,11 +2984,20 @@ function Phase1AppInner() {
                   {flights.map(f => {
                     const daysLeft = Math.max(0, daysBetween(todayISO, f.depDate));
                     const airlineUi = getAirlineUiTokens(f.airline);
+                    const checklistItems = [
+                      { k: 'checkin', l: 'Check-in' },
+                      { k: 'ticket', l: 'Boarding Pass' },
+                      { k: 'passport', l: 'MyKad / Pasport' },
+                      { k: 'baggage', l: f.baggage ? `Bagasi ${f.baggage}` : 'Bagasi' },
+                    ];
+                    const checkedCount = checklistItems.filter(ck => Boolean(f.checklist?.[ck.k])).length;
+                    const allChecked = checkedCount === checklistItems.length;
+
                     return (
                       <div key={f.id} className="bg-white dark:bg-[#1E2026] rounded-3xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden shadow-sm">
                         {/* Boarding Pass Header (Gradient Kiri ke Kanan Mengikut 2 Warna Tema Airlines) */}
                         <div
-                          className="p-5"
+                          className="p-5 pb-6"
                           style={{
                             background: airlineUi.headerGradient,
                             color: airlineUi.headerText,
@@ -3026,38 +3037,107 @@ function Phase1AppInner() {
                           </div>
                         </div>
 
-                        {/* Checklist & Milestone Reminders */}
-                        <div className="p-5 space-y-4">
-                          <div>
-                            <p className="text-xs font-bold mb-2">Senarai Semak Pra-Penerbangan</p>
-                            <div className="grid grid-cols-2 gap-2">
-                              {[
-                                { k: 'checkin', l: 'Online Check-in' },
-                                { k: 'ticket', l: 'E-Tiket / Boarding Pass' },
-                                { k: 'passport', l: 'MyKad / Pasport' },
-                                { k: 'baggage', l: `Bagasi (${f.baggage})` }
-                              ].map(ck => (
-                                <label key={ck.k} className="flex items-center gap-2 text-xs p-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    style={{ accentColor: airlineUi.primary }}
-                                    checked={f.checklist?.[ck.k] || false}
-                                    onChange={() => setFlights(prev => prev.map(fl => fl.id === f.id ? { ...fl, checklist: { ...fl.checklist, [ck.k]: !fl.checklist?.[ck.k] } } : fl))}
-                                  />
-                                  <span className={f.checklist?.[ck.k] ? 'line-through text-[#868B94]' : ''}>{ck.l}</span>
-                                </label>
-                              ))}
+                        {/* Pengantara Garis Putus-Putus Macam Tiket Fizikal */}
+                        <div className="relative h-6 flex items-center bg-white dark:bg-[#1E2026]">
+                          <span
+                            aria-hidden="true"
+                            className="absolute -left-3 w-6 h-6 rounded-full bg-[#F5F5F7] dark:bg-[#12141A] border border-[#E5E7EB] dark:border-[#2E323C]"
+                          />
+                          <div className="w-full mx-4 border-t-[1.5px] border-dashed border-[#D1D5DB] dark:border-[#3A3F4B]" />
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-3 w-6 h-6 rounded-full bg-[#F5F5F7] dark:bg-[#12141A] border border-[#E5E7EB] dark:border-[#2E323C]"
+                          />
+                        </div>
+
+                        {/* Senarai Semak Ringkas & Premium + Butang Tindakan Ringkas */}
+                        <div className="airline-themed-card px-5 pt-1 pb-4 space-y-3" style={airlineUi.cardStyle}>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] font-bold tracking-[0.02em] uppercase text-[#6E6E73] dark:text-[#9CA3AF]">
+                                Senarai Semak
+                              </span>
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums border ${
+                                  allChecked
+                                    ? 'bg-[#E7F3EC] dark:bg-[#17352B] text-[#1F513A] dark:text-[#6EE7B7] border-[#10B981]/25'
+                                    : 'airline-pill'
+                                }`}
+                              >
+                                {checkedCount}/{checklistItems.length}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setFlightModal({ open: true, data: f })}
+                                aria-label="Edit penerbangan"
+                                title="Edit / Status"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.06] dark:border-white/[0.08] text-[#424245] dark:text-[#D1D5DB] hover:scale-105 active:scale-95 transition cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => { setFlights(prev => prev.filter(x => x.id !== f.id)); showToast('Penerbangan dipadam', 'info'); }}
+                                aria-label="Padam penerbangan"
+                                title="Padam"
+                                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F9EAE8] dark:bg-[#3A2220] border border-[#B65148]/15 dark:border-[#FCA5A5]/15 text-[#B65148] dark:text-[#FCA5A5] hover:scale-105 active:scale-95 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
 
-                          <div className="text-[11px] text-[#6E727A] bg-[#F4F5F7] dark:bg-[#272A32]/75 p-3 rounded-xl">
-                            <p className="font-bold text-[#374151] dark:text-[#D1D5DB] mb-1">Jadual Peringatan Automatik:</p>
-                            30 hari, 14 hari, 7 hari, 3 hari, 1 hari, 6 jam & 3 jam sebelum berlepas.
-                          </div>
-
-                          <div className="flex justify-end gap-2">
-                            <button onClick={() => setFlightModal({ open: true, data: f })} className="px-3 py-1.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">Edit / Status</button>
-                            <button onClick={() => { setFlights(prev => prev.filter(x => x.id !== f.id)); showToast('Penerbangan dipadam', 'info'); }} className="px-3 py-1.5 rounded-xl bg-[#F9EAE8] text-[#B65148] text-xs font-semibold">Padam</button>
+                          <div className="grid grid-cols-2 gap-2">
+                            {checklistItems.map(ck => {
+                              const done = Boolean(f.checklist?.[ck.k]);
+                              return (
+                                <button
+                                  key={ck.k}
+                                  type="button"
+                                  onClick={() =>
+                                    setFlights(prev =>
+                                      prev.map(fl =>
+                                        fl.id === f.id
+                                          ? { ...fl, checklist: { ...fl.checklist, [ck.k]: !fl.checklist?.[ck.k] } }
+                                          : fl
+                                      )
+                                    )
+                                  }
+                                  aria-pressed={done}
+                                  className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left text-[11.5px] font-semibold transition-all cursor-pointer ${
+                                    done
+                                      ? 'airline-pill'
+                                      : 'bg-[#F5F6F8] dark:bg-[#252830] border-black/[0.05] dark:border-white/[0.07] text-[#424245] dark:text-[#CBD5E1] hover:border-black/[0.12] dark:hover:border-white/[0.15]'
+                                  }`}
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    style={
+                                      done
+                                        ? {
+                                            backgroundColor: airlineUi.primary,
+                                            borderColor: airlineUi.primary,
+                                            color: airlineUi.onPrimary,
+                                          }
+                                        : undefined
+                                    }
+                                    className={`inline-flex items-center justify-center w-4 h-4 rounded-full border shrink-0 transition-colors ${
+                                      done
+                                        ? ''
+                                        : 'border-[#C7CBD4] dark:border-[#4B5263] bg-white dark:bg-[#1E2026]'
+                                    }`}
+                                  >
+                                    {done && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                  </span>
+                                  <span className={`truncate ${done ? 'line-through opacity-75' : ''}`}>
+                                    {ck.l}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
