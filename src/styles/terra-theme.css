@@ -934,3 +934,57 @@ body {
 .takwim-cal-slide-prev {
   animation: takwim-cal-slide-in-prev 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+
+/* ============================================================================
+   TAKWIMMY KALENDAR AGENDA — APPLE DATE TILE & GROUPED CARDS
+   ============================================================================ */
+.takwim-agenda-summary {
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 24px -10px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .takwim-agenda-summary {
+  background: rgba(30, 32, 38, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 12px 26px -10px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.takwim-agenda-group {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(229, 231, 235, 0.85);
+  box-shadow:
+    0 10px 26px -12px rgba(15, 23, 42, 0.10),
+    0 2px 6px -2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .takwim-agenda-group {
+  background: rgba(30, 32, 38, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    0 12px 28px -12px rgba(0, 0, 0, 0.60),
+    0 2px 6px -2px rgba(0, 0, 0, 0.38);
+}
+
+.takwim-apple-date-tile {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 4px 10px -4px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.dark .takwim-apple-date-tile {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 6px 14px -4px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}

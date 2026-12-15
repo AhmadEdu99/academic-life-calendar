@@ -2167,27 +2167,235 @@ function Phase1AppInner() {
                     </div>
                   )}
 
-                  {/* AGENDA VIEW */}
-                  {calView === 'agenda' && (
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2.5">
-                      {masterItems
-                        .filter(it => activeCategories.includes(it.category) && it.startDate.startsWith(String(selectedYear)))
-                        .sort((a, b) => a.startDate.localeCompare(b.startDate))
-                        .map(it => (
-                          <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/60 border border-[#E5E7EB] dark:border-[#2E323C] cursor-pointer">
-                            <div className="flex items-center gap-3">
-                              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-[#F2F3F6]'}`} />
-                              <div>
-                                <p className="text-sm font-bold">{it.title}</p>
-                                <p className="text-xs text-[#6E727A]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
-                              </div>
-                            </div>
-                            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
-                          </div>
-                        ))}
-                    </div>
-                  )}
+                  {/* AGENDA VIEW — APPLE CALENDAR DATE TILE + RINGKASAN BERKUALITI */}
+                  {calView === 'agenda' && (() => {
+                    const AGENDA_META: Record<string, { label: string; headerBg: string; pillBg: string }> = {
+                      'Public Holiday': {
+                        label: 'Cuti Umum',
+                        headerBg: 'bg-[#B65148]',
+                        pillBg: 'bg-[#B65148]/12 text-[#9B3E36] dark:bg-[#B65148]/25 dark:text-[#F4B8B0]',
+                      },
+                      'State Holiday': {
+                        label: 'Cuti Negeri',
+                        headerBg: 'bg-[#CB8654]',
+                        pillBg: 'bg-[#CB8654]/14 text-[#9F5E32] dark:bg-[#CB8654]/25 dark:text-[#F2C79B]',
+                      },
+                      'School Holiday': {
+                        label: 'Cuti Sekolah',
+                        headerBg: 'bg-[#5B7C6A]',
+                        pillBg: 'bg-[#5B7C6A]/14 text-[#3D6147] dark:bg-[#5B7C6A]/28 dark:text-[#A9CEB1]',
+                      },
+                      'KPM Additional Holiday': {
+                        label: 'Cuti KPM',
+                        headerBg: 'bg-[#0D9488]',
+                        pillBg: 'bg-[#0D9488]/14 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4]',
+                      },
+                      'Payday': {
+                        label: 'Gaji',
+                        headerBg: 'bg-[#16A34A]',
+                        pillBg: 'bg-[#16A34A]/14 text-[#15803D] dark:bg-[#16A34A]/25 dark:text-[#86EFAC]',
+                      },
+                      'Flight': {
+                        label: 'Penerbangan',
+                        headerBg: 'bg-[#0284C7]',
+                        pillBg: 'bg-[#0284C7]/14 text-[#0369A1] dark:bg-[#0284C7]/25 dark:text-[#7DD3FC]',
+                      },
+                      'Vacation': {
+                        label: 'Percutian',
+                        headerBg: 'bg-[#9333EA]',
+                        pillBg: 'bg-[#9333EA]/14 text-[#7E22CE] dark:bg-[#9333EA]/25 dark:text-[#D8B4FE]',
+                      },
+                      'Examination': {
+                        label: 'Peperiksaan',
+                        headerBg: 'bg-[#DC2626]',
+                        pillBg: 'bg-[#DC2626]/14 text-[#B91C1C] dark:bg-[#DC2626]/25 dark:text-[#FCA5A5]',
+                      },
+                      'Meeting': {
+                        label: 'Mesyuarat',
+                        headerBg: 'bg-[#D97706]',
+                        pillBg: 'bg-[#D97706]/14 text-[#B45309] dark:bg-[#D97706]/25 dark:text-[#FCD34D]',
+                      },
+                      'Academic': {
+                        label: 'Akademik',
+                        headerBg: 'bg-[#7C4A2D]',
+                        pillBg: 'bg-[#7C4A2D]/14 text-[#7C4A2D] dark:bg-[#DF9B80]/20 dark:text-[#DF9B80]',
+                      },
+                      'School Events': {
+                        label: 'Sekolah',
+                        headerBg: 'bg-[#4F46E5]',
+                        pillBg: 'bg-[#4F46E5]/14 text-[#4338CA] dark:bg-[#4F46E5]/25 dark:text-[#A5B4FC]',
+                      },
+                      'Personal': {
+                        label: 'Peribadi',
+                        headerBg: 'bg-[#475569]',
+                        pillBg: 'bg-[#475569]/14 text-[#334155] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
+                      },
+                      'Others': {
+                        label: 'Acara',
+                        headerBg: 'bg-[#64748B]',
+                        pillBg: 'bg-[#64748B]/14 text-[#475569] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
+                      },
+                    };
 
+                    const agendaYear = String(calCursor.getFullYear());
+                    const filteredAgenda = masterItems
+                      .filter((it) => activeCategories.includes(it.category) && it.startDate.startsWith(agendaYear))
+                      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+                    const holidayCount = filteredAgenda.filter((it) =>
+                      ['Public Holiday', 'State Holiday', 'School Holiday', 'KPM Additional Holiday'].includes(it.category)
+                    ).length;
+                    const paydayCount = filteredAgenda.filter((it) => it.category === 'Payday').length;
+                    const customCount = filteredAgenda.length - holidayCount - paydayCount;
+
+                    const groupedByMonth: Array<{ monthIndex: number; items: typeof filteredAgenda }> = [];
+                    filteredAgenda.forEach((item) => {
+                      const mIdx = Number(item.startDate.split('-')[1]) - 1;
+                      let bucket = groupedByMonth.find((g) => g.monthIndex === mIdx);
+                      if (!bucket) {
+                        bucket = { monthIndex: mIdx, items: [] };
+                        groupedByMonth.push(bucket);
+                      }
+                      bucket.items.push(item);
+                    });
+
+                    return (
+                      <div className="space-y-4">
+                        {/* Jalur Ringkasan Data Ringkas (Apple Tabular Metrics) */}
+                        <div className="takwim-agenda-summary grid grid-cols-4 gap-2 p-2.5 rounded-2xl">
+                          {[
+                            { label: 'Jumlah', value: filteredAgenda.length, accent: 'text-[#1D1D1F] dark:text-[#F5F5F7]' },
+                            { label: 'Cuti', value: holidayCount, accent: 'text-[#B65148] dark:text-[#DF9B80]' },
+                            { label: 'Gaji', value: paydayCount, accent: 'text-[#16A34A] dark:text-[#86EFAC]' },
+                            { label: 'Acara', value: customCount, accent: 'text-[#7C4A2D] dark:text-[#E6B89C]' },
+                          ].map((stat) => (
+                            <div key={stat.label} className="text-center py-1 rounded-xl bg-white/60 dark:bg-[#272A32]/65">
+                              <p className={`takwim-sf-display text-[17px] font-bold leading-none terra-tabular ${stat.accent}`}>
+                                {stat.value}
+                              </p>
+                              <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9BA1AE] mt-1">
+                                {stat.label}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {groupedByMonth.length === 0 ? (
+                          <div className="takwim-agenda-group rounded-2xl px-5 py-10 text-center">
+                            <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
+                              Tiada agenda untuk penapis semasa.
+                            </p>
+                          </div>
+                        ) : (
+                          groupedByMonth.map((group) => (
+                            <section key={group.monthIndex} className="space-y-2">
+                              {/* Tajuk Bulan Minimalis Gaya Apple */}
+                              <div className="flex items-center justify-between px-1.5">
+                                <h3 className="takwim-sf-display text-[12px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE]">
+                                  {MONTH_NAMES[group.monthIndex]} {agendaYear}
+                                </h3>
+                                <span className="text-[11px] font-semibold terra-tabular text-[#86868B] dark:text-[#8E95A3]">
+                                  {group.items.length}
+                                </span>
+                              </div>
+
+                              {/* Senarai Kad Bersepadu */}
+                              <div className="takwim-agenda-group rounded-2xl overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
+                                {group.items.map((it) => {
+                                  const parts = it.startDate.split('-');
+                                  const dayNum = Number(parts[2]);
+                                  const monthShort = MONTH_NAMES[Number(parts[1]) - 1]?.slice(0, 3).toUpperCase() || '';
+                                  const weekdayShort = DAY_SHORT[getDayOfWeek(it.startDate)] || '';
+                                  const meta = AGENDA_META[it.category] || AGENDA_META['Others'];
+
+                                  const isMultiDay = Boolean(it.endDate && it.endDate !== it.startDate);
+                                  const spanDays = isMultiDay ? daysBetween(it.startDate, it.endDate) + 1 : 1;
+                                  const endParts = isMultiDay ? it.endDate.split('-') : null;
+                                  const endShort = endParts
+                                    ? `${Number(endParts[2])} ${MONTH_NAMES[Number(endParts[1]) - 1]?.slice(0, 3)}`
+                                    : '';
+
+                                  // Ringkaskan tajuk berulang (contoh: buang nama bulan dalam kurungan pada Gaji)
+                                  const cleanTitle =
+                                    it.category === 'Payday'
+                                      ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                                      : it.title;
+
+                                  // Satu maklumat sokongan paling bernilai tanpa perkataan berlebihan
+                                  const genericTimes = new Set(['Sepanjang Hari', 'Cuti Sekolah', 'SPANM Bil. 5/2026', '']);
+                                  const hasSpecificTime = Boolean(it.startTime && !genericTimes.has(it.startTime));
+                                  const compactMeta = isMultiDay
+                                    ? `hingga ${endShort} · ${spanDays}h`
+                                    : hasSpecificTime
+                                    ? it.startTime
+                                    : it.category === 'Payday'
+                                    ? 'SPANM'
+                                    : it.location && it.location !== currentState.name && it.location !== 'JANM Malaysia'
+                                    ? it.location
+                                    : '';
+
+                                  const isToday = it.startDate === todayISO;
+
+                                  return (
+                                    <button
+                                      key={it.id}
+                                      type="button"
+                                      onClick={() => setDayDrawerDate(it.startDate)}
+                                      className="w-full text-left flex items-center gap-3.5 px-3.5 py-3 hover:bg-[#F5F5F7]/85 dark:hover:bg-[#272A32]/70 active:scale-[0.995] transition cursor-pointer"
+                                    >
+                                      {/* KIRI: Paparan Tarikh UI/UX Gaya Apple */}
+                                      <div
+                                        className={`takwim-apple-date-tile w-[54px] shrink-0 rounded-[14px] overflow-hidden text-center select-none ${
+                                          isToday ? 'ring-2 ring-[#B65148] ring-offset-1 dark:ring-offset-[#1E2026]' : ''
+                                        }`}
+                                      >
+                                        <div
+                                          className={`${meta.headerBg} text-white text-[9px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
+                                        >
+                                          {monthShort}
+                                        </div>
+                                        <div className="bg-white dark:bg-[#242730] pt-1.5 pb-1 px-1">
+                                          <div className="takwim-sf-display text-[19px] font-bold leading-none terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                            {dayNum}
+                                          </div>
+                                          <div className="text-[9.5px] font-semibold text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
+                                            {weekdayShort}
+                                          </div>
+                                        </div>
+                                      </div>
+
+                                      {/* KANAN: Deskripsi Ringkas, Padat & Berkualiti Tinggi */}
+                                      <div className="flex-1 min-w-0">
+                                        <p className="takwim-sf-display text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                                          {cleanTitle}
+                                        </p>
+
+                                        <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                                          <span
+                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${meta.pillBg}`}
+                                          >
+                                            {meta.label}
+                                          </span>
+
+                                          {compactMeta && (
+                                            <span className="text-[11.5px] font-medium text-[#6E6E73] dark:text-[#9BA1AE] truncate terra-tabular">
+                                              {compactMeta}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <ChevronRight className="w-4 h-4 shrink-0 text-[#C7C7CC] dark:text-[#4B5160]" />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </section>
+                          ))
+                        )}
+                      </div>
+                    );
+                  })()}
                   {/* ========================================================== */}
                   {/* 3. PETUNJUK — FULL WARNA & DILETAKKAN DI BAHAGIAN BAWAH    */}
                   {/* ========================================================== */}
