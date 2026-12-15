@@ -23,89 +23,107 @@ export const TerraDashboardHero: React.FC<TerraDashboardHeroProps> = ({
 }) => {
   return (
     <section
-      className="relative overflow-hidden rounded-3xl p-5 sm:p-7 border shadow-lg terra-animate-in"
+      className="relative overflow-hidden rounded-3xl p-5 sm:p-6 border terra-animate-in"
       style={{
-        background: 'var(--terra-grad-hero)',
-        borderColor: 'rgba(255, 252, 246, 0.18)',
-        boxShadow: 'var(--terra-shadow-md)',
+        backgroundColor: 'var(--terra-surface)',
+        borderColor: 'var(--terra-border)',
+        boxShadow: 'var(--terra-shadow-sm)',
       }}
     >
-      {/* Subtle Futuristic Grid & Orbital Lines Inside Hero */}
+      {/* Jalur aksen TERRA nipis di bahagian atas kad */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(255,252,246,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,252,246,0.22) 1px, transparent 1px)',
-          backgroundSize: '26px 26px',
-        }}
+        className="absolute top-0 left-0 right-0 h-1"
+        style={{ background: 'var(--terra-grad-primary)' }}
       />
-      <svg
-        aria-hidden="true"
-        className="absolute -right-12 -bottom-16 w-72 h-72 opacity-20 pointer-events-none"
-        viewBox="0 0 280 280"
-        fill="none"
-      >
-        <circle cx="140" cy="140" r="120" stroke="#FFFCF6" strokeWidth="0.9" strokeDasharray="4 6" />
-        <circle cx="140" cy="140" r="82" stroke="#DF9B80" strokeWidth="0.9" />
-        <circle cx="260" cy="140" r="4" fill="#FFFCF6" />
-      </svg>
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-3 max-w-xl">
+        <div className="space-y-3 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <TerraTelemetryBadge label="LIVE OVERVIEW" pulse tone="light" />
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFFCF6]/12 text-[#FFFCF6] border border-[#FFFCF6]/20">
-              <MapPin className="w-3 h-3 text-[#DF9B80]" />
+            <TerraTelemetryBadge label="LIVE OVERVIEW" pulse tone="primary" />
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border"
+              style={{
+                backgroundColor: 'var(--terra-surface-2)',
+                borderColor: 'var(--terra-border)',
+                color: 'var(--terra-text)',
+              }}
+            >
+              <MapPin className="w-3 h-3" style={{ color: 'var(--terra-primary)' }} />
               <span>{stateName}</span>
-              {groupLabel && <span className="opacity-75">• Kumpulan {groupLabel}</span>}
+              {groupLabel && (
+                <span style={{ color: 'var(--terra-muted)' }}>• Kumpulan {groupLabel}</span>
+              )}
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-bold bg-[#FFFCF6]/12 text-[#FFFCF6] border border-[#FFFCF6]/20 terra-tabular">
+            <span
+              className="inline-flex items-center px-2.5 py-1 rounded-full font-mono text-[11px] font-bold border terra-tabular"
+              style={{
+                backgroundColor: 'var(--terra-accent-soft)',
+                borderColor: 'var(--terra-border)',
+                color: 'var(--terra-accent)',
+              }}
+            >
               SESI {year}
             </span>
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#FFFCF6]">
+            <h1
+              className="text-2xl sm:text-[1.75rem] font-bold tracking-tight"
+              style={{ color: 'var(--terra-text)' }}
+            >
               Academic &amp; Life Calendar
             </h1>
-            <p className="text-xs sm:text-sm text-[#FFFCF6]/85 mt-1 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#DF9B80] shrink-0" />
-              <span className="italic tracking-wide">Where Time Meets Design.</span>
-              <span className="opacity-70 hidden sm:inline">— TERRA Edition</span>
+            <p
+              className="text-xs sm:text-sm mt-1 flex items-center gap-1.5"
+              style={{ color: 'var(--terra-muted)' }}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--terra-accent)' }} />
+              <span className="italic">Where Time Meets Design.</span>
+              <span className="hidden sm:inline opacity-70">• TERRA Edition</span>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
             {onNavigate && (
               <>
                 <button
                   type="button"
                   onClick={() => onNavigate('calendar')}
-                  className="px-3.5 py-2 rounded-full bg-[#FFFCF6] text-[#3B332C] hover:bg-[#E8DFCD] text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+                  className="terra-btn-primary px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <CalendarDays className="w-3.5 h-3.5 text-[#B65148]" />
+                  <CalendarDays className="w-3.5 h-3.5" />
                   <span>Kalendar Utama</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('academic')}
-                  className="px-3.5 py-2 rounded-full bg-[#FFFCF6]/14 hover:bg-[#FFFCF6]/22 text-[#FFFCF6] border border-[#FFFCF6]/24 text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-sm cursor-pointer"
+                  className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--terra-surface-2)',
+                    borderColor: 'var(--terra-border)',
+                    color: 'var(--terra-text)',
+                  }}
                 >
-                  <Compass className="w-3.5 h-3.5 text-[#DF9B80]" />
+                  <Compass className="w-3.5 h-3.5" style={{ color: 'var(--terra-accent)' }} />
                   <span>Takwim KPM</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('vacations')}
-                  className="px-3.5 py-2 rounded-full bg-[#FFFCF6]/14 hover:bg-[#FFFCF6]/22 text-[#FFFCF6] border border-[#FFFCF6]/24 text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-sm cursor-pointer"
+                  className="px-3.5 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--terra-surface-2)',
+                    borderColor: 'var(--terra-border)',
+                    color: 'var(--terra-text)',
+                  }}
                 >
-                  <Plane className="w-3.5 h-3.5 text-[#DF9B80]" />
+                  <Plane className="w-3.5 h-3.5" style={{ color: 'var(--terra-primary)' }} />
                   <span>Percutian &amp; Bajet</span>
                 </button>
               </>
             )}
-            <TerraThemeToggle darkMode={darkMode} onToggle={onToggleDark} variant="hero" />
+            <TerraThemeToggle darkMode={darkMode} onToggle={onToggleDark} />
           </div>
         </div>
 

@@ -314,7 +314,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
   if (loading) {
     return (
-      <div className="p-6 text-center text-xs text-[#81776B]">
+      <div className="p-6 text-center text-xs text-[#6E727A]">
         Memuatkan modul perancangan percutian...
       </div>
     );
@@ -322,9 +322,9 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#E8DFCD]/65 dark:bg-[#3A312A] text-[#B65148]">
+          <div className="p-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-[#B65148]">
             <Plane className="w-5 h-5" />
           </div>
           <div>
@@ -332,7 +332,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
               <span className="terra-telemetry">UPCOMING JOURNEY</span>
             </div>
             <h2 className="text-base font-bold">Perancangan Percutian, Bajet &amp; Senarai Semak</h2>
-            <p className="text-xs text-[#81776B] dark:text-[#B8AA98]">
+            <p className="text-xs text-[#6E727A] dark:text-[#9BA1AE]">
               Urus destinasi cuti sekolah, bajet dalam RM, dan senarai barang perjalanan.
             </p>
           </div>
@@ -351,7 +351,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
       {showNewTripForm && (
         <form
           onSubmit={handleCreateTrip}
-          className="bg-[#FFFCF6] dark:bg-[#302B25] p-3.5 sm:p-5 rounded-2xl border border-[#DF9B80] dark:border-[#493D32] space-y-4 shadow-sm"
+          className="bg-white dark:bg-[#1E2026] p-3.5 sm:p-5 rounded-2xl border border-[#DF9B80] dark:border-[#2E323C] space-y-4 shadow-sm"
         >
           <h3 className="text-sm font-bold text-[#B65148]">Cipta Pelan Percutian Baharu</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -363,7 +363,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 placeholder="Contoh: Cuti Penggal 1 Langkawi"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
             <div>
@@ -374,7 +374,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 placeholder="Contoh: Langkawi, Kedah"
                 value={newDestination}
                 onChange={(e) => setNewDestination(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
             <div>
@@ -384,7 +384,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 required
                 value={newStartDate}
                 onChange={(e) => setNewStartDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
             <div>
@@ -394,7 +394,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 required
                 value={newEndDate}
                 onChange={(e) => setNewEndDate(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
             <div>
@@ -405,7 +405,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 step="50"
                 value={newBudgetLimit}
                 onChange={(e) => setNewBudgetLimit(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
             <div>
@@ -415,7 +415,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                 placeholder="Contoh: Tempah feri Kuala Perlis awal"
                 value={newNotes}
                 onChange={(e) => setNewNotes(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                className="w-full px-3 py-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
               />
             </div>
           </div>
@@ -423,7 +423,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
             <button
               type="button"
               onClick={() => setShowNewTripForm(false)}
-              className="px-4 py-2 rounded-xl border border-[#D9CCB6] dark:border-[#493D32] text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#D1D5DB] dark:border-[#2E323C] text-xs font-semibold cursor-pointer"
             >
               Batal
             </button>
@@ -438,10 +438,10 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
       )}
 
       {plans.length === 0 ? (
-        <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 sm:p-8 rounded-2xl border border-dashed border-[#D9CCB6] dark:border-[#493D32] text-center space-y-3">
-          <Plane className="w-8 h-8 text-[#968B7D] mx-auto" />
+        <div className="bg-white dark:bg-[#1E2026] p-5 sm:p-8 rounded-2xl border border-dashed border-[#D1D5DB] dark:border-[#2E323C] text-center space-y-3">
+          <Plane className="w-8 h-8 text-[#868B94] mx-auto" />
           <h3 className="text-sm font-bold">Belum Ada Pelan Percutian</h3>
-          <p className="text-xs text-[#81776B] max-w-md mx-auto">
+          <p className="text-xs text-[#6E727A] max-w-md mx-auto">
             Klik butang <strong>Percutian Baharu</strong> di atas untuk merancang destinasi, mengira bajet dalam RM, dan menjana senarai semak perjalanan automatik.
           </p>
         </div>
@@ -458,13 +458,13 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                   className={
                     'p-4 rounded-2xl border transition cursor-pointer space-y-2 ' +
                     (isSelected
-                      ? 'bg-[#E8DFCD]/70 dark:bg-[#3A312A]/75 border-[#B65148] shadow-sm'
-                      : 'bg-[#FFFCF6] dark:bg-[#302B25] border-[#E8DFCD] dark:border-[#493D32] hover:border-[#D9CCB6]')
+                      ? 'bg-[#F2F3F6] dark:bg-[#272A32]/80 border-[#B65148] shadow-sm'
+                      : 'bg-white dark:bg-[#1E2026] border-[#E5E7EB] dark:border-[#2E323C] hover:border-[#D1D5DB]')
                   }
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8DFCD] dark:bg-[#3A312A] text-[#52473E] dark:text-[#D5C9B8] mb-1">
+                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECEEF2] dark:bg-[#272A32] text-[#374151] dark:text-[#D1D5DB] mb-1">
                         {trip.status} • {days} Hari
                       </span>
                       <h3 className="text-sm font-bold">{trip.title}</h3>
@@ -476,13 +476,13 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                         handleDeleteTrip(trip.id);
                       }}
                       aria-label="Padam percutian"
-                      className="p-1.5 rounded-lg text-[#968B7D] hover:text-[#B65148] hover:bg-[#F9EAE8] dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      className="p-1.5 rounded-lg text-[#868B94] hover:text-[#B65148] hover:bg-[#F9EAE8] dark:hover:bg-rose-950/40 transition cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  <div className="text-xs text-[#81776B] dark:text-[#B8AA98] space-y-1">
+                  <div className="text-xs text-[#6E727A] dark:text-[#9BA1AE] space-y-1">
                     <div className="flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-[#B65148] shrink-0" />
                       <span>{trip.destination}</span>
@@ -500,15 +500,15 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
           </div>
 
           {activeTrip && (
-            <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-3.5 sm:p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] space-y-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8DFCD] dark:border-[#493D32] pb-4">
+            <div className="bg-white dark:bg-[#1E2026] p-3.5 sm:p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] space-y-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] dark:border-[#2E323C] pb-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-bold">{activeTrip.title}</h3>
                     <CheckCircle2 className="w-4 h-4 text-[#7E8E64]" />
                   </div>
                   {activeTrip.notes && (
-                    <p className="text-xs text-[#81776B] mt-0.5">{activeTrip.notes}</p>
+                    <p className="text-xs text-[#6E727A] mt-0.5">{activeTrip.notes}</p>
                   )}
                 </div>
 
@@ -522,7 +522,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                         'px-2.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ' +
                         (activeTrip.status === st
                           ? 'bg-[#B65148] text-white'
-                          : 'bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-[#6B6156] dark:text-[#D5C9B8]')
+                          : 'bg-[#F2F3F6] dark:bg-[#272A32] text-[#4B5563] dark:text-[#D1D5DB]')
                       }
                     >
                       {st}
@@ -538,8 +538,8 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                   className={
                     'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ' +
                     (activeSubTab === 'budget'
-                      ? 'bg-[#3B332C] text-white dark:bg-[#FFFCF6] dark:text-[#3B332C] border-transparent'
-                      : 'bg-[#F5F1E8] dark:bg-[#3A312A]/80 border-[#E8DFCD] dark:border-[#493D32]')
+                      ? 'bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F] border-transparent'
+                      : 'bg-[#F4F5F7] dark:bg-[#272A32]/85 border-[#E5E7EB] dark:border-[#2E323C]')
                   }
                 >
                   <Wallet className="w-4 h-4" />
@@ -551,8 +551,8 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                   className={
                     'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition cursor-pointer ' +
                     (activeSubTab === 'packing'
-                      ? 'bg-[#3B332C] text-white dark:bg-[#FFFCF6] dark:text-[#3B332C] border-transparent'
-                      : 'bg-[#F5F1E8] dark:bg-[#3A312A]/80 border-[#E8DFCD] dark:border-[#493D32]')
+                      ? 'bg-[#1D1D1F] text-white dark:bg-white dark:text-[#1D1D1F] border-transparent'
+                      : 'bg-[#F4F5F7] dark:bg-[#272A32]/85 border-[#E5E7EB] dark:border-[#2E323C]')
                   }
                 >
                   <CheckSquare className="w-4 h-4" />
@@ -565,26 +565,26 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
               {activeSubTab === 'budget' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
-                      <span className="text-[#81776B] block">Had Bajet</span>
+                    <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
+                      <span className="text-[#6E727A] block">Had Bajet</span>
                       <strong className="text-sm font-bold">
                         RM {activeTrip.totalBudgetLimitRM.toFixed(2)}
                       </strong>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
-                      <span className="text-[#81776B] block">Anggaran Item</span>
+                    <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
+                      <span className="text-[#6E727A] block">Anggaran Item</span>
                       <strong className="text-sm font-bold text-[#B65148]">
                         RM {budgetSummary.estimated.toFixed(2)}
                       </strong>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
-                      <span className="text-[#81776B] block">Belanja Sebenar</span>
+                    <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
+                      <span className="text-[#6E727A] block">Belanja Sebenar</span>
                       <strong className="text-sm font-bold text-[#CB8654]">
                         RM {budgetSummary.actual.toFixed(2)}
                       </strong>
                     </div>
-                    <div className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
-                      <span className="text-[#81776B] block">Baki Bajet</span>
+                    <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
+                      <span className="text-[#6E727A] block">Baki Bajet</span>
                       <strong
                         className={
                           'text-sm font-bold ' +
@@ -608,13 +608,13 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
                   <form
                     onSubmit={handleAddBudgetItem}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-[#F5F1E8] dark:bg-[#3A312A]/60 p-3 rounded-xl"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs bg-[#F4F5F7] dark:bg-[#272A32]/65 p-3 rounded-xl"
                   >
                     <select
                       aria-label="Kategori Bajet"
                       value={budgetCategory}
                       onChange={(e) => setBudgetCategory(e.target.value as BudgetCategory)}
-                      className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-3 px-2.5 py-2 rounded-lg bg-white dark:bg-[#1E2026] border border-[#D1D5DB] dark:border-[#2E323C]"
                     >
                       {BUDGET_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -628,7 +628,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       placeholder="Perkara (cth: Hotel 3 Malam)"
                       value={budgetTitle}
                       onChange={(e) => setBudgetTitle(e.target.value)}
-                      className="sm:col-span-4 px-2.5 py-2 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-4 px-2.5 py-2 rounded-lg bg-white dark:bg-[#1E2026] border border-[#D1D5DB] dark:border-[#2E323C]"
                     />
                     <input
                       type="number"
@@ -637,7 +637,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       placeholder="Anggaran (RM)"
                       value={budgetEstimated}
                       onChange={(e) => setBudgetEstimated(e.target.value)}
-                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-white dark:bg-[#1E2026] border border-[#D1D5DB] dark:border-[#2E323C]"
                     />
                     <input
                       type="number"
@@ -646,7 +646,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       placeholder="Sebenar (RM)"
                       value={budgetActual}
                       onChange={(e) => setBudgetActual(e.target.value)}
-                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-white dark:bg-[#1E2026] border border-[#D1D5DB] dark:border-[#2E323C]"
                     />
                     <button
                       type="submit"
@@ -657,11 +657,11 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                   </form>
 
                   {activeTrip.budgetItems.length === 0 ? (
-                    <p className="text-xs text-[#968B7D] text-center py-4">
+                    <p className="text-xs text-[#868B94] text-center py-4">
                       Belum ada pecahan kos. Masukkan penginapan, tiket, atau bajet makan di atas.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E8DFCD] dark:divide-[#493D32] text-xs">
+                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C] text-xs">
                       {activeTrip.budgetItems.map((item) => (
                         <div
                           key={item.id}
@@ -669,13 +669,13 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                         >
                           <div>
                             <span className="font-bold">{item.title}</span>
-                            <span className="block text-[11px] text-[#968B7D]">
+                            <span className="block text-[11px] text-[#868B94]">
                               {item.category}
                             </span>
                           </div>
                           <div className="flex items-center gap-3">
                             <div className="text-right">
-                              <span className="block text-[#81776B]">
+                              <span className="block text-[#6E727A]">
                                 Anggaran: RM {item.estimatedRM.toFixed(2)}
                               </span>
                               <span className="font-bold text-[#CB8654]">
@@ -686,7 +686,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                               type="button"
                               onClick={() => handleDeleteBudgetItem(item.id)}
                               aria-label="Padam item bajet"
-                              className="p-1.5 text-[#968B7D] hover:text-[#B65148] cursor-pointer"
+                              className="p-1.5 text-[#868B94] hover:text-[#B65148] cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -700,14 +700,14 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
               {activeSubTab === 'packing' && (
                 <div className="space-y-4">
-                  <div className="p-3.5 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 space-y-2.5">
+                  <div className="p-3.5 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold">
                         Kemajuan Persiapan: {packingSummary.packed} / {packingSummary.total} item
                       </span>
                       <span className="font-bold text-[#B65148]">{packingSummary.percent}%</span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#E8DFCD] dark:bg-slate-700 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#ECEEF2] dark:bg-slate-700 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-[#B65148] to-[#7E8E64] transition-all"
                         style={{ width: packingSummary.percent + '%' }}
@@ -716,28 +716,28 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[#81776B] inline-flex items-center gap-1 font-semibold">
+                        <span className="text-[#6E727A] inline-flex items-center gap-1 font-semibold">
                           <Sparkles className="w-3 h-3 text-amber-500" />
                           Template Pantas:
                         </span>
                         <button
                           type="button"
                           onClick={() => handleApplyPackingPreset('DOMESTIC')}
-                          className="px-2.5 py-1 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#E8DFCD] dark:border-[#493D32] hover:border-[#B65148] font-semibold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] hover:border-[#B65148] font-semibold cursor-pointer"
                         >
                           + Jalan Darat
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyPackingPreset('FLIGHT')}
-                          className="px-2.5 py-1 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#E8DFCD] dark:border-[#493D32] hover:border-[#B65148] font-semibold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] hover:border-[#B65148] font-semibold cursor-pointer"
                         >
                           + Penerbangan
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApplyPackingPreset('FAMILY')}
-                          className="px-2.5 py-1 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#E8DFCD] dark:border-[#493D32] hover:border-[#B65148] font-semibold cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] hover:border-[#B65148] font-semibold cursor-pointer"
                         >
                           + Keluarga &amp; Anak
                         </button>
@@ -747,7 +747,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                         <button
                           type="button"
                           onClick={handleResetPackingChecks}
-                          className="inline-flex items-center gap-1 text-[#81776B] hover:text-[#3B332C] dark:hover:text-slate-200 font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#6E727A] hover:text-[#1D1D1F] dark:hover:text-slate-200 font-semibold cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
                           <span>Set Semula</span>
@@ -764,7 +764,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       aria-label="Kategori Barang"
                       value={packingCategory}
                       onChange={(e) => setPackingCategory(e.target.value as PackingCategory)}
-                      className="sm:col-span-4 px-2.5 py-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-4 px-2.5 py-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
                     >
                       {PACKING_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -778,7 +778,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       placeholder="Nama barang (cth: Tuala Mandi)"
                       value={packingLabel}
                       onChange={(e) => setPackingLabel(e.target.value)}
-                      className="sm:col-span-5 px-2.5 py-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-5 px-2.5 py-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
                     />
                     <input
                       type="number"
@@ -786,7 +786,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                       max="99"
                       value={packingQty}
                       onChange={(e) => setPackingQty(e.target.value)}
-                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A] border border-[#D9CCB6] dark:border-[#493D32]"
+                      className="sm:col-span-2 px-2.5 py-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32] border border-[#D1D5DB] dark:border-[#2E323C]"
                     />
                     <button
                       type="submit"
@@ -805,33 +805,33 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
 
                       return (
                         <div key={category} className="space-y-1.5">
-                          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#968B7D]">
+                          <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#868B94]">
                             {category}
                           </h4>
-                          <div className="divide-y divide-[#E8DFCD] dark:divide-[#493D32] rounded-xl border border-[#E8DFCD] dark:border-[#493D32] overflow-hidden">
+                          <div className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C] rounded-xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden">
                             {itemsInCat.map((item) => (
                               <div
                                 key={item.id}
                                 onClick={() => handleTogglePackingItem(item.id)}
-                                className="px-3 py-2.5 bg-[#FFFCF6] dark:bg-[#302B25] hover:bg-[#F5F1E8] dark:hover:bg-[#3A312A]/50 flex items-center justify-between gap-2 text-xs cursor-pointer"
+                                className="px-3 py-2.5 bg-white dark:bg-[#1E2026] hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/50 flex items-center justify-between gap-2 text-xs cursor-pointer"
                               >
                                 <div className="flex items-center gap-2.5">
                                   {item.packed ? (
                                     <CheckSquare className="w-4 h-4 text-[#7E8E64] shrink-0" />
                                   ) : (
-                                    <Square className="w-4 h-4 text-[#968B7D] shrink-0" />
+                                    <Square className="w-4 h-4 text-[#868B94] shrink-0" />
                                   )}
                                   <span
                                     className={
                                       item.packed
-                                        ? 'line-through text-[#968B7D]'
+                                        ? 'line-through text-[#868B94]'
                                         : 'font-medium'
                                     }
                                   >
                                     {item.label}
                                   </span>
                                   {item.qty > 1 && (
-                                    <span className="px-1.5 py-0.5 rounded bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-[10px] font-bold">
+                                    <span className="px-1.5 py-0.5 rounded bg-[#F2F3F6] dark:bg-[#272A32] text-[10px] font-bold">
                                       x{item.qty}
                                     </span>
                                   )}
@@ -844,7 +844,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
                                     handleDeletePackingItem(item.id);
                                   }}
                                   aria-label="Padam item senarai semak"
-                                  className="p-1 text-[#968B7D] hover:text-[#B65148] cursor-pointer"
+                                  className="p-1 text-[#868B94] hover:text-[#B65148] cursor-pointer"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>

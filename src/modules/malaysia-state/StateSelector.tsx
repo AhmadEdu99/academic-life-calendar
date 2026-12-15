@@ -26,7 +26,7 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
 
   if (!isReady) {
     return (
-      <div className="h-8 w-44 animate-pulse rounded-full bg-[#E8DFCD] dark:bg-[#3A312A]" />
+      <div className="h-8 w-44 animate-pulse rounded-full bg-[#ECEEF2] dark:bg-[#272A32]" />
     );
   }
 
@@ -44,7 +44,7 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1.5 bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 px-3 py-1.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32]">
+      <div className="flex items-center gap-1.5 bg-[#F2F3F6] dark:bg-[#272A32]/90 px-3 py-1.5 rounded-full border border-[#E5E7EB]/80 dark:border-[#2E323C]">
         <MapPin className="w-3.5 h-3.5 text-[#B65148] shrink-0" />
         <select
           aria-label="Pilih Negeri Malaysia"
@@ -57,12 +57,12 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
           className="bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer pr-1"
         >
           {!settings.stateCode && (
-            <option value="" disabled className="dark:bg-[#302B25]">
+            <option value="" disabled className="dark:bg-[#1E2026]">
               Pilih Negeri...
             </option>
           )}
           {allStates.map((s) => (
-            <option key={s.id} value={s.id} className="dark:bg-[#302B25]">
+            <option key={s.id} value={s.id} className="dark:bg-[#1E2026]">
               {s.name}
             </option>
           ))}
@@ -76,7 +76,7 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
                 ? 'bg-[#F3E4D5] text-[#8A522B] dark:bg-amber-900/50 dark:text-[#DF9B80]'
                 : schoolGroup === 'A'
                 ? 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/50 dark:text-[#DF9B80]'
-                : 'bg-[#E8DFCD] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80]'
+                : 'bg-[#ECEEF2] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80]'
             }`}
           >
             {schoolGroup === 'UNVERIFIED' ? 'UNVERIFIED' : `Kump. ${schoolGroup}`}
@@ -85,21 +85,21 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
       </div>
 
       {!compact && (
-        <div className="flex items-center gap-1.5 bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 px-3 py-1.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32]">
-          <Building2 className="w-3.5 h-3.5 text-[#81776B] shrink-0" />
+        <div className="flex items-center gap-1.5 bg-[#F2F3F6] dark:bg-[#272A32]/90 px-3 py-1.5 rounded-full border border-[#E5E7EB]/80 dark:border-[#2E323C]">
+          <Building2 className="w-3.5 h-3.5 text-[#6E727A] shrink-0" />
           <select
             aria-label="Jenis Institusi"
             value={settings.institutionType}
             onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
             className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
           >
-            <option value="KPM_SCHOOL" className="dark:bg-[#302B25]">
+            <option value="KPM_SCHOOL" className="dark:bg-[#1E2026]">
               Sekolah KPM (Takwim KPM)
             </option>
-            <option value="NON_KPM_INSTITUTION" className="dark:bg-[#302B25]">
+            <option value="NON_KPM_INSTITUTION" className="dark:bg-[#1E2026]">
               Institusi Bukan-KPM (IPTA/Swasta)
             </option>
-            <option value="GENERAL_PUBLIC" className="dark:bg-[#302B25]">
+            <option value="GENERAL_PUBLIC" className="dark:bg-[#1E2026]">
               Umum / Pekerja Sahaja
             </option>
           </select>
@@ -139,14 +139,14 @@ export const FirstTimeStateModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
         <div className="flex items-start gap-3">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] text-white flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-lg font-bold">Pilih Negeri Utama Anda</h2>
-            <p className="text-xs text-[#81776B] dark:text-[#B8AA98] mt-0.5">
+            <p className="text-xs text-[#6E727A] dark:text-[#9BA1AE] mt-0.5">
               Academic &amp; Life Calendar menyesuaikan cuti umum, cuti negeri, dan takwim KPM mengikut negeri pilihan anda. Anda boleh menukarnya pada bila-bila masa tanpa menjejaskan data peribadi.
             </p>
           </div>
@@ -171,7 +171,7 @@ export const FirstTimeStateModal: React.FC = () => {
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-[#6B6156] dark:text-[#D5C9B8] mb-1.5">
+            <label className="block text-xs font-bold text-[#4B5563] dark:text-[#D1D5DB] mb-1.5">
               13 Negeri &amp; 3 Wilayah Persekutuan Malaysia
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
@@ -186,13 +186,13 @@ export const FirstTimeStateModal: React.FC = () => {
                     className={`p-2.5 rounded-xl border text-left transition ${
                       selected
                         ? 'bg-[#B65148] text-white border-[#B65148] shadow-sm'
-                        : 'bg-[#F5F1E8] dark:bg-[#3A312A]/80 border-[#E8DFCD] dark:border-[#493D32] hover:border-[#B65148]'
+                        : 'bg-[#F4F5F7] dark:bg-[#272A32]/85 border-[#E5E7EB] dark:border-[#2E323C] hover:border-[#B65148]'
                     }`}
                   >
                     <p className="text-xs font-bold truncate">{st.shortName}</p>
                     <p
                       className={`text-[10px] mt-0.5 ${
-                        selected ? 'text-blue-100' : 'text-[#81776B] dark:text-[#B8AA98]'
+                        selected ? 'text-blue-100' : 'text-[#6E727A] dark:text-[#9BA1AE]'
                       }`}
                     >
                       {grp === 'UNVERIFIED' ? 'UNVERIFIED' : `Kumpulan ${grp}`}
@@ -204,13 +204,13 @@ export const FirstTimeStateModal: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#6B6156] dark:text-[#D5C9B8] mb-1.5">
+            <label className="block text-xs font-bold text-[#4B5563] dark:text-[#D1D5DB] mb-1.5">
               Jenis Institusi / Kegunaan
             </label>
             <select
               value={pickedInstitution}
               onChange={(e) => setPickedInstitution(e.target.value as InstitutionType)}
-              className="w-full px-3 py-2.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold border border-[#E8DFCD] dark:border-[#493D32]"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold border border-[#E5E7EB] dark:border-[#2E323C]"
             >
               <option value="KPM_SCHOOL">Sekolah KPM (Aktifkan Takwim KPM Kumpulan A/B)</option>
               <option value="NON_KPM_INSTITUTION">Institusi Bukan-KPM (IPTA/Swasta — Tiada paksaan Takwim KPM)</option>
@@ -220,7 +220,7 @@ export const FirstTimeStateModal: React.FC = () => {
         </div>
 
         {pickedState && (
-          <div className="p-3 rounded-2xl bg-[#E8DFCD]/65 dark:bg-[#3A312A]/85 border border-blue-100 dark:border-[#493D32]/50 flex items-center gap-2 text-xs text-blue-800 dark:text-blue-200">
+          <div className="p-3 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32]/90 border border-blue-100 dark:border-[#2E323C]/50 flex items-center gap-2 text-xs text-blue-800 dark:text-blue-200">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>
               Pengelasan {settings.academicYear}:{' '}

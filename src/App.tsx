@@ -59,8 +59,8 @@ const MALAYSIA_STATES = [
 
 
 const CATEGORIES = {
-  'Academic': { color: '#B65148', bg: 'bg-[#E8DFCD] text-[#B65148] dark:bg-[#3A312A] dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
-  'School Events': { color: '#4F46E5', bg: 'bg-[#E8DFCD] text-[#B65148] dark:bg-indigo-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
+  'Academic': { color: '#B65148', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-[#272A32] dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
+  'School Events': { color: '#4F46E5', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-indigo-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
   'Examination': { color: '#DC2626', bg: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300', dot: 'bg-red-600' },
   'Public Holiday': { color: '#E11D48', bg: 'bg-[#F4DFDC] text-[#9B3E36] dark:bg-rose-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
   'State Holiday': { color: '#D97706', bg: 'bg-[#F3E4D5] text-[#9F5E32] dark:bg-amber-900/40 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
@@ -68,8 +68,8 @@ const CATEGORIES = {
   'KPM Additional Holiday': { color: '#0D9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', dot: 'bg-teal-600' },
   'Payday': { color: '#16A34A', bg: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300', dot: 'bg-green-600' },
   'Meeting': { color: '#7C3AED', bg: 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/40 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
-  'Personal': { color: '#475569', bg: 'bg-[#E8DFCD] text-[#52473E] dark:bg-[#3A312A] dark:text-[#D5C9B8]', dot: 'bg-slate-500' },
-  'Flight': { color: '#0284C7', bg: 'bg-[#E8DFCD] text-[#8F5531] dark:bg-sky-900/40 dark:text-sky-300', dot: 'bg-sky-600' },
+  'Personal': { color: '#475569', bg: 'bg-[#ECEEF2] text-[#374151] dark:bg-[#272A32] dark:text-[#D1D5DB]', dot: 'bg-slate-500' },
+  'Flight': { color: '#0284C7', bg: 'bg-[#ECEEF2] text-[#8F5531] dark:bg-sky-900/40 dark:text-sky-300', dot: 'bg-sky-600' },
   'Vacation': { color: '#9333EA', bg: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300', dot: 'bg-fuchsia-600' },
   'Others': { color: '#64748B', bg: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', dot: 'bg-gray-500' },
 };
@@ -259,6 +259,12 @@ function Phase1AppInner() {
   // Core Navigation & UI State
   const [activeTab, setActiveTab] = useState('dashboard');
   const [darkMode, setDarkMode] = useState(false);
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', Boolean(darkMode));
+      document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
+    }
+  }, [darkMode]);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -747,11 +753,11 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
-      <div className="min-h-screen flex bg-[#F5F5F7] dark:bg-[#0B0F19] text-[#3B332C] dark:text-[#F4EDE2] transition-colors duration-200">
+      <div className="min-h-screen flex bg-[#F5F5F7] dark:bg-[#0B0F19] text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
 
         {/* DESKTOP LEFT SIDEBAR */}
-        <aside className={`hidden lg:flex flex-col border-r border-[#E8DFCD]/80 dark:border-[#493D32] bg-[#FFFCF6]/85 dark:bg-[#302B25]/85 backdrop-blur-xl transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'} sticky top-0 h-screen z-30 print:hidden`}>
-          <div className="p-4 flex items-center justify-between border-b border-[#E8DFCD]/70 dark:border-[#493D32]">
+        <aside className={`hidden lg:flex flex-col border-r border-[#E5E7EB]/80 dark:border-[#2E323C] bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'} sticky top-0 h-screen z-30 print:hidden`}>
+          <div className="p-4 flex items-center justify-between border-b border-[#E5E7EB]/70 dark:border-[#2E323C]">
             <div className="flex items-center gap-3 overflow-hidden">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] flex items-center justify-center text-white shadow-md shrink-0">
                 <CalendarDays className="w-5 h-5" />
@@ -759,11 +765,11 @@ function Phase1AppInner() {
               {sidebarOpen && (
                 <div className="truncate">
                   <h1 className="text-sm font-bold tracking-tight leading-tight">ACADEMIC & LIFE</h1>
-                  <p className="text-[10px] font-medium text-[#81776B] dark:text-[#B8AA98]">Malaysia Edition</p>
+                  <p className="text-[10px] font-medium text-[#6E727A] dark:text-[#9BA1AE]">Malaysia Edition</p>
                 </div>
               )}
             </div>
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1.5 rounded-lg hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A] text-[#81776B]">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-1.5 rounded-lg hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] text-[#6E727A]">
               {sidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
           </div>
@@ -779,13 +785,13 @@ function Phase1AppInner() {
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                     active
                       ? 'bg-[#B65148] text-white shadow-sm shadow-blue-500/25'
-                      : 'text-[#6B6156] dark:text-[#D5C9B8] hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]/70'
+                      : 'text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]/70'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   {sidebarOpen && <span className="truncate flex-1 text-left">{item.label}</span>}
                   {sidebarOpen && item.badge > 0 && (
-                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${active ? 'bg-[#FFFCF6]/25 text-white' : 'bg-[#B65148] text-white'}`}>
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${active ? 'bg-white/25 text-white' : 'bg-[#B65148] text-white'}`}>
                       {item.badge}
                     </span>
                   )}
@@ -795,15 +801,15 @@ function Phase1AppInner() {
           </nav>
 
           {sidebarOpen && (
-            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/40 dark:to-purple-950/40 border border-blue-100 dark:border-[#493D32]/40">
+            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/40 dark:to-purple-950/40 border border-blue-100 dark:border-[#2E323C]/40">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#B65148] dark:text-[#DF9B80]">
                 <ShieldCheck className="w-4 h-4" />
                 <span>KPM 2027 Verified</span>
               </div>
-              <p className="text-[11px] text-[#6B6156] dark:text-[#B8AA98] mt-1">
+              <p className="text-[11px] text-[#4B5563] dark:text-[#9BA1AE] mt-1">
                 {currentState.name} • Kumpulan {currentState.group}
               </p>
-              <p className="text-[10px] text-[#968B7D] dark:text-[#81776B] mt-1 flex items-center gap-1">
+              <p className="text-[10px] text-[#868B94] dark:text-[#6E727A] mt-1 flex items-center gap-1">
                 <Database className="w-3 h-3" /> {idbStatus}
               </p>
             </div>
@@ -814,18 +820,18 @@ function Phase1AppInner() {
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 lg:hidden flex">
             <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative w-72 max-w-[85vw] bg-[#FFFCF6] dark:bg-[#302B25] h-full shadow-2xl p-4 flex flex-col z-10">
-              <div className="flex items-center justify-between pb-4 border-b border-[#E8DFCD] dark:border-[#493D32]">
+            <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[#1E2026] h-full shadow-2xl p-4 flex flex-col z-10">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#2E323C]">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] flex items-center justify-center text-white">
                     <CalendarDays className="w-4 h-4" />
                   </div>
                   <div>
                     <p className="text-sm font-bold">ACADEMIC & LIFE</p>
-                    <p className="text-[10px] text-[#81776B]">One Calendar. Every State.</p>
+                    <p className="text-[10px] text-[#6E727A]">One Calendar. Every State.</p>
                   </div>
                 </div>
-                <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]">
+                <button onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -837,7 +843,7 @@ function Phase1AppInner() {
                       key={item.id}
                       onClick={() => { setActiveTab(item.id); setMobileMenuOpen(false); }}
                       className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium ${
-                        activeTab === item.id ? 'bg-[#B65148] text-white' : 'text-[#52473E] dark:text-[#D5C9B8]'
+                        activeTab === item.id ? 'bg-[#B65148] text-white' : 'text-[#374151] dark:text-[#D1D5DB]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -855,10 +861,10 @@ function Phase1AppInner() {
         <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
 
           {/* TOP GLOBAL HEADER */}
-          <header className="sticky top-0 z-20 bg-[#FFFCF6]/85 dark:bg-[#302B25]/85 backdrop-blur-xl border-b border-[#E8DFCD]/80 dark:border-[#493D32] px-4 lg:px-6 py-3 print:hidden terra-glass relative z-20">
+          <header className="sticky top-0 z-20 bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl border-b border-[#E5E7EB]/80 dark:border-[#2E323C] px-4 lg:px-6 py-3 print:hidden terra-glass relative z-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]">
+                <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
                   <Menu className="w-5 h-5" />
                 </button>
 
@@ -868,21 +874,21 @@ function Phase1AppInner() {
                 type="button"
                 onClick={openTransferModal}
                 title="Sandaran Data JSON & Eksport Kalendar (.ICS)"
-                className="flex items-center gap-1.5 bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 hover:bg-[#E8DFCD] dark:hover:bg-[#493D32] px-3 py-1.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32] text-xs font-semibold transition cursor-pointer"
+                className="flex items-center gap-1.5 bg-[#F2F3F6] dark:bg-[#272A32]/90 hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] px-3 py-1.5 rounded-full border border-[#E5E7EB]/80 dark:border-[#2E323C] text-xs font-semibold transition cursor-pointer"
               >
                 <span>Sandaran / .ICS</span>
               </button>
 
                 {/* Year Selector Pill */}
-                <div className="flex items-center bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 p-0.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32]">
+                <div className="flex items-center bg-[#F2F3F6] dark:bg-[#272A32]/90 p-0.5 rounded-full border border-[#E5E7EB]/80 dark:border-[#2E323C]">
                   {[2027].map(yr => (
                     <button
                       key={yr}
                       onClick={() => setSelectedYear(yr)}
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
                         selectedYear === yr
-                          ? 'bg-[#FFFCF6] dark:bg-slate-700 text-[#B65148] dark:text-[#DF9B80] shadow-sm'
-                          : 'text-[#81776B] hover:text-[#52473E] dark:text-[#B8AA98]'
+                          ? 'bg-white dark:bg-slate-700 text-[#B65148] dark:text-[#DF9B80] shadow-sm'
+                          : 'text-[#6E727A] hover:text-[#374151] dark:text-[#9BA1AE]'
                       }`}
                     >
                       {yr}
@@ -894,17 +900,17 @@ function Phase1AppInner() {
               {/* Right Controls: Search, Notifications, Theme */}
               <div className="flex items-center gap-2 sm:gap-3 flex-1 sm:flex-initial justify-end">
                 <div className="relative hidden md:block w-56 lg:w-64">
-                  <Search className="w-4 h-4 text-[#968B7D] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-[#868B94] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={globalSearch}
                     onChange={(e) => setGlobalSearch(e.target.value)}
                     placeholder="Cari cuti, acara, flight..."
-                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#E8DFCD]/70 dark:bg-[#3A312A] border border-transparent focus:border-[#B65148] rounded-full focus:outline-none transition-all"
+                    className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#F2F3F6] dark:bg-[#272A32] border border-transparent focus:border-[#B65148] rounded-full focus:outline-none transition-all"
                   />
                   {searchResults.length > 0 && (
-                    <div className="absolute right-0 mt-2 w-80 bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl shadow-xl border border-[#E8DFCD] dark:border-[#493D32] p-2 z-50">
-                      <p className="text-[10px] font-semibold text-[#968B7D] px-2 py-1 uppercase">Hasil Carian</p>
+                    <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-[#1E2026] rounded-2xl shadow-xl border border-[#E5E7EB] dark:border-[#2E323C] p-2 z-50">
+                      <p className="text-[10px] font-semibold text-[#868B94] px-2 py-1 uppercase">Hasil Carian</p>
                       {searchResults.map(res => (
                         <button
                           key={res.id}
@@ -912,13 +918,13 @@ function Phase1AppInner() {
                             setDayDrawerDate(res.startDate);
                             setGlobalSearch('');
                           }}
-                          className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A] flex items-center justify-between gap-2"
+                          className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] flex items-center justify-between gap-2"
                         >
                           <div className="truncate">
                             <p className="text-xs font-semibold truncate">{res.title}</p>
-                            <p className="text-[10px] text-[#81776B]">{formatDisplayDate(res.startDate)} • {res.category}</p>
+                            <p className="text-[10px] text-[#6E727A]">{formatDisplayDate(res.startDate)} • {res.category}</p>
                           </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#968B7D] shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#868B94] shrink-0" />
                         </button>
                       ))}
                     </div>
@@ -927,7 +933,7 @@ function Phase1AppInner() {
 
                 <button
                   onClick={() => setActiveTab('reminders')}
-                  className="relative p-2 rounded-full bg-[#E8DFCD]/70 dark:bg-[#3A312A] hover:bg-[#E8DFCD] dark:hover:bg-[#493D32] transition-colors"
+                  className="relative p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] transition-colors"
                   title="Peringatan & Amaran"
                 >
                   <Bell className="w-4 h-4" />
@@ -940,10 +946,10 @@ function Phase1AppInner() {
 
                 <button
                   onClick={() => setDarkMode(!darkMode)}
-                  className="p-2 rounded-full bg-[#E8DFCD]/70 dark:bg-[#3A312A] hover:bg-[#E8DFCD] dark:hover:bg-[#493D32] transition-colors"
+                  className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] transition-colors"
                   title="Tukar Tema"
                 >
-                  {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#6B6156]" />}
+                  {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-[#4B5563]" />}
                 </button>
               </div>
             </div>
@@ -976,13 +982,13 @@ function Phase1AppInner() {
                         {new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                       </h2>
                       <div className="flex flex-wrap items-center gap-2 mt-3">
-                        <span className="px-3 py-1 rounded-full bg-[#FFFCF6]/20 backdrop-blur-md text-xs font-semibold">
+                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
                           📍 {currentState.name}
                         </span>
-                        <span className="px-3 py-1 rounded-full bg-[#FFFCF6]/20 backdrop-blur-md text-xs font-semibold">
+                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
                           🎓 KPM Kumpulan {currentState.group} ({currentState.group === 'A' ? 'Cuti Jum-Sab' : 'Cuti Sab-Ahd'})
                         </span>
-                        <span className="px-3 py-1 rounded-full bg-[#FFFCF6]/20 backdrop-blur-md text-xs font-semibold">
+                        <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-semibold">
                           📅 Tahun Akademik {selectedYear}
                         </span>
                       </div>
@@ -990,19 +996,19 @@ function Phase1AppInner() {
 
                     {/* Quick Actions */}
                     <div className="flex flex-wrap gap-2">
-                      <button onClick={() => setEventModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-[#FFFCF6] text-[#B65148] font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:bg-[#E8DFCD]/65 transition">
+                      <button onClick={() => setEventModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white text-[#B65148] font-semibold text-xs flex items-center gap-1.5 shadow-sm hover:bg-[#F2F3F6] transition">
                         <Plus className="w-3.5 h-3.5" /> Add Event
                       </button>
-                      <button onClick={() => setFlightModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-[#FFFCF6]/15 hover:bg-[#FFFCF6]/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
+                      <button onClick={() => setFlightModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
                         <Plane className="w-3.5 h-3.5" /> Add Flight
                       </button>
-                      <button onClick={() => setVacationModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-[#FFFCF6]/15 hover:bg-[#FFFCF6]/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
+                      <button onClick={() => setVacationModal({ open: true, data: null })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
                         <Palmtree className="w-3.5 h-3.5" /> Plan Vacation
                       </button>
-                      <button onClick={() => setReminderModal({ open: true })} className="px-3.5 py-2 rounded-xl bg-[#FFFCF6]/15 hover:bg-[#FFFCF6]/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
+                      <button onClick={() => setReminderModal({ open: true })} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
                         <Bell className="w-3.5 h-3.5" /> Reminder
                       </button>
-                      <button onClick={() => { setActiveTab('holidays'); setHolidaySubTab('checker'); }} className="px-3.5 py-2 rounded-xl bg-[#FFFCF6]/15 hover:bg-[#FFFCF6]/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
+                      <button onClick={() => { setActiveTab('holidays'); setHolidaySubTab('checker'); }} className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-semibold text-xs flex items-center gap-1.5 transition">
                         <Search className="w-3.5 h-3.5" /> Is It a Holiday?
                       </button>
                     </div>
@@ -1030,9 +1036,9 @@ function Phase1AppInner() {
                 {/* KPI Stat Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
                   {[
-                    { label: 'Baki Hari Sekolah', value: `${remainingSchoolDays2027} hari`, sub: `Kump. ${currentState.group} (2027)`, icon: GraduationCap, color: 'text-[#B65148] bg-[#E8DFCD]/65 dark:bg-blue-950/50' },
+                    { label: 'Baki Hari Sekolah', value: `${remainingSchoolDays2027} hari`, sub: `Kump. ${currentState.group} (2027)`, icon: GraduationCap, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-blue-950/50' },
                     { label: `Cuti ${selectedYear}`, value: stateHolidaysForYear.length, sub: currentState.name, icon: Flag, color: 'text-[#B65148] bg-[#F9EAE8] dark:bg-rose-950/50' },
-                    { label: 'Acara Peribadi', value: events.length, sub: 'Master Calendar', icon: CalendarIcon, color: 'text-[#B65148] bg-[#E8DFCD]/70 dark:bg-indigo-950/50' },
+                    { label: 'Acara Peribadi', value: events.length, sub: 'Master Calendar', icon: CalendarIcon, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-indigo-950/50' },
                     { label: 'Penerbangan', value: flights.length, sub: flights[0] ? `${flights[0].depAirport}→${flights[0].arrAirport}` : 'Tiada', icon: Plane, color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50' },
                     { label: 'Peringatan Aktif', value: reminders.filter(r => !r.read).length, sub: 'Belum dibaca', icon: Bell, color: 'text-[#CB8654] bg-[#F5E9DF] dark:bg-purple-950/50' },
                     {
@@ -1045,13 +1051,13 @@ function Phase1AppInner() {
                   ].map((kpi, i) => {
                     const Icon = kpi.icon;
                     return (
-                      <div key={i} className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-4 border border-[#E8DFCD]/80 dark:border-[#493D32] shadow-sm">
+                      <div key={i} className="bg-white dark:bg-[#1E2026] rounded-2xl p-4 border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${kpi.color}`}>
                           <Icon className="w-4 h-4" />
                         </div>
                         <p className="text-xl font-bold tracking-tight">{kpi.value}</p>
-                        <p className="text-xs font-semibold text-[#52473E] dark:text-[#D5C9B8] mt-0.5">{kpi.label}</p>
-                        <p className="text-[10px] text-[#81776B] truncate">{kpi.sub}</p>
+                        <p className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB] mt-0.5">{kpi.label}</p>
+                        <p className="text-[10px] text-[#6E727A] truncate">{kpi.sub}</p>
                       </div>
                     );
                   })}
@@ -1060,7 +1066,7 @@ function Phase1AppInner() {
                 {/* Dashboard Widgets Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                   {/* Upcoming Holidays for Selected State */}
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD]/80 dark:border-[#493D32] shadow-sm">
+                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                       <h3 className="font-bold text-sm flex items-center gap-2">
                         <Flag className="w-4 h-4 text-rose-500" /> Cuti Negeri {currentState.name} ({selectedYear})
@@ -1069,10 +1075,10 @@ function Phase1AppInner() {
                     </div>
                     <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                       {stateHolidaysForYear.slice(0, 6).map(h => (
-                        <div key={h.id} className="flex items-center justify-between p-2.5 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
+                        <div key={h.id} className="flex items-center justify-between p-2.5 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
                           <div className="min-w-0 pr-2">
                             <p className="text-xs font-bold truncate">{h.name}</p>
-                            <p className="text-[11px] text-[#81776B]">{formatDisplayDate(h.date)} • {h.subType}</p>
+                            <p className="text-[11px] text-[#6E727A]">{formatDisplayDate(h.date)} • {h.subType}</p>
                           </div>
                           <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                             h.status === 'Verified' ? 'bg-[#E6ECDC] text-[#5D6B47] dark:bg-emerald-900/40 dark:text-[#9BAA7D]' : 'bg-[#F3E4D5] text-[#9F5E32]'
@@ -1108,19 +1114,19 @@ function Phase1AppInner() {
                       </div>
                     )}
 
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD]/80 dark:border-[#493D32] shadow-sm">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
                       <div className="flex items-center justify-between mb-3">
                         <h3 className="font-bold text-sm">Acara Terdekat</h3>
                         <button onClick={() => setEventModal({ open: true, data: null })} className="text-xs text-[#B65148] font-semibold">+ Tambah</button>
                       </div>
                       <div className="space-y-2.5">
                         {events.length === 0 ? (
-                          <p className="text-xs text-[#81776B]">Tiada acara dijadualkan.</p>
+                          <p className="text-xs text-[#6E727A]">Tiada acara dijadualkan.</p>
                         ) : events.slice(0, 3).map(ev => (
-                          <div key={ev.id} className="p-2.5 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 flex items-center justify-between">
+                          <div key={ev.id} className="p-2.5 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center justify-between">
                             <div>
                               <p className="text-xs font-bold">{ev.title}</p>
-                              <p className="text-[11px] text-[#81776B]">{formatDisplayDate(ev.startDate)} • {ev.startTime}</p>
+                              <p className="text-[11px] text-[#6E727A]">{formatDisplayDate(ev.startDate)} • {ev.startTime}</p>
                             </div>
                             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${CATEGORIES[ev.category]?.bg || ''}`}>
                               {ev.category}
@@ -1132,7 +1138,7 @@ function Phase1AppInner() {
                   </div>
 
                   {/* Upcoming Flight & Vacation */}
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD]/80 dark:border-[#493D32] shadow-sm flex flex-col justify-between space-y-4">
+                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm flex flex-col justify-between space-y-4">
                     <div>
                       <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
                         <Plane className="w-4 h-4 text-sky-500" /> Penerbangan & Percutian
@@ -1155,7 +1161,7 @@ function Phase1AppInner() {
                         </div>
                       )}
                       {vacations[0] && (
-                        <div className="p-3.5 rounded-2xl bg-[#F5E9DF] dark:bg-[#3A312A] border border-purple-100 dark:border-purple-900/50">
+                        <div className="p-3.5 rounded-2xl bg-[#F5E9DF] dark:bg-[#272A32] border border-purple-100 dark:border-purple-900/50">
                           <p className="text-xs font-bold text-purple-900 dark:text-purple-200">🌴 {vacations[0].name}</p>
                           <p className="text-[11px] text-[#9F5D34] dark:text-[#DF9B80] mt-1">
                             {formatDisplayDate(vacations[0].startDate)} – {formatDisplayDate(vacations[0].endDate)} ({daysBetween(vacations[0].startDate, vacations[0].endDate) + 1} Hari)
@@ -1163,7 +1169,7 @@ function Phase1AppInner() {
                         </div>
                       )}
                     </div>
-                    <button onClick={() => setActiveTab('vacations')} className="w-full py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold hover:bg-[#E8DFCD] dark:hover:bg-[#493D32] transition">
+                    <button onClick={() => setActiveTab('vacations')} className="w-full py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] transition">
                       Urus Pelan Percutian
                     </button>
                   </div>
@@ -1176,27 +1182,27 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {activeTab === 'calendar' && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD]/80 dark:border-[#493D32] shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] shadow-sm">
                   <div className="flex items-center gap-2">
-                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1))} className="p-2 rounded-xl hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]">
+                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1))} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]">
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <h2 className="text-base sm:text-lg font-bold min-w-[160px] text-center">
                       {calView === 'yearly' ? calCursor.getFullYear() : `${MONTH_NAMES[calCursor.getMonth()]} ${calCursor.getFullYear()}`}
                     </h2>
-                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1))} className="p-2 rounded-xl hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]">
+                    <button onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1))} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]">
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
 
                   {/* 5 Calendar Views Switcher */}
-                  <div className="flex items-center bg-[#E8DFCD]/70 dark:bg-[#3A312A] p-1 rounded-xl">
+                  <div className="flex items-center bg-[#F2F3F6] dark:bg-[#272A32] p-1 rounded-xl">
                     {['monthly', 'weekly', 'daily', 'yearly', 'agenda'].map(v => (
                       <button
                         key={v}
                         onClick={() => setCalView(v)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
-                          calView === v ? 'bg-[#FFFCF6] dark:bg-slate-700 text-[#B65148] shadow-sm' : 'text-[#81776B]'
+                          calView === v ? 'bg-white dark:bg-slate-700 text-[#B65148] shadow-sm' : 'text-[#6E727A]'
                         }`}
                       >
                         {v}
@@ -1218,7 +1224,7 @@ function Phase1AppInner() {
                         key={cat}
                         onClick={() => setActiveCategories(prev => active ? prev.filter(c => c !== cat) : [...prev, cat])}
                         className={`px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition ${
-                          active ? 'bg-[#FFFCF6] dark:bg-[#3A312A] border-[#D9CCB6] dark:border-[#493D32] shadow-xs' : 'opacity-40 border-transparent'
+                          active ? 'bg-white dark:bg-[#272A32] border-[#D1D5DB] dark:border-[#2E323C] shadow-xs' : 'opacity-40 border-transparent'
                         }`}
                       >
                         <span className={`w-2 h-2 rounded-full ${CATEGORIES[cat].dot}`} />
@@ -1239,17 +1245,17 @@ function Phase1AppInner() {
                   for (let d = 1; d <= daysInMonth; d++) cells.push(formatDateISO(new Date(year, month, d)));
 
                   return (
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl border border-[#E8DFCD]/80 dark:border-[#493D32] overflow-hidden shadow-sm">
-                      <div className="grid grid-cols-7 border-b border-[#E8DFCD] dark:border-[#493D32] bg-[#F5F1E8] dark:bg-[#3A312A]/70">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] overflow-hidden shadow-sm">
+                      <div className="grid grid-cols-7 border-b border-[#E5E7EB] dark:border-[#2E323C] bg-[#F4F5F7] dark:bg-[#272A32]/75">
                         {DAY_SHORT.map((d, idx) => (
-                          <div key={d} className={`py-2.5 text-center text-xs font-bold ${currentState.weekend.includes(idx) ? 'text-rose-500' : 'text-[#81776B]'}`}>
+                          <div key={d} className={`py-2.5 text-center text-xs font-bold ${currentState.weekend.includes(idx) ? 'text-rose-500' : 'text-[#6E727A]'}`}>
                             {d}
                           </div>
                         ))}
                       </div>
                       <div className="grid grid-cols-7 auto-rows-fr">
                         {cells.map((iso, idx) => {
-                          if (!iso) return <div key={`empty-${idx}`} className="min-h-[96px] border-b border-r border-[#E8DFCD] dark:border-[#493D32]/60 bg-[#F5F1E8]/40 dark:bg-[#302B25]/40" />;
+                          if (!iso) return <div key={`empty-${idx}`} className="min-h-[96px] border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 bg-[#F4F5F7]/40 dark:bg-[#1E2026]/40" />;
                           const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
                           const isWknd = currentState.weekend.includes(getDayOfWeek(iso));
                           const dayNum = Number(iso.split('-')[2]);
@@ -1260,8 +1266,8 @@ function Phase1AppInner() {
                               onClick={() => setDayDrawerDate(iso)}
                               onDragOver={(e) => e.preventDefault()}
                               onDrop={() => handleDropOnDate(iso)}
-                              className={`min-h-[100px] p-1.5 border-b border-r border-[#E8DFCD] dark:border-[#493D32]/60 cursor-pointer hover:bg-[#E8DFCD]/65/40 dark:hover:bg-blue-950/20 transition ${
-                                isWknd ? 'bg-[#F5F1E8]/70 dark:bg-[#3A312A]/20' : ''
+                              className={`min-h-[100px] p-1.5 border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 cursor-pointer hover:bg-[#F2F3F6]/40 dark:hover:bg-blue-950/20 transition ${
+                                isWknd ? 'bg-[#F4F5F7]/70 dark:bg-[#272A32]/20' : ''
                               }`}
                             >
                               <div className="flex items-center justify-between mb-1">
@@ -1270,7 +1276,7 @@ function Phase1AppInner() {
                                 }`}>
                                   {dayNum}
                                 </span>
-                                {dayItems.length > 3 && <span className="text-[9px] text-[#968B7D]">+{dayItems.length - 3}</span>}
+                                {dayItems.length > 3 && <span className="text-[9px] text-[#868B94]">+{dayItems.length - 3}</span>}
                               </div>
                               <div className="space-y-1">
                                 {dayItems.slice(0, 3).map(it => (
@@ -1307,8 +1313,8 @@ function Phase1AppInner() {
                       {days.map(iso => {
                         const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
                         return (
-                          <div key={iso} onClick={() => setDayDrawerDate(iso)} className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-3 border border-[#E8DFCD] dark:border-[#493D32] min-h-[240px] cursor-pointer hover:border-[#B65148]">
-                            <p className="text-xs font-bold text-[#81776B]">{DAY_SHORT[getDayOfWeek(iso)]}</p>
+                          <div key={iso} onClick={() => setDayDrawerDate(iso)} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3 border border-[#E5E7EB] dark:border-[#2E323C] min-h-[240px] cursor-pointer hover:border-[#B65148]">
+                            <p className="text-xs font-bold text-[#6E727A]">{DAY_SHORT[getDayOfWeek(iso)]}</p>
                             <p className="text-lg font-black mb-2">{Number(iso.split('-')[2])}</p>
                             <div className="space-y-1.5">
                               {dayItems.map(it => (
@@ -1329,17 +1335,17 @@ function Phase1AppInner() {
                   const iso = formatDateISO(calCursor);
                   const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
                   return (
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-6 border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                       <h3 className="text-lg font-bold">{formatDisplayDate(iso)} ({DAY_SHORT[getDayOfWeek(iso)]})</h3>
                       {dayItems.length === 0 ? (
-                        <p className="text-sm text-[#81776B]">Tiada acara atau cuti pada tarikh ini.</p>
+                        <p className="text-sm text-[#6E727A]">Tiada acara atau cuti pada tarikh ini.</p>
                       ) : dayItems.map(it => (
-                        <div key={it.id} className="p-4 rounded-2xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 flex items-center justify-between">
+                        <div key={it.id} className="p-4 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center justify-between">
                           <div>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
                             <p className="font-bold text-sm mt-1">{it.title}</p>
-                            <p className="text-xs text-[#81776B]">{it.startTime} • {it.location}</p>
-                            {it.notes && <p className="text-xs text-[#6B6156] dark:text-[#B8AA98] mt-1">{it.notes}</p>}
+                            <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
+                            {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] mt-1">{it.notes}</p>}
                           </div>
                         </div>
                       ))}
@@ -1356,10 +1362,10 @@ function Phase1AppInner() {
                       const totalDays = new Date(yr, mIdx + 1, 0).getDate();
                       const mCells = [...Array(first).fill(null), ...Array.from({ length: totalDays }, (_, i) => i + 1)];
                       return (
-                        <div key={mName} className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-3.5 border border-[#E8DFCD] dark:border-[#493D32]">
+                        <div key={mName} className="bg-white dark:bg-[#1E2026] rounded-2xl p-3.5 border border-[#E5E7EB] dark:border-[#2E323C]">
                           <p className="text-xs font-bold text-[#B65148] mb-2">{mName} {yr}</p>
                           <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
-                            {DAY_SHORT.map(d => <span key={d} className="text-[#968B7D] font-semibold">{d[0]}</span>)}
+                            {DAY_SHORT.map(d => <span key={d} className="text-[#868B94] font-semibold">{d[0]}</span>)}
                             {mCells.map((day, i) => {
                               if (!day) return <span key={i} />;
                               const iso = `${yr}-${String(mIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1368,7 +1374,7 @@ function Phase1AppInner() {
                                 <button
                                   key={i}
                                   onClick={() => setDayDrawerDate(iso)}
-                                  className={`py-1 rounded-md font-semibold ${hasHol ? 'bg-[#B65148] text-white' : 'hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]'}`}
+                                  className={`py-1 rounded-md font-semibold ${hasHol ? 'bg-[#B65148] text-white' : 'hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]'}`}
                                 >
                                   {day}
                                 </button>
@@ -1383,17 +1389,17 @@ function Phase1AppInner() {
 
                 {/* AGENDA VIEW */}
                 {calView === 'agenda' && (
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-2.5">
+                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2.5">
                     {masterItems
                       .filter(it => activeCategories.includes(it.category) && it.startDate.startsWith(String(selectedYear)))
                       .sort((a, b) => a.startDate.localeCompare(b.startDate))
                       .map(it => (
-                        <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F5F1E8] dark:hover:bg-[#3A312A]/60 border border-[#E8DFCD] dark:border-[#493D32] cursor-pointer">
+                        <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/60 border border-[#E5E7EB] dark:border-[#2E323C] cursor-pointer">
                           <div className="flex items-center gap-3">
                             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-slate-400'}`} />
                             <div>
                               <p className="text-sm font-bold">{it.title}</p>
-                              <p className="text-xs text-[#81776B]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
+                              <p className="text-xs text-[#6E727A]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
                             </div>
                           </div>
                           <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
@@ -1412,10 +1418,10 @@ function Phase1AppInner() {
               const kpmAddHols = OFFICIAL_HOLIDAYS.filter(h => h.year === 2027 && h.category === 'KPM Additional Holiday' && h.states.includes(selectedStateId));
               return (
                 <div className="space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4 bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+                  <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#E8DFCD] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80] text-xs font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#ECEEF2] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80] text-xs font-bold">
                           KPM 2027 Rasmi (Lampiran {currentState.group})
                         </span>
                         <a href="https://www.moe.gov.my/" target="_blank" rel="noreferrer" className="text-xs text-[#B65148] flex items-center gap-1 hover:underline">
@@ -1423,9 +1429,9 @@ function Phase1AppInner() {
                         </a>
                       </div>
                       <h2 className="text-xl font-bold mt-1">Kalendar Akademik {currentState.name} — Kumpulan {currentState.group}</h2>
-                      <p className="text-xs text-[#81776B] mt-0.5">{kpm.groupName}</p>
+                      <p className="text-xs text-[#6E727A] mt-0.5">{kpm.groupName}</p>
                     </div>
-                    <label className="flex items-center gap-2 text-xs font-semibold bg-[#E8DFCD]/70 dark:bg-[#3A312A] px-3 py-2 rounded-xl cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs font-semibold bg-[#F2F3F6] dark:bg-[#272A32] px-3 py-2 rounded-xl cursor-pointer">
                       <input type="checkbox" checked={customInstitution} onChange={(e) => setCustomInstitution(e.target.checked)} className="rounded" />
                       Mod Institusi Bukan-KPM (IPTA/Swasta)
                     </label>
@@ -1435,7 +1441,7 @@ function Phase1AppInner() {
                     <div className="bg-[#F7ECE0] dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-6 text-center">
                       <GraduationCap className="w-10 h-10 text-[#CB8654] mx-auto mb-2" />
                       <h3 className="font-bold text-base">Mod Kalendar Institusi Tersuai Aktif</h3>
-                      <p className="text-xs text-[#6B6156] dark:text-[#B8AA98] max-w-lg mx-auto mt-1">
+                      <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] max-w-lg mx-auto mt-1">
                         Takwim KPM tidak dipaksa ke atas Master Calendar anda. Anda boleh menambah tarikh semester, peperiksaan dan cuti institusi anda secara manual melalui Master Calendar.
                       </p>
                     </div>
@@ -1443,36 +1449,36 @@ function Phase1AppInner() {
                     <>
                       {/* Academic KPIs */}
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
-                          <p className="text-xs text-[#81776B]">Jumlah Hari Persekolahan</p>
+                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+                          <p className="text-xs text-[#6E727A]">Jumlah Hari Persekolahan</p>
                           <p className="text-2xl font-black text-[#B65148] mt-1">{kpm.totalSchoolDays} hari</p>
-                          <p className="text-[11px] text-[#968B7D]">{kpm.totalSchoolWeeks} minggu rasmi</p>
+                          <p className="text-[11px] text-[#868B94]">{kpm.totalSchoolWeeks} minggu rasmi</p>
                         </div>
-                        <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
-                          <p className="text-xs text-[#81776B]">Baki Hari Persekolahan</p>
+                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+                          <p className="text-xs text-[#6E727A]">Baki Hari Persekolahan</p>
                           <p className="text-2xl font-black text-[#B65148] mt-1">{remainingSchoolDays2027} hari</p>
-                          <p className="text-[11px] text-[#968B7D]">Dikira automatik</p>
+                          <p className="text-[11px] text-[#868B94]">Dikira automatik</p>
                         </div>
-                        <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
-                          <p className="text-xs text-[#81776B]">Jumlah Cuti Penggal</p>
+                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+                          <p className="text-xs text-[#6E727A]">Jumlah Cuti Penggal</p>
                           <p className="text-2xl font-black text-[#7E8E64] mt-1">{kpm.totalBreakDays} hari</p>
-                          <p className="text-[11px] text-[#968B7D]">{kpm.totalBreakWeeks} minggu cuti</p>
+                          <p className="text-[11px] text-[#868B94]">{kpm.totalBreakWeeks} minggu cuti</p>
                         </div>
-                        <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
-                          <p className="text-xs text-[#81776B]">Cuti Tambahan KPM</p>
+                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+                          <p className="text-xs text-[#6E727A]">Cuti Tambahan KPM</p>
                           <p className="text-2xl font-black text-teal-600 mt-1">{kpmAddHols.length} hari</p>
-                          <p className="text-[11px] text-[#968B7D]">Lampiran C ({currentState.name})</p>
+                          <p className="text-[11px] text-[#868B94]">Lampiran C ({currentState.name})</p>
                         </div>
                       </div>
 
                       {/* Terms Table */}
-                      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] overflow-hidden">
-                        <div className="p-4 border-b border-[#E8DFCD] dark:border-[#493D32] font-bold text-sm">
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden">
+                        <div className="p-4 border-b border-[#E5E7EB] dark:border-[#2E323C] font-bold text-sm">
                           Jadual Penggal & Cuti Persekolahan 2027
                         </div>
                         <div className="overflow-x-auto">
                           <table className="w-full text-left text-xs">
-                            <thead className="bg-[#F5F1E8] dark:bg-[#3A312A]/80 text-[#81776B] uppercase">
+                            <thead className="bg-[#F4F5F7] dark:bg-[#272A32]/85 text-[#6E727A] uppercase">
                               <tr>
                                 <th className="p-3.5">Sesi / Cuti</th>
                                 <th className="p-3.5">Tarikh Mula</th>
@@ -1481,7 +1487,7 @@ function Phase1AppInner() {
                                 <th className="p-3.5">Minggu</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#E8DFCD] dark:divide-[#493D32]">
+                            <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C]">
                               {kpm.terms.map(t => (
                                 <tr key={t.id} className={t.type === 'break' ? 'bg-[#EEF2E7]/60 dark:bg-emerald-950/20 font-semibold' : ''}>
                                   <td className="p-3.5 flex items-center gap-2">
@@ -1500,7 +1506,7 @@ function Phase1AppInner() {
                       </div>
 
                       {/* Cuti Tambahan KPM Lampiran C */}
-                      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32]">
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C]">
                         <h3 className="font-bold text-sm mb-3">Cuti Tambahan Perayaan KPM 2027 — {currentState.name} (Lampiran C)</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                           {kpmAddHols.map(h => (
@@ -1523,7 +1529,7 @@ function Phase1AppInner() {
             {activeTab === 'holidays' && (
               <div className="space-y-5">
                 {/* Sub-tabs */}
-                <div className="flex flex-wrap gap-2 bg-[#FFFCF6] dark:bg-[#302B25] p-2 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+                <div className="flex flex-wrap gap-2 bg-white dark:bg-[#1E2026] p-2 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
                   {[
                     { id: 'directory', label: 'Direktori Cuti Negeri', icon: Flag },
                     { id: 'checker', label: 'Is It a Holiday? Checker', icon: Search },
@@ -1536,7 +1542,7 @@ function Phase1AppInner() {
                         key={st.id}
                         onClick={() => setHolidaySubTab(st.id)}
                         className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
-                          holidaySubTab === st.id ? 'bg-[#B65148] text-white shadow-sm' : 'text-[#6B6156] dark:text-[#D5C9B8] hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]'
+                          holidaySubTab === st.id ? 'bg-[#B65148] text-white shadow-sm' : 'text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" /> {st.label}
@@ -1547,13 +1553,13 @@ function Phase1AppInner() {
 
                 {/* SUB-TAB A: DIRECTORY */}
                 {holidaySubTab === 'directory' && (
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] overflow-hidden">
-                    <div className="p-4 border-b border-[#E8DFCD] dark:border-[#493D32] flex items-center justify-between">
+                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden">
+                    <div className="p-4 border-b border-[#E5E7EB] dark:border-[#2E323C] flex items-center justify-between">
                       <h3 className="font-bold text-sm">Senarai Cuti {currentState.name} ({selectedYear}) — {stateHolidaysForYear.length} Rekod</h3>
                     </div>
-                    <div className="divide-y divide-[#E8DFCD] dark:divide-[#493D32]">
+                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C]">
                       {stateHolidaysForYear.map(h => (
-                        <div key={h.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F5F1E8] dark:hover:bg-[#3A312A]/40">
+                        <div key={h.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/40">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-bold text-sm">{h.name}</span>
@@ -1562,7 +1568,7 @@ function Phase1AppInner() {
                                 {h.status}
                               </span>
                             </div>
-                            <p className="text-xs text-[#81776B] mt-1">
+                            <p className="text-xs text-[#6E727A] mt-1">
                               {formatDisplayDate(h.date)} ({DAY_SHORT[getDayOfWeek(h.date)]}) • Sumber: <a href={h.url} target="_blank" rel="noreferrer" className="text-[#B65148] hover:underline">{h.source}</a>
                             </p>
                           </div>
@@ -1576,24 +1582,24 @@ function Phase1AppInner() {
                 {holidaySubTab === 'checker' && (() => {
                   const res = checkDateStatus(checkerDate, checkerState);
                   return (
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-6 border border-[#E8DFCD] dark:border-[#493D32] max-w-2xl mx-auto space-y-5">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] max-w-2xl mx-auto space-y-5">
                       <div className="text-center">
                         <h3 className="text-lg font-bold">Semakan "Is It a Holiday?" Malaysia</h3>
-                        <p className="text-xs text-[#81776B]">Pilih sebarang tarikh dan negeri untuk semakan rasmi cuti umum, cuti sekolah & KPM.</p>
+                        <p className="text-xs text-[#6E727A]">Pilih sebarang tarikh dan negeri untuk semakan rasmi cuti umum, cuti sekolah & KPM.</p>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs font-semibold text-[#81776B] block mb-1">Pilih Tarikh</label>
-                          <input type="date" value={checkerDate} onChange={(e) => setCheckerDate(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-sm font-semibold" />
+                          <label className="text-xs font-semibold text-[#6E727A] block mb-1">Pilih Tarikh</label>
+                          <input type="date" value={checkerDate} onChange={(e) => setCheckerDate(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-sm font-semibold" />
                         </div>
                         <div>
-                          <label className="text-xs font-semibold text-[#81776B] block mb-1">Pilih Negeri</label>
-                          <select value={checkerState} onChange={(e) => setCheckerState(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-sm font-semibold">
+                          <label className="text-xs font-semibold text-[#6E727A] block mb-1">Pilih Negeri</label>
+                          <select value={checkerState} onChange={(e) => setCheckerState(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-sm font-semibold">
                             {MALAYSIA_STATES.map(s => <option key={s.id} value={s.id}>{s.name} (Kump. {s.group})</option>)}
                           </select>
                         </div>
                       </div>
-                      <div className="p-5 rounded-2xl bg-[#F5F1E8] dark:bg-[#3A312A]/70 border border-[#E8DFCD] dark:border-[#493D32] space-y-2">
+                      <div className="p-5 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/75 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold uppercase tracking-wider text-[#B65148]">{res.verdict}</span>
                           <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${res.status === 'Verified' ? 'bg-[#E6ECDC] text-[#5D6B47]' : 'bg-[#F3E4D5] text-[#9F5E32]'}`}>
@@ -1601,8 +1607,8 @@ function Phase1AppInner() {
                           </span>
                         </div>
                         <h4 className="text-xl font-black">{res.title}</h4>
-                        <p className="text-xs text-[#6B6156] dark:text-[#D5C9B8]">{res.reason}</p>
-                        <p className="text-[11px] text-[#81776B] pt-2 border-t border-[#E8DFCD] dark:border-[#493D32]">
+                        <p className="text-xs text-[#4B5563] dark:text-[#D1D5DB]">{res.reason}</p>
+                        <p className="text-[11px] text-[#6E727A] pt-2 border-t border-[#E5E7EB] dark:border-[#2E323C]">
                           Sumber Rasmi: <a href={res.url} target="_blank" rel="noreferrer" className="text-[#B65148] underline">{res.source}</a>
                         </p>
                       </div>
@@ -1616,10 +1622,10 @@ function Phase1AppInner() {
                   const matchingHols = OFFICIAL_HOLIDAYS.filter(h => h.year === selectedYear && h.name === compareFestival);
 
                   return (
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <h3 className="font-bold text-sm">Matriks Perbandingan 16 Negeri ({selectedYear})</h3>
-                        <select value={compareFestival} onChange={(e) => setCompareFestival(e.target.value)} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold">
+                        <select value={compareFestival} onChange={(e) => setCompareFestival(e.target.value)} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">
                           {uniqueNames.map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
                       </div>
@@ -1632,11 +1638,11 @@ function Phase1AppInner() {
                             <div key={st.id} className={`p-3 rounded-xl border ${
                               isHol ? 'bg-[#EEF2E7] dark:bg-emerald-950/30 border-[#C7D1B7] dark:border-emerald-800'
                                 : isUnconfirmed ? 'bg-[#F7ECE0] dark:bg-amber-950/30 border-amber-200 dark:border-amber-800'
-                                : 'bg-[#F5F1E8] dark:bg-[#3A312A]/60 border-[#E8DFCD] dark:border-[#493D32]'
+                                : 'bg-[#F4F5F7] dark:bg-[#272A32]/65 border-[#E5E7EB] dark:border-[#2E323C]'
                             }`}>
                               <p className="text-xs font-bold">{st.name}</p>
                               <p className={`text-[11px] font-semibold mt-1 ${
-                                isHol ? 'text-[#5D6B47] dark:text-[#9BAA7D]' : isUnconfirmed ? 'text-[#9F5E32]' : 'text-[#81776B]'
+                                isHol ? 'text-[#5D6B47] dark:text-[#9BAA7D]' : isUnconfirmed ? 'text-[#9F5E32]' : 'text-[#6E727A]'
                               }`}>
                                 {isKpm ? 'Cuti Tambahan KPM' : isHol ? '✓ Bercuti (Verified)' : isUnconfirmed ? '⚠ Belum Disahkan' : '✕ Tidak Bercuti'}
                               </p>
@@ -1651,7 +1657,7 @@ function Phase1AppInner() {
                 {/* SUB-TAB D: LONG WEEKEND FINDER & SMART CALCULATORS */}
                 {holidaySubTab === 'optimizer' && (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-3">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-3">
                       <h3 className="font-bold text-sm flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-[#CB8654]" /> Cadangan Long Weekend ({currentState.name} {selectedYear})
                       </h3>
@@ -1664,37 +1670,37 @@ function Phase1AppInner() {
                                 {op.totalDays} Hari Cuti
                               </span>
                             </div>
-                            <p className="text-xs text-[#6B6156] dark:text-[#D5C9B8] mt-1">{op.tip}</p>
-                            <p className="text-[10px] text-[#968B7D] mt-1">{op.type} • Tarikh Cuti: {formatDisplayDate(op.holidayDate)}</p>
+                            <p className="text-xs text-[#4B5563] dark:text-[#D1D5DB] mt-1">{op.tip}</p>
+                            <p className="text-[10px] text-[#868B94] mt-1">{op.type} • Tarikh Cuti: {formatDisplayDate(op.holidayDate)}</p>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                       <h3 className="font-bold text-sm flex items-center gap-2">
                         <Calculator className="w-4 h-4 text-[#B65148]" /> Kalkulator Tarikh, Hari Bekerja & Hari Sekolah
                       </h3>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs text-[#81776B] block mb-1">Tarikh Mula</label>
-                          <input type="date" value={calcStart} onChange={(e) => setCalcStart(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold" />
+                          <label className="text-xs text-[#6E727A] block mb-1">Tarikh Mula</label>
+                          <input type="date" value={calcStart} onChange={(e) => setCalcStart(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold" />
                         </div>
                         <div>
-                          <label className="text-xs text-[#81776B] block mb-1">Tarikh Tamat</label>
-                          <input type="date" value={calcEnd} onChange={(e) => setCalcEnd(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold" />
+                          <label className="text-xs text-[#6E727A] block mb-1">Tarikh Tamat</label>
+                          <input type="date" value={calcEnd} onChange={(e) => setCalcEnd(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold" />
                         </div>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                        <div className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
-                          <p className="text-[11px] text-[#81776B]">Jumlah Hari</p>
+                        <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
+                          <p className="text-[11px] text-[#6E727A]">Jumlah Hari</p>
                           <p className="text-xl font-black">{calcStats.total}</p>
                         </div>
-                        <div className="p-3 rounded-xl bg-[#E8DFCD]/65 dark:bg-[#3A312A]/85">
+                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]/90">
                           <p className="text-[11px] text-[#B65148]">Hari Bekerja</p>
                           <p className="text-xl font-black text-[#B65148] dark:text-[#DF9B80]">{calcStats.working}</p>
                         </div>
-                        <div className="p-3 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]">
+                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
                           <p className="text-[11px] text-[#B65148]">Hari Sekolah (KPM)</p>
                           <p className="text-xl font-black text-[#B65148] dark:text-[#DF9B80]">{calcStats.school}</p>
                         </div>
@@ -1702,8 +1708,8 @@ function Phase1AppInner() {
                           <p className="text-[11px] text-[#B65148]">Cuti Umum</p>
                           <p className="text-xl font-black text-[#9B3E36] dark:text-[#DF9B80]">{calcStats.holidays}</p>
                         </div>
-                        <div className="p-3 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]">
-                          <p className="text-[11px] text-[#81776B]">Hujung Minggu</p>
+                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
+                          <p className="text-[11px] text-[#6E727A]">Hujung Minggu</p>
                           <p className="text-xl font-black">{calcStats.weekends}</p>
                         </div>
                       </div>
@@ -1721,7 +1727,7 @@ function Phase1AppInner() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-xl font-bold">Flight Manager</h2>
-                    <p className="text-xs text-[#81776B]">Mod kemas kini manual — status penerbangan sebenar tidak direka tanpa kunci API tracking.</p>
+                    <p className="text-xs text-[#6E727A]">Mod kemas kini manual — status penerbangan sebenar tidak direka tanpa kunci API tracking.</p>
                   </div>
                   <button onClick={() => setFlightModal({ open: true, data: null })} className="px-4 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5">
                     <Plus className="w-4 h-4" /> Tambah Penerbangan
@@ -1732,12 +1738,12 @@ function Phase1AppInner() {
                   {flights.map(f => {
                     const daysLeft = Math.max(0, daysBetween(todayISO, f.depDate));
                     return (
-                      <div key={f.id} className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl border border-[#E8DFCD] dark:border-[#493D32] overflow-hidden shadow-sm">
+                      <div key={f.id} className="bg-white dark:bg-[#1E2026] rounded-3xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden shadow-sm">
                         {/* Boarding Pass Header */}
                         <div className="bg-gradient-to-r from-[#B65148] to-[#CB8654] p-5 text-white">
                           <div className="flex justify-between items-center text-xs opacity-90">
                             <span className="font-bold">{f.airline} • {f.flightNumber}</span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-[#FFFCF6]/20 font-semibold">{f.status}</span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/20 font-semibold">{f.status}</span>
                           </div>
                           <div className="flex items-center justify-between my-4">
                             <div>
@@ -1771,25 +1777,25 @@ function Phase1AppInner() {
                                 { k: 'passport', l: 'MyKad / Pasport' },
                                 { k: 'baggage', l: `Bagasi (${f.baggage})` }
                               ].map(ck => (
-                                <label key={ck.k} className="flex items-center gap-2 text-xs p-2 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 cursor-pointer">
+                                <label key={ck.k} className="flex items-center gap-2 text-xs p-2 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 cursor-pointer">
                                   <input
                                     type="checkbox"
                                     checked={f.checklist?.[ck.k] || false}
                                     onChange={() => setFlights(prev => prev.map(fl => fl.id === f.id ? { ...fl, checklist: { ...fl.checklist, [ck.k]: !fl.checklist?.[ck.k] } } : fl))}
                                   />
-                                  <span className={f.checklist?.[ck.k] ? 'line-through text-[#968B7D]' : ''}>{ck.l}</span>
+                                  <span className={f.checklist?.[ck.k] ? 'line-through text-[#868B94]' : ''}>{ck.l}</span>
                                 </label>
                               ))}
                             </div>
                           </div>
 
-                          <div className="text-[11px] text-[#81776B] bg-[#F5F1E8] dark:bg-[#3A312A]/70 p-3 rounded-xl">
-                            <p className="font-bold text-[#52473E] dark:text-[#D5C9B8] mb-1">Jadual Peringatan Automatik:</p>
+                          <div className="text-[11px] text-[#6E727A] bg-[#F4F5F7] dark:bg-[#272A32]/75 p-3 rounded-xl">
+                            <p className="font-bold text-[#374151] dark:text-[#D1D5DB] mb-1">Jadual Peringatan Automatik:</p>
                             30 hari, 14 hari, 7 hari, 3 hari, 1 hari, 6 jam & 3 jam sebelum berlepas.
                           </div>
 
                           <div className="flex justify-end gap-2">
-                            <button onClick={() => setFlightModal({ open: true, data: f })} className="px-3 py-1.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold">Edit / Status</button>
+                            <button onClick={() => setFlightModal({ open: true, data: f })} className="px-3 py-1.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">Edit / Status</button>
                             <button onClick={() => { setFlights(prev => prev.filter(x => x.id !== f.id)); showToast('Penerbangan dipadam', 'info'); }} className="px-3 py-1.5 rounded-xl bg-[#F9EAE8] text-[#B65148] text-xs font-semibold">Padam</button>
                           </div>
                         </div>
@@ -1828,7 +1834,7 @@ function Phase1AppInner() {
                         key={v.id}
                         onClick={() => setSelectedVacId(v.id)}
                         className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
-                          activeVac?.id === v.id ? 'bg-[#CB8654] text-white border-purple-600' : 'bg-[#FFFCF6] dark:bg-[#302B25] border-[#E8DFCD] dark:border-[#493D32]'
+                          activeVac?.id === v.id ? 'bg-[#CB8654] text-white border-purple-600' : 'bg-white dark:bg-[#1E2026] border-[#E5E7EB] dark:border-[#2E323C]'
                         }`}
                       >
                         🌴 {v.name}
@@ -1839,24 +1845,24 @@ function Phase1AppInner() {
                   {activeVac && (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                       {/* Trip Summary & Budget */}
-                      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                         <div>
                           <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#F0E1D4] text-[#9F5D34]">
                             {Math.max(0, daysBetween(todayISO, activeVac.startDate))} Hari Lagi
                           </span>
                           <h3 className="text-lg font-bold mt-2">{activeVac.name}</h3>
-                          <p className="text-xs text-[#81776B]">{activeVac.destination} • {formatDisplayDate(activeVac.startDate)} – {formatDisplayDate(activeVac.endDate)}</p>
+                          <p className="text-xs text-[#6E727A]">{activeVac.destination} • {formatDisplayDate(activeVac.startDate)} – {formatDisplayDate(activeVac.endDate)}</p>
                           <p className="text-xs font-semibold text-[#CB8654] mt-1">
                             {daysBetween(activeVac.startDate, activeVac.endDate) + 1} Hari / {Math.max(0, daysBetween(activeVac.startDate, activeVac.endDate))} Malam
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 space-y-2">
+                        <div className="p-3.5 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 space-y-2">
                           <div className="flex justify-between text-xs font-bold">
                             <span>Bajet vs Perbelanjaan</span>
                             <span>RM {totalSpent} / RM {activeVac.budget}</span>
                           </div>
-                          <div className="w-full h-2.5 bg-[#E8DFCD] dark:bg-slate-700 rounded-full overflow-hidden">
+                          <div className="w-full h-2.5 bg-[#ECEEF2] dark:bg-slate-700 rounded-full overflow-hidden">
                             <div className={`h-full rounded-full ${totalSpent > activeVac.budget ? 'bg-[#B65148]' : 'bg-[#CB8654]'}`} style={{ width: `${Math.min(100, (totalSpent / Math.max(1, activeVac.budget)) * 100)}%` }} />
                           </div>
                         </div>
@@ -1864,8 +1870,8 @@ function Phase1AppInner() {
                         <div className="space-y-2">
                           <p className="text-xs font-bold">Rekod Perbelanjaan</p>
                           {activeVac.expenses.map(ex => (
-                            <div key={ex.id} className="flex justify-between text-xs p-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A]/70">
-                              <span>{ex.title} <span className="text-[10px] text-[#968B7D]">({ex.category})</span></span>
+                            <div key={ex.id} className="flex justify-between text-xs p-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32]/75">
+                              <span>{ex.title} <span className="text-[10px] text-[#868B94]">({ex.category})</span></span>
                               <span className="font-bold">RM {ex.amount}</span>
                             </div>
                           ))}
@@ -1875,7 +1881,7 @@ function Phase1AppInner() {
                               setVacations(prev => prev.map(v => v.id === activeVac.id ? { ...v, expenses: [...v.expenses, newExp] } : v));
                               showToast('Perbelanjaan RM150 ditambah');
                             }}
-                            className="w-full py-2 rounded-xl border border-dashed border-[#D9CCB6] dark:border-[#493D32] text-xs font-semibold text-[#81776B] hover:border-purple-500"
+                            className="w-full py-2 rounded-xl border border-dashed border-[#D1D5DB] dark:border-[#2E323C] text-xs font-semibold text-[#6E727A] hover:border-purple-500"
                           >
                             + Tambah Perbelanjaan Pantas (RM150)
                           </button>
@@ -1883,16 +1889,16 @@ function Phase1AppInner() {
                       </div>
 
                       {/* Daily Itinerary */}
-                      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-3">
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-3">
                         <h4 className="font-bold text-sm">Itinerari Harian</h4>
                         {activeVac.itinerary.map(it => (
-                          <div key={it.id} className="p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 flex items-center gap-3">
+                          <div key={it.id} className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center gap-3">
                             <span className="w-8 h-8 rounded-lg bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/50 dark:text-[#DF9B80] text-xs font-bold flex items-center justify-center shrink-0">
                               H{it.day}
                             </span>
                             <div>
                               <p className="text-xs font-bold">{it.title}</p>
-                              <p className="text-[11px] text-[#81776B]">{it.time}</p>
+                              <p className="text-[11px] text-[#6E727A]">{it.time}</p>
                             </div>
                           </div>
                         ))}
@@ -1901,25 +1907,25 @@ function Phase1AppInner() {
                             const nextDay = activeVac.itinerary.length + 1;
                             setVacations(prev => prev.map(v => v.id === activeVac.id ? { ...v, itinerary: [...v.itinerary, { id: `it-${Date.now()}`, day: nextDay, title: `Aktiviti Hari ${nextDay}`, time: '10:00' }] } : v));
                           }}
-                          className="w-full py-2 rounded-xl bg-[#F5E9DF] dark:bg-[#3A312A] text-[#9F5D34] dark:text-[#DF9B80] text-xs font-semibold"
+                          className="w-full py-2 rounded-xl bg-[#F5E9DF] dark:bg-[#272A32] text-[#9F5D34] dark:text-[#DF9B80] text-xs font-semibold"
                         >
                           + Tambah Aktiviti Hari Seterusnya
                         </button>
                       </div>
 
                       {/* Travel & Packing Checklists */}
-                      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-2xl p-5 border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                         <div>
                           <h4 className="font-bold text-sm mb-2">Travel Checklist</h4>
                           <div className="space-y-1.5">
                             {activeVac.travelChecklist.map(item => (
-                              <label key={item.id} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A]/70 cursor-pointer">
+                              <label key={item.id} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32]/75 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={item.done}
                                   onChange={() => setVacations(prev => prev.map(v => v.id === activeVac.id ? { ...v, travelChecklist: v.travelChecklist.map(c => c.id === item.id ? { ...c, done: !c.done } : c) } : v))}
                                 />
-                                <span className={item.done ? 'line-through text-[#968B7D]' : ''}>{item.text}</span>
+                                <span className={item.done ? 'line-through text-[#868B94]' : ''}>{item.text}</span>
                               </label>
                             ))}
                           </div>
@@ -1928,13 +1934,13 @@ function Phase1AppInner() {
                           <h4 className="font-bold text-sm mb-2">Packing Checklist</h4>
                           <div className="space-y-1.5">
                             {activeVac.packingChecklist.map(item => (
-                              <label key={item.id} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A]/70 cursor-pointer">
+                              <label key={item.id} className="flex items-center gap-2 text-xs p-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32]/75 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={item.done}
                                   onChange={() => setVacations(prev => prev.map(v => v.id === activeVac.id ? { ...v, packingChecklist: v.packingChecklist.map(c => c.id === item.id ? { ...c, done: !c.done } : c) } : v))}
                                 />
-                                <span className={item.done ? 'line-through text-[#968B7D]' : ''}>{item.text}</span>
+                                <span className={item.done ? 'line-through text-[#868B94]' : ''}>{item.text}</span>
                               </label>
                             ))}
                           </div>
@@ -1954,7 +1960,7 @@ function Phase1AppInner() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="text-xl font-bold">Smart Reminders & Conflict Center</h2>
-                    <p className="text-xs text-[#81776B]">Notifikasi dalam aplikasi, Browser Notification API & status PWA Push.</p>
+                    <p className="text-xs text-[#6E727A]">Notifikasi dalam aplikasi, Browser Notification API & status PWA Push.</p>
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -1965,7 +1971,7 @@ function Phase1AppInner() {
                           showToast('Browser ini tidak menyokong Notification API', 'info');
                         }
                       }}
-                      className="px-3.5 py-2 rounded-xl bg-[#E8DFCD] dark:bg-[#3A312A] text-xs font-semibold flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl bg-[#ECEEF2] dark:bg-[#272A32] text-xs font-semibold flex items-center gap-1.5"
                     >
                       <BellRing className="w-3.5 h-3.5" /> Aktifkan Push
                     </button>
@@ -1982,7 +1988,7 @@ function Phase1AppInner() {
                       <AlertTriangle className="w-4 h-4" /> Amaran Pertindihan Jadual ({conflicts.length})
                     </h3>
                     {conflicts.map(c => (
-                      <p key={c.id} className="text-xs text-[#8A522B] dark:text-[#DF9B80] bg-[#FFFCF6]/60 dark:bg-[#302B25]/50 p-2.5 rounded-xl">
+                      <p key={c.id} className="text-xs text-[#8A522B] dark:text-[#DF9B80] bg-white/60 dark:bg-[#1E2026]/50 p-2.5 rounded-xl">
                         • {c.suggestion}
                       </p>
                     ))}
@@ -1992,7 +1998,7 @@ function Phase1AppInner() {
                 {/* Filter Tabs */}
                 <div className="flex gap-2">
                   {['all', 'unread', 'snoozed'].map(f => (
-                    <button key={f} onClick={() => setRemFilter(f)} className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize ${remFilter === f ? 'bg-[#B65148] text-white' : 'bg-[#FFFCF6] dark:bg-[#302B25] border border-[#E8DFCD] dark:border-[#493D32]'}`}>
+                    <button key={f} onClick={() => setRemFilter(f)} className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize ${remFilter === f ? 'bg-[#B65148] text-white' : 'bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C]'}`}>
                       {f}
                     </button>
                   ))}
@@ -2002,16 +2008,16 @@ function Phase1AppInner() {
                   {reminders
                     .filter(r => remFilter === 'all' ? true : remFilter === 'unread' ? !r.read : !!r.snoozedUntil)
                     .map(r => (
-                      <div key={r.id} className={`bg-[#FFFCF6] dark:bg-[#302B25] p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${r.read ? 'opacity-60 border-[#E8DFCD] dark:border-[#493D32]' : 'border-[#DF9B80] dark:border-[#493D32]'}`}>
+                      <div key={r.id} className={`bg-white dark:bg-[#1E2026] p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${r.read ? 'opacity-60 border-[#E5E7EB] dark:border-[#2E323C]' : 'border-[#DF9B80] dark:border-[#2E323C]'}`}>
                         <div>
                           <div className="flex items-center gap-2">
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[r.category]?.bg || ''}`}>{r.category}</span>
                             <span className="text-xs font-bold">{r.title}</span>
                           </div>
-                          <p className="text-[11px] text-[#81776B] mt-1">{formatDisplayDate(r.date)} • {r.time} {r.snoozedUntil ? `• Snoozed (${r.snoozedUntil})` : ''}</p>
+                          <p className="text-[11px] text-[#6E727A] mt-1">{formatDisplayDate(r.date)} • {r.time} {r.snoozedUntil ? `• Snoozed (${r.snoozedUntil})` : ''}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button onClick={() => setReminders(prev => prev.map(x => x.id === r.id ? { ...x, read: !x.read } : x))} className="px-2.5 py-1 rounded-lg bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold">
+                          <button onClick={() => setReminders(prev => prev.map(x => x.id === r.id ? { ...x, read: !x.read } : x))} className="px-2.5 py-1 rounded-lg bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">
                             {r.read ? 'Tanda Belum Baca' : 'Mark as Read'}
                           </button>
                           <button onClick={() => { setReminders(prev => prev.map(x => x.id === r.id ? { ...x, snoozedUntil: '+1 jam' } : x)); showToast('Peringatan ditunda 1 jam'); }} className="px-2.5 py-1 rounded-lg bg-[#F3E4D5] text-[#8A522B] text-xs font-semibold">
@@ -2044,7 +2050,7 @@ function Phase1AppInner() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h2 className="text-xl font-bold">Reports & Analytics ({currentState.name} {selectedYear})</h2>
-                      <p className="text-xs text-[#81776B]">Laporan akademik, cuti, aktiviti bulanan & perbelanjaan perjalanan.</p>
+                      <p className="text-xs text-[#6E727A]">Laporan akademik, cuti, aktiviti bulanan & perbelanjaan perjalanan.</p>
                     </div>
                     <div className="flex flex-wrap gap-2 print:hidden">
                       <button onClick={handleExportCSV} className="px-3.5 py-2 rounded-xl bg-[#7E8E64] text-white text-xs font-semibold flex items-center gap-1.5">
@@ -2060,7 +2066,7 @@ function Phase1AppInner() {
                   </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+                    <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
                       <h3 className="font-bold text-sm mb-4">Taburan Hari Persekolahan & Cuti Penggal 2027 (Kump. {currentState.group})</h3>
                       <div className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
@@ -2074,7 +2080,7 @@ function Phase1AppInner() {
                       </div>
                     </div>
 
-                    <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+                    <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
                       <h3 className="font-bold text-sm mb-4">Pecahan Kategori Kalendar ({selectedYear})</h3>
                       <div className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
@@ -2098,26 +2104,26 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {activeTab === 'settings' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] space-y-4">
+                <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                   <h3 className="font-bold text-base">Tetapan Aplikasi</h3>
                   <div className="space-y-3 text-sm">
-                    <label className="flex items-center justify-between p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
+                    <label className="flex items-center justify-between p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
                       <span className="font-semibold text-xs">Papar Tarikh Gaji Penjawat Awam 2027 (SPANM Bil. 5/2026)</span>
                       <input type="checkbox" checked={showPaydays} onChange={(e) => setShowPaydays(e.target.checked)} />
                     </label>
-                    <label className="flex items-center justify-between p-3 rounded-xl bg-[#F5F1E8] dark:bg-[#3A312A]/80">
+                    <label className="flex items-center justify-between p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
                       <span className="font-semibold text-xs">Mod Gelap (Dark Mode)</span>
                       <input type="checkbox" checked={darkMode} onChange={(e) => setDarkMode(e.target.checked)} />
                     </label>
                   </div>
 
-                  <div className="pt-4 border-t border-[#E8DFCD] dark:border-[#493D32] space-y-3">
-                    <h4 className="font-bold text-xs uppercase text-[#81776B]">Pengurusan Data & Backup</h4>
+                  <div className="pt-4 border-t border-[#E5E7EB] dark:border-[#2E323C] space-y-3">
+                    <h4 className="font-bold text-xs uppercase text-[#6E727A]">Pengurusan Data & Backup</h4>
                     <div className="flex flex-wrap gap-2">
                       <button onClick={handleExportJSON} className="px-3.5 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5">
                         <Download className="w-3.5 h-3.5" /> Backup JSON
                       </button>
-                      <label className="px-3.5 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                      <label className="px-3.5 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
                         <Upload className="w-3.5 h-3.5" /> Restore JSON
                         <input type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
                       </label>
@@ -2139,22 +2145,22 @@ function Phase1AppInner() {
 
                 {/* Official Sources & Audit Log */}
                 <div className="space-y-5">
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32] space-y-2.5">
+                  <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] space-y-2.5">
                     <h3 className="font-bold text-sm flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#7E8E64]" /> Sumber Rasmi Rujukan</h3>
-                    <ul className="text-xs space-y-1.5 text-[#6B6156] dark:text-[#B8AA98]">
+                    <ul className="text-xs space-y-1.5 text-[#4B5563] dark:text-[#9BA1AE]">
                       <li>• Kementerian Pendidikan Malaysia (KPM): <a href="https://www.moe.gov.my/" target="_blank" rel="noreferrer" className="text-[#B65148] underline">moe.gov.my</a></li>
                       <li>• Portal Rasmi Kerajaan Malaysia: <a href="https://www.malaysia.gov.my/" target="_blank" rel="noreferrer" className="text-[#B65148] underline">malaysia.gov.my</a></li>
                       <li>• Jabatan Akauntan Negara Malaysia (SPANM Bil. 5/2026): <a href="https://www.anm.gov.my/" target="_blank" rel="noreferrer" className="text-[#B65148] underline">anm.gov.my</a></li>
                     </ul>
                   </div>
 
-                  <div className="bg-[#FFFCF6] dark:bg-[#302B25] p-5 rounded-2xl border border-[#E8DFCD] dark:border-[#493D32]">
-                    <h3 className="font-bold text-sm mb-3 flex items-center gap-2"><History className="w-4 h-4 text-[#81776B]" /> Audit Log Aktiviti</h3>
+                  <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+                    <h3 className="font-bold text-sm mb-3 flex items-center gap-2"><History className="w-4 h-4 text-[#6E727A]" /> Audit Log Aktiviti</h3>
                     <div className="space-y-1.5 max-h-48 overflow-y-auto text-xs">
                       {auditLogs.map(log => (
-                        <div key={log.id} className="p-2 rounded-lg bg-[#F5F1E8] dark:bg-[#3A312A]/70 flex justify-between gap-2">
+                        <div key={log.id} className="p-2 rounded-lg bg-[#F4F5F7] dark:bg-[#272A32]/75 flex justify-between gap-2">
                           <span>{log.action}</span>
-                          <span className="text-[10px] text-[#968B7D] shrink-0">{log.time}</span>
+                          <span className="text-[10px] text-[#868B94] shrink-0">{log.time}</span>
                         </div>
                       ))}
                     </div>
@@ -2166,12 +2172,12 @@ function Phase1AppInner() {
         </div>
 
         {/* MOBILE BOTTOM NAVIGATION */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-[#FFFCF6]/92 dark:bg-[#302B25]/92 backdrop-blur-xl border-t border-[#E8DFCD] dark:border-[#493D32] flex justify-around py-2 px-1 z-30 print:hidden alc-safe-bottom">
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/92 dark:bg-[#1E2026]/92 backdrop-blur-xl border-t border-[#E5E7EB] dark:border-[#2E323C] flex justify-around py-2 px-1 z-30 print:hidden alc-safe-bottom">
           {NAV_ITEMS.slice(0, 5).map(item => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
-              <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl ${active ? 'text-[#B65148]' : 'text-[#81776B]'}`}>
+              <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl ${active ? 'text-[#B65148]' : 'text-[#6E727A]'}`}>
                 <Icon className="w-5 h-5" />
                 <span className="text-[10px] font-semibold">{item.label.split(' ')[0]}</span>
               </button>
@@ -2185,17 +2191,17 @@ function Phase1AppInner() {
         {dayDrawerDate && (
           <div className="fixed inset-0 z-50 flex justify-end">
             <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setDayDrawerDate(null)} />
-            <div className="relative w-full max-w-md bg-[#FFFCF6] dark:bg-[#302B25] h-full shadow-2xl p-6 flex flex-col z-10 overflow-y-auto">
-              <div className="flex items-center justify-between pb-4 border-b border-[#E8DFCD] dark:border-[#493D32]">
+            <div className="relative w-full max-w-md bg-white dark:bg-[#1E2026] h-full shadow-2xl p-6 flex flex-col z-10 overflow-y-auto">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#2E323C]">
                 <div>
                   <p className="text-xs font-semibold text-[#B65148]">{DAY_SHORT[getDayOfWeek(dayDrawerDate)]} • {currentState.name}</p>
                   <h3 className="text-lg font-bold">{formatDisplayDate(dayDrawerDate)}</h3>
                 </div>
-                <button onClick={() => setDayDrawerDate(null)} className="p-2 rounded-xl hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A]"><X className="w-5 h-5" /></button>
+                <button onClick={() => setDayDrawerDate(null)} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"><X className="w-5 h-5" /></button>
               </div>
               <div className="flex-1 py-4 space-y-3">
                 {masterItems.filter(it => isDateInRange(dayDrawerDate, it.startDate, it.endDate)).map(it => (
-                  <div key={it.id} className="p-3.5 rounded-2xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 border border-[#E8DFCD]/70 dark:border-[#493D32] space-y-1">
+                  <div key={it.id} className="p-3.5 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 border border-[#E5E7EB]/70 dark:border-[#2E323C] space-y-1">
                     <div className="flex justify-between items-center">
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
                       {!it.readonly && (
@@ -2206,8 +2212,8 @@ function Phase1AppInner() {
                       )}
                     </div>
                     <p className="font-bold text-sm">{it.title}</p>
-                    <p className="text-xs text-[#81776B]">{it.startTime} • {it.location}</p>
-                    {it.notes && <p className="text-xs text-[#6B6156] dark:text-[#B8AA98]">{it.notes}</p>}
+                    <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
+                    {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE]">{it.notes}</p>}
                   </div>
                 ))}
               </div>
@@ -2261,7 +2267,7 @@ function Phase1AppInner() {
 
         {/* TOAST NOTIFICATION */}
         {toast && (
-          <div className="fixed bottom-20 lg:bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-[#3B332C] dark:bg-[#FFFCF6] text-white dark:text-[#3B332C] text-xs font-bold shadow-xl flex items-center gap-2">
+          <div className="fixed bottom-20 lg:bottom-6 right-6 z-50 px-4 py-3 rounded-2xl bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] text-xs font-bold shadow-xl flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 dark:text-[#7E8E64]" />
             {toast.message}
           </div>
@@ -2292,30 +2298,30 @@ function EventModalForm({ initial, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
         <div className="flex justify-between items-center">
           <h3 className="font-bold text-base">{form.id ? 'Edit Acara' : 'Tambah Acara Baharu'}</h3>
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
         <div className="space-y-3 text-xs">
-          <input required placeholder="Tajuk Acara" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] font-semibold" />
+          <input required placeholder="Tajuk Acara" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold" />
           <div className="grid grid-cols-2 gap-2">
-            <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] font-semibold">
+            <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold">
               {Object.keys(CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={form.recurrence} onChange={e => setForm({ ...form, recurrence: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] font-semibold">
+            <select value={form.recurrence} onChange={e => setForm({ ...form, recurrence: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold">
               {['None', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(r => <option key={r} value={r}>Ulang: {r}</option>)}
             </select>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value, endDate: e.target.value > form.endDate ? e.target.value : form.endDate })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-            <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value, endDate: e.target.value > form.endDate ? e.target.value : form.endDate })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+            <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <input type="time" value={form.startTime} onChange={e => setForm({ ...form, startTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-            <input placeholder="Lokasi" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+            <input type="time" value={form.startTime} onChange={e => setForm({ ...form, startTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+            <input placeholder="Lokasi" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           </div>
-          <textarea placeholder="Nota tambahan..." rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+          <textarea placeholder="Nota tambahan..." rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
         <button onClick={() => form.title.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold">
           Simpan Acara
@@ -2347,24 +2353,24 @@ function FlightModalForm({ initial, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32] max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C] max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center">
           <h3 className="font-bold text-base">{form.id ? 'Edit Penerbangan' : 'Tambah Penerbangan'}</h3>
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <input placeholder="Syarikat (cth: AirAsia)" value={form.airline} onChange={e => setForm({ ...form, airline: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input placeholder="No. Flight (cth: AK 5110)" value={form.flightNumber} onChange={e => setForm({ ...form, flightNumber: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input placeholder="Berlepas (KUL)" value={form.depAirport} onChange={e => setForm({ ...form, depAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input placeholder="Tiba (BKI)" value={form.arrAirport} onChange={e => setForm({ ...form, arrAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input type="date" value={form.depDate} onChange={e => setForm({ ...form, depDate: e.target.value, arrDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input type="time" value={form.depTime} onChange={e => setForm({ ...form, depTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input placeholder="PNR / Booking Ref" value={form.pnr} onChange={e => setForm({ ...form, pnr: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]">
+          <input placeholder="Syarikat (cth: AirAsia)" value={form.airline} onChange={e => setForm({ ...form, airline: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="No. Flight (cth: AK 5110)" value={form.flightNumber} onChange={e => setForm({ ...form, flightNumber: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="Berlepas (KUL)" value={form.depAirport} onChange={e => setForm({ ...form, depAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="Tiba (BKI)" value={form.arrAirport} onChange={e => setForm({ ...form, arrAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="date" value={form.depDate} onChange={e => setForm({ ...form, depDate: e.target.value, arrDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="time" value={form.depTime} onChange={e => setForm({ ...form, depTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="PNR / Booking Ref" value={form.pnr} onChange={e => setForm({ ...form, pnr: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
             {['Confirmed', 'Checked-In', 'Delayed', 'Completed', 'Manual Update'].map(s => <option key={s} value={s}>{s}</option>)}
           </select>
-          <input placeholder="Seat" value={form.seat} onChange={e => setForm({ ...form, seat: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input type="number" placeholder="Harga (RM)" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+          <input placeholder="Seat" value={form.seat} onChange={e => setForm({ ...form, seat: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="number" placeholder="Harga (RM)" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
         <button onClick={() => form.flightNumber.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold">
           Simpan Penerbangan
@@ -2389,20 +2395,20 @@ function VacationModalForm({ initial, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
         <div className="flex justify-between items-center">
           <h3 className="font-bold text-base">Rancang Percutian Baharu</h3>
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
         <div className="space-y-2.5 text-xs">
-          <input placeholder="Nama Percutian" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input placeholder="Destinasi" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+          <input placeholder="Nama Percutian" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="Destinasi" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-            <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+            <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           </div>
-          <input placeholder="Penginapan" value={form.accommodation} onChange={e => setForm({ ...form, accommodation: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-          <input type="number" placeholder="Bajet (RM)" value={form.budget} onChange={e => setForm({ ...form, budget: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+          <input placeholder="Penginapan" value={form.accommodation} onChange={e => setForm({ ...form, accommodation: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="number" placeholder="Bajet (RM)" value={form.budget} onChange={e => setForm({ ...form, budget: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
         <button onClick={() => form.name.trim() && onSave(form)} className="w-full py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold">
           Simpan Percutian
@@ -2416,18 +2422,18 @@ function ReminderModalForm({ onClose, onSave }) {
   const [form, setForm] = useState({ title: '', date: '2027-01-10', time: '09:00', category: 'Personal', priority: 'Medium' });
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
         <div className="flex justify-between items-center">
           <h3 className="font-bold text-base">Tambah Peringatan</h3>
           <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
         <div className="space-y-2.5 text-xs">
-          <input placeholder="Tajuk Peringatan" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+          <input placeholder="Tajuk Peringatan" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
-            <input type="time" value={form.time} onChange={e => setForm({ ...form, time: e.target.value })} className="px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]" />
+            <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+            <input type="time" value={form.time} onChange={e => setForm({ ...form, time: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           </div>
-          <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A]">
+          <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
             {Object.keys(CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>

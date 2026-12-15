@@ -1,81 +1,136 @@
 /* ============================================================================
-   TERRA – RETRO FUTURISTIC APPLE UI DESIGN SYSTEM
-   "Where Time Meets Design."
+   TERRA – APPLE MINIMALIST & RETRO-FUTURISTIC DESIGN SYSTEM (REFINED)
+   Light Mode: Clean White-to-Gray Canvas + Warm TERRA Accents
+   Night Mode: Deep Charcoal Canvas + Crisp Contrast + Warm TERRA Accents
    ============================================================================ */
 
 :root {
-  /* Primary TERRA Palette */
+  color-scheme: light;
+
+  /* TERRA Signature Accents */
   --terra-brick: #B65148;
   --terra-coral: #DF9B80;
-  --terra-cream: #E8DFCD;
   --terra-terracotta: #CB8654;
   --terra-olive: #7E8E64;
 
-  /* Light Mode — Warm, Airy, Editorial */
-  --terra-bg: #F5F1E8;
-  --terra-surface: #FFFCF6;
-  --terra-surface-2: #E8DFCD;
-  --terra-surface-glass: rgba(255, 252, 246, 0.80);
+  /* Light Mode — Crisp White to Soft Gray */
+  --terra-bg: #F4F5F7;
+  --terra-bg-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5F6F8 52%, #ECEEF1 100%);
+  --terra-surface: #FFFFFF;
+  --terra-surface-2: #F2F3F6;
+  --terra-surface-glass: rgba(255, 255, 255, 0.82);
   --terra-primary: #B65148;
-  --terra-primary-soft: rgba(182, 81, 72, 0.12);
+  --terra-primary-soft: rgba(182, 81, 72, 0.10);
   --terra-accent: #CB8654;
-  --terra-accent-soft: rgba(203, 134, 84, 0.14);
+  --terra-accent-soft: rgba(203, 134, 84, 0.12);
   --terra-success: #7E8E64;
-  --terra-success-soft: rgba(126, 142, 100, 0.15);
-  --terra-text: #3B332C;
-  --terra-muted: #81776B;
-  --terra-border: #E8DFCD;
-  --terra-border-strong: #D9CCB6;
-  --terra-grid: rgba(182, 81, 72, 0.055);
-  --terra-glow: rgba(203, 134, 84, 0.20);
-  --terra-shadow-sm: 0 2px 10px -2px rgba(59, 51, 44, 0.06), 0 1px 2px rgba(59, 51, 44, 0.04);
-  --terra-shadow-md: 0 14px 32px -12px rgba(59, 51, 44, 0.12), 0 4px 10px -4px rgba(59, 51, 44, 0.05);
-  --terra-shadow-lg: 0 28px 60px -16px rgba(59, 51, 44, 0.20);
+  --terra-success-soft: rgba(126, 142, 100, 0.13);
+  --terra-text: #1D1D1F;
+  --terra-text-secondary: #4B4F56;
+  --terra-muted: #6E727A;
+  --terra-border: #E5E7EB;
+  --terra-border-strong: #D1D5DB;
+  --terra-grid: rgba(29, 29, 31, 0.038);
+  --terra-glow: rgba(203, 134, 84, 0.16);
+  --terra-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+  --terra-shadow-md: 0 12px 30px -10px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --terra-shadow-lg: 0 24px 48px -14px rgba(15, 23, 42, 0.16);
   --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 100%);
-  --terra-grad-coral: linear-gradient(135deg, #CB8654 0%, #DF9B80 100%);
-  --terra-grad-hero: linear-gradient(135deg, #8B3A33 0%, #B65148 48%, #CB8654 100%);
 }
 
+:root.dark,
 .dark {
-  /* Dark Mode — Deep Earthy, Immersive, Warm Futuristic */
-  --terra-bg: #211F1B;
-  --terra-surface: #302B25;
-  --terra-surface-2: #3A312A;
-  --terra-surface-glass: rgba(48, 43, 37, 0.80);
+  color-scheme: dark;
+
+  /* Night Mode — Deep Refined Charcoal */
+  --terra-bg: #121316;
+  --terra-bg-gradient: linear-gradient(180deg, #101114 0%, #16181D 55%, #1B1E24 100%);
+  --terra-surface: #1E2026;
+  --terra-surface-2: #272A32;
+  --terra-surface-glass: rgba(24, 26, 31, 0.84);
   --terra-primary: #DF9B80;
-  --terra-primary-soft: rgba(223, 155, 128, 0.14);
+  --terra-primary-soft: rgba(223, 155, 128, 0.15);
   --terra-accent: #CB8654;
   --terra-accent-soft: rgba(203, 134, 84, 0.16);
   --terra-success: #9BAA7D;
   --terra-success-soft: rgba(155, 170, 125, 0.16);
-  --terra-text: #F4EDE2;
-  --terra-muted: #B8AA98;
-  --terra-border: #493D32;
-  --terra-border-strong: #5C4D3F;
-  --terra-grid: rgba(223, 155, 128, 0.055);
-  --terra-glow: rgba(223, 155, 128, 0.15);
-  --terra-shadow-sm: 0 2px 12px -2px rgba(0, 0, 0, 0.30);
-  --terra-shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.46);
-  --terra-shadow-lg: 0 30px 64px -14px rgba(0, 0, 0, 0.62);
+  --terra-text: #F4F5F7;
+  --terra-text-secondary: #D1D5DB;
+  --terra-muted: #9BA1AE;
+  --terra-border: #2E323C;
+  --terra-border-strong: #3E4451;
+  --terra-grid: rgba(244, 245, 247, 0.035);
+  --terra-glow: rgba(223, 155, 128, 0.14);
+  --terra-shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+  --terra-shadow-md: 0 14px 32px -10px rgba(0, 0, 0, 0.50);
+  --terra-shadow-lg: 0 26px 54px -14px rgba(0, 0, 0, 0.65);
   --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 58%, #DF9B80 100%);
-  --terra-grad-coral: linear-gradient(135deg, #CB8654 0%, #DF9B80 100%);
-  --terra-grad-hero: linear-gradient(135deg, #2B221C 0%, #4E2F29 52%, #7D4A36 100%);
 }
 
 html,
 body {
-  background-color: var(--terra-bg);
+  min-height: 100%;
+  background: var(--terra-bg-gradient);
+  background-attachment: fixed;
   color: var(--terra-text);
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
-  transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-              color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 240ms ease, color 240ms ease;
 }
 
-/* Typography Utilities */
+/* Shell & Surface Hierarchy */
+.terra-shell {
+  min-height: 100vh;
+  background: var(--terra-bg-gradient);
+  color: var(--terra-text);
+  position: relative;
+}
+
+.terra-glass {
+  background-color: var(--terra-surface-glass) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-color: var(--terra-border) !important;
+}
+
+.terra-card {
+  background-color: var(--terra-surface);
+  border: 1px solid var(--terra-border);
+  box-shadow: var(--terra-shadow-sm);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              background-color 220ms ease;
+}
+
+.terra-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--terra-shadow-md);
+  border-color: var(--terra-border-strong);
+}
+
+.terra-btn-primary {
+  background: var(--terra-grad-primary);
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px -6px rgba(182, 81, 72, 0.55);
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 170ms ease,
+              box-shadow 170ms ease;
+}
+
+.terra-btn-primary:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 10px 22px -6px rgba(182, 81, 72, 0.65);
+}
+
+.terra-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Typography & Telemetry */
 .terra-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -83,7 +138,7 @@ body {
 .terra-digital-font {
   font-family: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .terra-telemetry {
@@ -102,7 +157,6 @@ body {
   border: 1px solid var(--terra-border);
 }
 
-/* Architectural Grid & Soft Glass */
 .terra-grid-bg {
   background-image:
     linear-gradient(to right, var(--terra-grid) 1px, transparent 1px),
@@ -110,77 +164,23 @@ body {
   background-size: 28px 28px;
 }
 
-.terra-glass {
-  background-color: var(--terra-surface-glass) !important;
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border-color: var(--terra-border) !important;
-}
-
-/* Apple-Inspired Elevation & Micro-Interactions */
-.terra-shell {
-  min-height: 100vh;
-  background-color: transparent;
-  color: var(--terra-text);
-  position: relative;
-}
-
-.terra-card {
-  background-color: var(--terra-surface);
-  border: 1px solid var(--terra-border);
-  box-shadow: var(--terra-shadow-sm);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 200ms ease,
-              background-color 240ms ease;
-}
-
-.terra-card:hover {
-  border-color: var(--terra-border-strong);
-}
-
-.terra-card-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--terra-shadow-md);
-  border-color: var(--terra-accent);
-}
-
-.terra-btn-primary {
-  background: var(--terra-grad-primary);
-  color: #FFFCF6 !important;
-  box-shadow: 0 8px 20px -8px rgba(182, 81, 72, 0.62);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 180ms ease,
-              box-shadow 180ms ease;
-}
-
-.terra-btn-primary:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 12px 26px -8px rgba(182, 81, 72, 0.72);
-}
-
-.terra-btn-primary:active {
-  transform: scale(0.97);
-}
-
-/* Global Interactive Polish Inside TERRA Shell */
+/* Form Controls & Micro-Interactions */
 .terra-shell button {
-  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
               background-color 180ms ease,
               border-color 180ms ease,
               color 180ms ease,
-              box-shadow 180ms ease,
-              opacity 180ms ease;
+              box-shadow 180ms ease;
 }
 
 .terra-shell button:active:not(:disabled) {
   transform: scale(0.975);
 }
 
-.terra-shell input,
+.terra-shell input:not([type="checkbox"]):not([type="radio"]),
 .terra-shell select,
 .terra-shell textarea {
-  background-color: var(--terra-bg);
+  background-color: var(--terra-surface-2);
   color: var(--terra-text);
   border-color: var(--terra-border);
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
@@ -194,74 +194,19 @@ body {
   box-shadow: 0 0 0 3px var(--terra-glow);
 }
 
-/* Harmonized Card & Surface Transitions Across All 9 Pages */
-.terra-shell .rounded-2xl,
-.terra-shell .rounded-3xl {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 200ms ease,
-              background-color 240ms ease;
-}
-
-/* Smooth Tab & View Entrance */
+/* Modal Backdrop & Entrance */
 @keyframes terraFadeSlide {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes terraModalScale {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-@keyframes terraAmbientBreath {
-  0%, 100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.88;
-    transform: scale(1.04);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .terra-animate-in {
-  animation: terraFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: terraFadeSlide 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.terra-modal-enter {
-  animation: terraModalScale 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.terra-ambient-breath {
-  animation: terraAmbientBreath 8s ease-in-out infinite;
-}
-
-/* Modal Backdrop Enhancement */
-.terra-shell .fixed.inset-0.bg-black\/50,
-.terra-shell .fixed.inset-0.bg-black\/40,
-.terra-shell .fixed.inset-0.bg-slate-900\/50 {
-  background-color: rgba(33, 31, 27, 0.58) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-/* Recharts Editorial TERRA Styling */
+/* Recharts Clean Light & Night Mode Support */
 .terra-shell .recharts-cartesian-grid line {
   stroke: var(--terra-border);
-  stroke-opacity: 0.85;
 }
 .terra-shell .recharts-text,
 .terra-shell .recharts-cartesian-axis-tick-value {
@@ -277,52 +222,6 @@ body {
   color: var(--terra-text) !important;
 }
 
-/* Strict Safety Fallback — Zero Cool Blue/Slate Residue */
-.terra-shell .bg-slate-50,
-.terra-shell .bg-gray-50 {
-  background-color: var(--terra-bg) !important;
-}
-.terra-shell .bg-white {
-  background-color: var(--terra-surface) !important;
-}
-.terra-shell .bg-slate-100,
-.terra-shell .bg-slate-200,
-.terra-shell .bg-gray-100 {
-  background-color: var(--terra-surface-2) !important;
-}
-.dark .terra-shell .dark\:bg-slate-950,
-.dark .terra-shell .dark\:bg-gray-950 {
-  background-color: var(--terra-bg) !important;
-}
-.dark .terra-shell .dark\:bg-slate-900,
-.dark .terra-shell .dark\:bg-gray-900 {
-  background-color: var(--terra-surface) !important;
-}
-.dark .terra-shell .dark\:bg-slate-800,
-.dark .terra-shell .dark\:bg-gray-800 {
-  background-color: var(--terra-surface-2) !important;
-}
-.terra-shell .border-slate-100,
-.terra-shell .border-slate-200,
-.terra-shell .border-slate-300,
-.dark .terra-shell .dark\:border-slate-700,
-.dark .terra-shell .dark\:border-slate-800 {
-  border-color: var(--terra-border) !important;
-}
-.terra-shell .text-slate-900,
-.terra-shell .text-slate-800,
-.dark .terra-shell .dark\:text-white,
-.dark .terra-shell .dark\:text-slate-100 {
-  color: var(--terra-text) !important;
-}
-.terra-shell .text-slate-600,
-.terra-shell .text-slate-500,
-.terra-shell .text-slate-400,
-.dark .terra-shell .dark\:text-slate-300,
-.dark .terra-shell .dark\:text-slate-400 {
-  color: var(--terra-muted) !important;
-}
-
 /* Safe-Area Helpers for iPhone */
 .alc-safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
@@ -331,7 +230,7 @@ body {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
-/* Custom Editorial Scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -347,7 +246,6 @@ body {
   background: var(--terra-accent);
 }
 
-/* Accessibility: Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

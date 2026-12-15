@@ -43,7 +43,7 @@ export const PwaStatusBanner: React.FC = () => {
         className={
           'px-3.5 py-2 rounded-full shadow-lg border text-xs font-semibold flex items-center justify-center gap-2 backdrop-blur-md ' +
           (!isOnline
-            ? 'bg-[#302B25]/95 text-white border-slate-700'
+            ? 'bg-[#1E2026]/95 text-white border-slate-700'
             : 'bg-[#7E8E64]/95 text-white border-[#9BAA7D]')
         }
       >
