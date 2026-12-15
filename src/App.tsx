@@ -233,6 +233,98 @@ const INITIAL_REMINDERS = [
 const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const DAY_SHORT = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 
+const TAKWIM_CATEGORY_META: Record<string, { label: string; headerBg: string; pillBg: string }> = {
+  'Public Holiday': {
+    label: 'Cuti Umum',
+    headerBg: 'bg-[#B65148]',
+    pillBg: 'bg-[#B65148]/12 text-[#9B3E36] dark:bg-[#B65148]/25 dark:text-[#F4B8B0]',
+  },
+  'State Holiday': {
+    label: 'Cuti Negeri',
+    headerBg: 'bg-[#CB8654]',
+    pillBg: 'bg-[#CB8654]/14 text-[#9F5E32] dark:bg-[#CB8654]/25 dark:text-[#F2C79B]',
+  },
+  'School Holiday': {
+    label: 'Cuti Sekolah',
+    headerBg: 'bg-[#5B7C6A]',
+    pillBg: 'bg-[#5B7C6A]/14 text-[#3D6147] dark:bg-[#5B7C6A]/28 dark:text-[#A9CEB1]',
+  },
+  'KPM Additional Holiday': {
+    label: 'Cuti KPM',
+    headerBg: 'bg-[#0D9488]',
+    pillBg: 'bg-[#0D9488]/14 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4]',
+  },
+  'Payday': {
+    label: 'Gaji',
+    headerBg: 'bg-[#16A34A]',
+    pillBg: 'bg-[#16A34A]/14 text-[#15803D] dark:bg-[#16A34A]/25 dark:text-[#86EFAC]',
+  },
+  'Flight': {
+    label: 'Penerbangan',
+    headerBg: 'bg-[#0284C7]',
+    pillBg: 'bg-[#0284C7]/14 text-[#0369A1] dark:bg-[#0284C7]/25 dark:text-[#7DD3FC]',
+  },
+  'Vacation': {
+    label: 'Percutian',
+    headerBg: 'bg-[#9333EA]',
+    pillBg: 'bg-[#9333EA]/14 text-[#7E22CE] dark:bg-[#9333EA]/25 dark:text-[#D8B4FE]',
+  },
+  'Examination': {
+    label: 'Peperiksaan',
+    headerBg: 'bg-[#DC2626]',
+    pillBg: 'bg-[#DC2626]/14 text-[#B91C1C] dark:bg-[#DC2626]/25 dark:text-[#FCA5A5]',
+  },
+  'Meeting': {
+    label: 'Mesyuarat',
+    headerBg: 'bg-[#D97706]',
+    pillBg: 'bg-[#D97706]/14 text-[#B45309] dark:bg-[#D97706]/25 dark:text-[#FCD34D]',
+  },
+  'Academic': {
+    label: 'Akademik',
+    headerBg: 'bg-[#7C4A2D]',
+    pillBg: 'bg-[#7C4A2D]/14 text-[#7C4A2D] dark:bg-[#DF9B80]/20 dark:text-[#DF9B80]',
+  },
+  'School Events': {
+    label: 'Sekolah',
+    headerBg: 'bg-[#4F46E5]',
+    pillBg: 'bg-[#4F46E5]/14 text-[#4338CA] dark:bg-[#4F46E5]/25 dark:text-[#A5B4FC]',
+  },
+  'Personal': {
+    label: 'Peribadi',
+    headerBg: 'bg-[#475569]',
+    pillBg: 'bg-[#475569]/14 text-[#334155] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
+  },
+  'Others': {
+    label: 'Acara',
+    headerBg: 'bg-[#64748B]',
+    pillBg: 'bg-[#64748B]/14 text-[#475569] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
+  },
+};
+
+function parseItemTimeMeta(rawTime?: string) {
+  const value = (rawTime || '').trim();
+  const match = value.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) {
+    return { isTimed: false, minutes: -1, clock: 'Penuh', period: 'HARIAN' };
+  }
+  const h = Math.min(23, Math.max(0, Number(match[1])));
+  const m = Math.min(59, Math.max(0, Number(match[2])));
+  const hh = String(h).padStart(2, '0');
+  const mm = String(m).padStart(2, '0');
+  const period = h < 12 ? 'PG' : h < 15 ? 'TGH' : h < 19 ? 'PTG' : 'MLM';
+  return { isTimed: true, minutes: h * 60 + m, clock: `${hh}:${mm}`, period };
+}
+
+function sortItemsByTime<T extends { startTime?: string; title?: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const ta = parseItemTimeMeta(a.startTime);
+    const tb = parseItemTimeMeta(b.startTime);
+    if (ta.isTimed !== tb.isTimed) return ta.isTimed ? 1 : -1;
+    if (ta.minutes !== tb.minutes) return ta.minutes - tb.minutes;
+    return (a.title || '').localeCompare(b.title || '');
+  });
+}
+
 // IndexedDB helper (graceful fallback if unavailable)
 const IDB_NAME = 'AcademicLifeCalendarMY_DB';
 const IDB_STORE = 'appState';
@@ -2094,25 +2186,145 @@ function Phase1AppInner() {
                     );
                   })()}
 
-                  {/* DAILY VIEW */}
+                  {/* DAILY VIEW — SUSUN IKUT MASA & JAM + APPLE TIME TILE KIRI */}
                   {calView === 'daily' && (() => {
                     const iso = formatDateISO(calCursor);
-                    const dayItems = masterItems.filter(it => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate));
+                    const dayItems = sortItemsByTime(
+                      masterItems.filter(
+                        (it) => activeCategories.includes(it.category) && isDateInRange(iso, it.startDate, it.endDate)
+                      )
+                    );
+
                     return (
-                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
-                        <h3 className="text-lg font-bold">{formatDisplayDate(iso)} ({DAY_SHORT[getDayOfWeek(iso)]})</h3>
-                        {dayItems.length === 0 ? (
-                          <p className="text-sm text-[#6E727A]">Tiada acara atau cuti pada tarikh ini.</p>
-                        ) : dayItems.map(it => (
-                          <div key={it.id} className="p-4 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 flex items-center justify-between">
-                            <div>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
-                              <p className="font-bold text-sm mt-1">{it.title}</p>
-                              <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
-                              {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] mt-1">{it.notes}</p>}
-                            </div>
+                      <div
+                        onTouchStart={handleCalBubbleTouchStart}
+                        onTouchMove={handleCalBubbleTouchMove}
+                        onTouchEnd={handleCalBubbleTouchEnd}
+                        className="space-y-3"
+                      >
+                        {/* Header Harian Ringkas */}
+                        <div className="flex items-center justify-between px-1.5">
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8C4730] dark:text-[#DF9B80]">
+                              {DAY_SHORT[getDayOfWeek(iso)]}
+                            </p>
+                            <h3 className="takwim-sf-display text-[17px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                              {formatDisplayDate(iso)}
+                            </h3>
                           </div>
-                        ))}
+                          <span className="takwim-agenda-summary px-3 py-1 rounded-full text-[11px] font-bold terra-tabular text-[#4B4F56] dark:text-[#D1D5DB]">
+                            <AnimatedStatNumber value={dayItems.length} /> aktiviti
+                          </span>
+                        </div>
+
+                        {dayItems.length === 0 ? (
+                          <div className="takwim-agenda-group rounded-2xl px-5 py-10 text-center space-y-3">
+                            <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
+                              Tiada jadual pada tarikh ini.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setEventModal({ open: true, data: { startDate: iso, endDate: iso } })}
+                              style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold shadow-sm active:scale-95 transition cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Acara</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="takwim-agenda-group rounded-2xl overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
+                            {dayItems.map((it) => {
+                              const meta = TAKWIM_CATEGORY_META[it.category] || TAKWIM_CATEGORY_META['Others'];
+                              const timeMeta = parseItemTimeMeta(it.startTime);
+                              const cleanTitle =
+                                it.category === 'Payday'
+                                  ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                                  : it.title;
+                              const cleanLoc =
+                                it.location &&
+                                it.location !== currentState.name &&
+                                it.location !== 'JANM Malaysia'
+                                  ? it.location
+                                  : '';
+                              const userNote = !it.readonly && it.notes ? it.notes.trim() : '';
+
+                              return (
+                                <div
+                                  key={it.id}
+                                  className="flex items-center gap-3.5 px-3.5 py-3 hover:bg-[#F5F5F7]/75 dark:hover:bg-[#272A32]/65 transition"
+                                >
+                                  {/* KIRI: Paparan UI/UX Masa Premium Apple */}
+                                  <div className="takwim-apple-time-tile w-[64px] shrink-0 rounded-[14px] overflow-hidden text-center select-none">
+                                    <div
+                                      className={`${meta.headerBg} text-white text-[8.5px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
+                                    >
+                                      {timeMeta.period}
+                                    </div>
+                                    <div className="bg-white dark:bg-[#242730] py-2 px-1">
+                                      <div
+                                        className={`takwim-sf-display font-bold leading-none terra-tabular ${
+                                          timeMeta.isTimed
+                                            ? 'text-[15.5px] text-[#1D1D1F] dark:text-[#F5F5F7]'
+                                            : 'text-[11.5px] text-[#6E6E73] dark:text-[#D1D5DB]'
+                                        }`}
+                                      >
+                                        {timeMeta.clock}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* KANAN: Deskripsi Ringkas & Premium */}
+                                  <div className="flex-1 min-w-0">
+                                    <p className="takwim-sf-display text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                                      {cleanTitle}
+                                    </p>
+
+                                    <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                                      <span
+                                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${meta.pillBg}`}
+                                      >
+                                        {meta.label}
+                                      </span>
+                                      {cleanLoc && (
+                                        <span className="text-[11.5px] font-medium text-[#6E6E73] dark:text-[#9BA1AE] truncate">
+                                          {cleanLoc}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {userNote && (
+                                      <p className="mt-1 text-[11.5px] text-[#6E6E73] dark:text-[#9BA1AE] truncate">
+                                        {userNote}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  {!it.readonly && (
+                                    <div className="flex items-center gap-0.5 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => setEventModal({ open: true, data: it })}
+                                        aria-label="Edit acara"
+                                        className="p-1.5 rounded-full text-[#8C4730] dark:text-[#DF9B80] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] cursor-pointer"
+                                      >
+                                        <Edit3 className="w-3.5 h-3.5" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => deleteEvent(it.id)}
+                                        aria-label="Padam acara"
+                                        className="p-1.5 rounded-full text-[#B65148] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] cursor-pointer"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     );
                   })()}
@@ -2167,80 +2379,29 @@ function Phase1AppInner() {
                     </div>
                   )}
 
-                  {/* AGENDA VIEW — APPLE CALENDAR DATE TILE + RINGKASAN BERKUALITI */}
+                  {/* AGENDA VIEW — SORT IKUT BULAN SAHAJA + MOTION COUNTING */}
                   {calView === 'agenda' && (() => {
-                    const AGENDA_META: Record<string, { label: string; headerBg: string; pillBg: string }> = {
-                      'Public Holiday': {
-                        label: 'Cuti Umum',
-                        headerBg: 'bg-[#B65148]',
-                        pillBg: 'bg-[#B65148]/12 text-[#9B3E36] dark:bg-[#B65148]/25 dark:text-[#F4B8B0]',
-                      },
-                      'State Holiday': {
-                        label: 'Cuti Negeri',
-                        headerBg: 'bg-[#CB8654]',
-                        pillBg: 'bg-[#CB8654]/14 text-[#9F5E32] dark:bg-[#CB8654]/25 dark:text-[#F2C79B]',
-                      },
-                      'School Holiday': {
-                        label: 'Cuti Sekolah',
-                        headerBg: 'bg-[#5B7C6A]',
-                        pillBg: 'bg-[#5B7C6A]/14 text-[#3D6147] dark:bg-[#5B7C6A]/28 dark:text-[#A9CEB1]',
-                      },
-                      'KPM Additional Holiday': {
-                        label: 'Cuti KPM',
-                        headerBg: 'bg-[#0D9488]',
-                        pillBg: 'bg-[#0D9488]/14 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4]',
-                      },
-                      'Payday': {
-                        label: 'Gaji',
-                        headerBg: 'bg-[#16A34A]',
-                        pillBg: 'bg-[#16A34A]/14 text-[#15803D] dark:bg-[#16A34A]/25 dark:text-[#86EFAC]',
-                      },
-                      'Flight': {
-                        label: 'Penerbangan',
-                        headerBg: 'bg-[#0284C7]',
-                        pillBg: 'bg-[#0284C7]/14 text-[#0369A1] dark:bg-[#0284C7]/25 dark:text-[#7DD3FC]',
-                      },
-                      'Vacation': {
-                        label: 'Percutian',
-                        headerBg: 'bg-[#9333EA]',
-                        pillBg: 'bg-[#9333EA]/14 text-[#7E22CE] dark:bg-[#9333EA]/25 dark:text-[#D8B4FE]',
-                      },
-                      'Examination': {
-                        label: 'Peperiksaan',
-                        headerBg: 'bg-[#DC2626]',
-                        pillBg: 'bg-[#DC2626]/14 text-[#B91C1C] dark:bg-[#DC2626]/25 dark:text-[#FCA5A5]',
-                      },
-                      'Meeting': {
-                        label: 'Mesyuarat',
-                        headerBg: 'bg-[#D97706]',
-                        pillBg: 'bg-[#D97706]/14 text-[#B45309] dark:bg-[#D97706]/25 dark:text-[#FCD34D]',
-                      },
-                      'Academic': {
-                        label: 'Akademik',
-                        headerBg: 'bg-[#7C4A2D]',
-                        pillBg: 'bg-[#7C4A2D]/14 text-[#7C4A2D] dark:bg-[#DF9B80]/20 dark:text-[#DF9B80]',
-                      },
-                      'School Events': {
-                        label: 'Sekolah',
-                        headerBg: 'bg-[#4F46E5]',
-                        pillBg: 'bg-[#4F46E5]/14 text-[#4338CA] dark:bg-[#4F46E5]/25 dark:text-[#A5B4FC]',
-                      },
-                      'Personal': {
-                        label: 'Peribadi',
-                        headerBg: 'bg-[#475569]',
-                        pillBg: 'bg-[#475569]/14 text-[#334155] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
-                      },
-                      'Others': {
-                        label: 'Acara',
-                        headerBg: 'bg-[#64748B]',
-                        pillBg: 'bg-[#64748B]/14 text-[#475569] dark:bg-[#94A3B8]/20 dark:text-[#CBD5E1]',
-                      },
-                    };
+                    const agendaYear = calCursor.getFullYear();
+                    const agendaMonth = calCursor.getMonth();
+                    const monthStartISO = `${agendaYear}-${String(agendaMonth + 1).padStart(2, '0')}-01`;
+                    const monthEndISO = `${agendaYear}-${String(agendaMonth + 1).padStart(2, '0')}-${String(
+                      new Date(agendaYear, agendaMonth + 1, 0).getDate()
+                    ).padStart(2, '0')}`;
 
-                    const agendaYear = String(calCursor.getFullYear());
                     const filteredAgenda = masterItems
-                      .filter((it) => activeCategories.includes(it.category) && it.startDate.startsWith(agendaYear))
-                      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+                      .filter((it) => {
+                        if (!activeCategories.includes(it.category)) return false;
+                        const itemEnd = it.endDate || it.startDate;
+                        return it.startDate <= monthEndISO && itemEnd >= monthStartISO;
+                      })
+                      .sort((a, b) => {
+                        const dateCmp = a.startDate.localeCompare(b.startDate);
+                        if (dateCmp !== 0) return dateCmp;
+                        const ta = parseItemTimeMeta(a.startTime);
+                        const tb = parseItemTimeMeta(b.startTime);
+                        if (ta.isTimed !== tb.isTimed) return ta.isTimed ? 1 : -1;
+                        return ta.minutes - tb.minutes;
+                      });
 
                     const holidayCount = filteredAgenda.filter((it) =>
                       ['Public Holiday', 'State Holiday', 'School Holiday', 'KPM Additional Holiday'].includes(it.category)
@@ -2248,20 +2409,14 @@ function Phase1AppInner() {
                     const paydayCount = filteredAgenda.filter((it) => it.category === 'Payday').length;
                     const customCount = filteredAgenda.length - holidayCount - paydayCount;
 
-                    const groupedByMonth: Array<{ monthIndex: number; items: typeof filteredAgenda }> = [];
-                    filteredAgenda.forEach((item) => {
-                      const mIdx = Number(item.startDate.split('-')[1]) - 1;
-                      let bucket = groupedByMonth.find((g) => g.monthIndex === mIdx);
-                      if (!bucket) {
-                        bucket = { monthIndex: mIdx, items: [] };
-                        groupedByMonth.push(bucket);
-                      }
-                      bucket.items.push(item);
-                    });
-
                     return (
-                      <div className="space-y-4">
-                        {/* Jalur Ringkasan Data Ringkas (Apple Tabular Metrics) */}
+                      <div
+                        onTouchStart={handleCalBubbleTouchStart}
+                        onTouchMove={handleCalBubbleTouchMove}
+                        onTouchEnd={handleCalBubbleTouchEnd}
+                        className="space-y-3.5"
+                      >
+                        {/* Jalur Ringkasan Bulan Semasa dengan Nombor Motion Counting */}
                         <div className="takwim-agenda-summary grid grid-cols-4 gap-2 p-2.5 rounded-2xl">
                           {[
                             { label: 'Jumlah', value: filteredAgenda.length, accent: 'text-[#1D1D1F] dark:text-[#F5F5F7]' },
@@ -2270,8 +2425,8 @@ function Phase1AppInner() {
                             { label: 'Acara', value: customCount, accent: 'text-[#7C4A2D] dark:text-[#E6B89C]' },
                           ].map((stat) => (
                             <div key={stat.label} className="text-center py-1 rounded-xl bg-white/60 dark:bg-[#272A32]/65">
-                              <p className={`takwim-sf-display text-[17px] font-bold leading-none terra-tabular ${stat.accent}`}>
-                                {stat.value}
+                              <p className={`takwim-sf-display text-[18px] font-bold leading-none terra-tabular ${stat.accent}`}>
+                                <AnimatedStatNumber value={stat.value} />
                               </p>
                               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9BA1AE] mt-1">
                                 {stat.label}
@@ -2280,118 +2435,112 @@ function Phase1AppInner() {
                           ))}
                         </div>
 
-                        {groupedByMonth.length === 0 ? (
+                        {/* Tajuk Bulan Semasa */}
+                        <div className="flex items-center justify-between px-1.5">
+                          <h3 className="takwim-sf-display text-[12px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE]">
+                            {MONTH_NAMES[agendaMonth]} {agendaYear}
+                          </h3>
+                          <span className="text-[11px] font-semibold terra-tabular text-[#86868B] dark:text-[#8E95A3]">
+                            <AnimatedStatNumber value={filteredAgenda.length} /> rekod
+                          </span>
+                        </div>
+
+                        {filteredAgenda.length === 0 ? (
                           <div className="takwim-agenda-group rounded-2xl px-5 py-10 text-center">
                             <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
-                              Tiada agenda untuk penapis semasa.
+                              Tiada agenda pada {MONTH_NAMES[agendaMonth]} {agendaYear}.
                             </p>
                           </div>
                         ) : (
-                          groupedByMonth.map((group) => (
-                            <section key={group.monthIndex} className="space-y-2">
-                              {/* Tajuk Bulan Minimalis Gaya Apple */}
-                              <div className="flex items-center justify-between px-1.5">
-                                <h3 className="takwim-sf-display text-[12px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE]">
-                                  {MONTH_NAMES[group.monthIndex]} {agendaYear}
-                                </h3>
-                                <span className="text-[11px] font-semibold terra-tabular text-[#86868B] dark:text-[#8E95A3]">
-                                  {group.items.length}
-                                </span>
-                              </div>
+                          <div className="takwim-agenda-group rounded-2xl overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
+                            {filteredAgenda.map((it) => {
+                              const parts = it.startDate.split('-');
+                              const dayNum = Number(parts[2]);
+                              const monthShort = MONTH_NAMES[Number(parts[1]) - 1]?.slice(0, 3).toUpperCase() || '';
+                              const weekdayShort = DAY_SHORT[getDayOfWeek(it.startDate)] || '';
+                              const meta = TAKWIM_CATEGORY_META[it.category] || TAKWIM_CATEGORY_META['Others'];
+                              const timeMeta = parseItemTimeMeta(it.startTime);
 
-                              {/* Senarai Kad Bersepadu */}
-                              <div className="takwim-agenda-group rounded-2xl overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
-                                {group.items.map((it) => {
-                                  const parts = it.startDate.split('-');
-                                  const dayNum = Number(parts[2]);
-                                  const monthShort = MONTH_NAMES[Number(parts[1]) - 1]?.slice(0, 3).toUpperCase() || '';
-                                  const weekdayShort = DAY_SHORT[getDayOfWeek(it.startDate)] || '';
-                                  const meta = AGENDA_META[it.category] || AGENDA_META['Others'];
+                              const isMultiDay = Boolean(it.endDate && it.endDate !== it.startDate);
+                              const spanDays = isMultiDay ? daysBetween(it.startDate, it.endDate) + 1 : 1;
+                              const endParts = isMultiDay ? it.endDate.split('-') : null;
+                              const endShort = endParts
+                                ? `${Number(endParts[2])} ${MONTH_NAMES[Number(endParts[1]) - 1]?.slice(0, 3)}`
+                                : '';
 
-                                  const isMultiDay = Boolean(it.endDate && it.endDate !== it.startDate);
-                                  const spanDays = isMultiDay ? daysBetween(it.startDate, it.endDate) + 1 : 1;
-                                  const endParts = isMultiDay ? it.endDate.split('-') : null;
-                                  const endShort = endParts
-                                    ? `${Number(endParts[2])} ${MONTH_NAMES[Number(endParts[1]) - 1]?.slice(0, 3)}`
-                                    : '';
+                              const cleanTitle =
+                                it.category === 'Payday'
+                                  ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                                  : it.title;
 
-                                  // Ringkaskan tajuk berulang (contoh: buang nama bulan dalam kurungan pada Gaji)
-                                  const cleanTitle =
-                                    it.category === 'Payday'
-                                      ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
-                                      : it.title;
+                              const compactMeta = isMultiDay
+                                ? `hingga ${endShort} · ${spanDays}h`
+                                : timeMeta.isTimed
+                                ? `${timeMeta.clock} ${timeMeta.period}`
+                                : it.category === 'Payday'
+                                ? 'SPANM'
+                                : it.location &&
+                                  it.location !== currentState.name &&
+                                  it.location !== 'JANM Malaysia'
+                                ? it.location
+                                : '';
 
-                                  // Satu maklumat sokongan paling bernilai tanpa perkataan berlebihan
-                                  const genericTimes = new Set(['Sepanjang Hari', 'Cuti Sekolah', 'SPANM Bil. 5/2026', '']);
-                                  const hasSpecificTime = Boolean(it.startTime && !genericTimes.has(it.startTime));
-                                  const compactMeta = isMultiDay
-                                    ? `hingga ${endShort} · ${spanDays}h`
-                                    : hasSpecificTime
-                                    ? it.startTime
-                                    : it.category === 'Payday'
-                                    ? 'SPANM'
-                                    : it.location && it.location !== currentState.name && it.location !== 'JANM Malaysia'
-                                    ? it.location
-                                    : '';
+                              const isToday = it.startDate === todayISO;
 
-                                  const isToday = it.startDate === todayISO;
-
-                                  return (
-                                    <button
-                                      key={it.id}
-                                      type="button"
-                                      onClick={() => setDayDrawerDate(it.startDate)}
-                                      className="w-full text-left flex items-center gap-3.5 px-3.5 py-3 hover:bg-[#F5F5F7]/85 dark:hover:bg-[#272A32]/70 active:scale-[0.995] transition cursor-pointer"
+                              return (
+                                <button
+                                  key={it.id}
+                                  type="button"
+                                  onClick={() => setDayDrawerDate(it.startDate)}
+                                  className="w-full text-left flex items-center gap-3.5 px-3.5 py-3 hover:bg-[#F5F5F7]/85 dark:hover:bg-[#272A32]/70 active:scale-[0.995] transition cursor-pointer"
+                                >
+                                  {/* KIRI: Paparan Tarikh UI/UX Gaya Apple */}
+                                  <div
+                                    className={`takwim-apple-date-tile w-[54px] shrink-0 rounded-[14px] overflow-hidden text-center select-none ${
+                                      isToday ? 'ring-2 ring-[#B65148] ring-offset-1 dark:ring-offset-[#1E2026]' : ''
+                                    }`}
+                                  >
+                                    <div
+                                      className={`${meta.headerBg} text-white text-[9px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
                                     >
-                                      {/* KIRI: Paparan Tarikh UI/UX Gaya Apple */}
-                                      <div
-                                        className={`takwim-apple-date-tile w-[54px] shrink-0 rounded-[14px] overflow-hidden text-center select-none ${
-                                          isToday ? 'ring-2 ring-[#B65148] ring-offset-1 dark:ring-offset-[#1E2026]' : ''
-                                        }`}
+                                      {monthShort}
+                                    </div>
+                                    <div className="bg-white dark:bg-[#242730] pt-1.5 pb-1 px-1">
+                                      <div className="takwim-sf-display text-[19px] font-bold leading-none terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                                        {dayNum}
+                                      </div>
+                                      <div className="text-[9.5px] font-semibold text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
+                                        {weekdayShort}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* KANAN: Deskripsi Ringkas & Berkualiti */}
+                                  <div className="flex-1 min-w-0">
+                                    <p className="takwim-sf-display text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                                      {cleanTitle}
+                                    </p>
+
+                                    <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                                      <span
+                                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${meta.pillBg}`}
                                       >
-                                        <div
-                                          className={`${meta.headerBg} text-white text-[9px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
-                                        >
-                                          {monthShort}
-                                        </div>
-                                        <div className="bg-white dark:bg-[#242730] pt-1.5 pb-1 px-1">
-                                          <div className="takwim-sf-display text-[19px] font-bold leading-none terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
-                                            {dayNum}
-                                          </div>
-                                          <div className="text-[9.5px] font-semibold text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
-                                            {weekdayShort}
-                                          </div>
-                                        </div>
-                                      </div>
+                                        {meta.label}
+                                      </span>
 
-                                      {/* KANAN: Deskripsi Ringkas, Padat & Berkualiti Tinggi */}
-                                      <div className="flex-1 min-w-0">
-                                        <p className="takwim-sf-display text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
-                                          {cleanTitle}
-                                        </p>
+                                      {compactMeta && (
+                                        <span className="text-[11.5px] font-medium text-[#6E6E73] dark:text-[#9BA1AE] truncate terra-tabular">
+                                          {compactMeta}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
 
-                                        <div className="mt-1.5 flex items-center gap-2 min-w-0">
-                                          <span
-                                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${meta.pillBg}`}
-                                          >
-                                            {meta.label}
-                                          </span>
-
-                                          {compactMeta && (
-                                            <span className="text-[11.5px] font-medium text-[#6E6E73] dark:text-[#9BA1AE] truncate terra-tabular">
-                                              {compactMeta}
-                                            </span>
-                                          )}
-                                        </div>
-                                      </div>
-
-                                      <ChevronRight className="w-4 h-4 shrink-0 text-[#C7C7CC] dark:text-[#4B5160]" />
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </section>
-                          ))
+                                  <ChevronRight className="w-4 h-4 shrink-0 text-[#C7C7CC] dark:text-[#4B5160]" />
+                                </button>
+                              );
+                            })}
+                          </div>
                         )}
                       </div>
                     );
@@ -3266,44 +3415,152 @@ function Phase1AppInner() {
         {/* ================================================================ */}
         {/* DAY DETAIL DRAWER                                                */}
         {/* ================================================================ */}
-        {dayDrawerDate && (
-          <div className="fixed inset-0 z-50 flex justify-end">
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setDayDrawerDate(null)} />
-            <div className="relative w-full max-w-md bg-white dark:bg-[#1E2026] h-full shadow-2xl p-6 flex flex-col z-10 overflow-y-auto">
-              <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB] dark:border-[#2E323C]">
-                <div>
-                  <p className="text-xs font-semibold text-[#B65148]">{DAY_SHORT[getDayOfWeek(dayDrawerDate)]} • {currentState.name}</p>
-                  <h3 className="text-lg font-bold">{formatDisplayDate(dayDrawerDate)}</h3>
-                </div>
-                <button onClick={() => setDayDrawerDate(null)} className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"><X className="w-5 h-5" /></button>
-              </div>
-              <div className="flex-1 py-4 space-y-3">
-                {masterItems.filter(it => isDateInRange(dayDrawerDate, it.startDate, it.endDate)).map(it => (
-                  <div key={it.id} className="p-3.5 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/85 border border-[#E5E7EB]/70 dark:border-[#2E323C] space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>{it.category}</span>
-                      {!it.readonly && (
-                        <div className="flex gap-1">
-                          <button onClick={() => { setEventModal({ open: true, data: it }); setDayDrawerDate(null); }} className="p-1 text-[#B65148]"><Edit3 className="w-3.5 h-3.5" /></button>
-                          <button onClick={() => deleteEvent(it.id)} className="p-1 text-[#B65148]"><Trash2 className="w-3.5 h-3.5" /></button>
-                        </div>
-                      )}
-                    </div>
-                    <p className="font-bold text-sm">{it.title}</p>
-                    <p className="text-xs text-[#6E727A]">{it.startTime} • {it.location}</p>
-                    {it.notes && <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE]">{it.notes}</p>}
+        {dayDrawerDate && (() => {
+          const sortedDrawerItems = sortItemsByTime(
+            masterItems.filter((it) => isDateInRange(dayDrawerDate, it.startDate, it.endDate))
+          );
+
+          return (
+            <div className="fixed inset-0 z-50 flex justify-end">
+              <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setDayDrawerDate(null)} />
+              <div className="relative w-full max-w-md bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl h-full shadow-2xl p-5 sm:p-6 flex flex-col z-10 overflow-y-auto">
+                <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]/80 dark:border-[#2E323C]">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B65148] dark:text-[#DF9B80]">
+                      {DAY_SHORT[getDayOfWeek(dayDrawerDate)]}
+                    </p>
+                    <h3 className="takwim-sf-display text-[19px] font-bold tracking-[-0.02em]">
+                      {formatDisplayDate(dayDrawerDate)}
+                    </h3>
                   </div>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setDayDrawerDate(null)}
+                    aria-label="Tutup"
+                    className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 py-4">
+                  {sortedDrawerItems.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2E323C] py-10 px-4 text-center">
+                      <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
+                        Tiada jadual pada tarikh ini.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="takwim-agenda-group rounded-2xl overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
+                      {sortedDrawerItems.map((it) => {
+                        const meta = TAKWIM_CATEGORY_META[it.category] || TAKWIM_CATEGORY_META['Others'];
+                        const timeMeta = parseItemTimeMeta(it.startTime);
+                        const cleanTitle =
+                          it.category === 'Payday'
+                            ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                            : it.title;
+                        const cleanLoc =
+                          it.location &&
+                          it.location !== currentState.name &&
+                          it.location !== 'JANM Malaysia'
+                            ? it.location
+                            : '';
+                        const userNote = !it.readonly && it.notes ? it.notes.trim() : '';
+
+                        return (
+                          <div key={it.id} className="flex items-center gap-3.5 px-3.5 py-3">
+                            {/* KIRI: Paparan UI/UX Masa Premium Apple */}
+                            <div className="takwim-apple-time-tile w-[64px] shrink-0 rounded-[14px] overflow-hidden text-center select-none">
+                              <div
+                                className={`${meta.headerBg} text-white text-[8.5px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
+                              >
+                                {timeMeta.period}
+                              </div>
+                              <div className="bg-white dark:bg-[#242730] py-2 px-1">
+                                <div
+                                  className={`takwim-sf-display font-bold leading-none terra-tabular ${
+                                    timeMeta.isTimed
+                                      ? 'text-[15.5px] text-[#1D1D1F] dark:text-[#F5F5F7]'
+                                      : 'text-[11.5px] text-[#6E6E73] dark:text-[#D1D5DB]'
+                                  }`}
+                                >
+                                  {timeMeta.clock}
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* KANAN: Deskripsi Ringkas & Premium */}
+                            <div className="flex-1 min-w-0">
+                              <p className="takwim-sf-display text-[14px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                                {cleanTitle}
+                              </p>
+                              <div className="mt-1.5 flex items-center gap-2 min-w-0">
+                                <span
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${meta.pillBg}`}
+                                >
+                                  {meta.label}
+                                </span>
+                                {cleanLoc && (
+                                  <span className="text-[11.5px] font-medium text-[#6E6E73] dark:text-[#9BA1AE] truncate">
+                                    {cleanLoc}
+                                  </span>
+                                )}
+                              </div>
+                              {userNote && (
+                                <p className="mt-1 text-[11.5px] text-[#6E6E73] dark:text-[#9BA1AE] truncate">
+                                  {userNote}
+                                </p>
+                              )}
+                            </div>
+
+                            {!it.readonly && (
+                              <div className="flex items-center gap-0.5 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEventModal({ open: true, data: it });
+                                    setDayDrawerDate(null);
+                                  }}
+                                  aria-label="Edit acara"
+                                  className="p-1.5 rounded-full text-[#8C4730] dark:text-[#DF9B80] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] cursor-pointer"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteEvent(it.id)}
+                                  aria-label="Padam acara"
+                                  className="p-1.5 rounded-full text-[#B65148] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-2 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEventModal({ open: true, data: { startDate: dayDrawerDate, endDate: dayDrawerDate } });
+                      setDayDrawerDate(null);
+                    }}
+                    style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                    className="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full text-[13px] font-bold shadow-[0_10px_22px_-8px_rgba(182,81,72,0.55)] active:scale-95 transition cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                    <span>Acara</span>
+                  </button>
+                </div>
               </div>
-              <button
-                onClick={() => { setEventModal({ open: true, data: { startDate: dayDrawerDate, endDate: dayDrawerDate } }); setDayDrawerDate(null); }}
-                className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
-              >
-                + Tambah Acara pada Tarikh Ini
-              </button>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ================================================================ */}
         {/* MODALS: EVENT, FLIGHT, VACATION, REMINDER                        */}
@@ -3311,6 +3568,7 @@ function Phase1AppInner() {
         {eventModal.open && (
           <EventModalForm
             initial={eventModal.data}
+            defaultDate={formatDateISO(calCursor)}
             onClose={() => setEventModal({ open: false, data: null })}
             onSave={saveEvent}
           />
@@ -3359,56 +3617,139 @@ function Phase1AppInner() {
 // 10. MODAL FORM COMPONENTS
 // ============================================================================
 
-function EventModalForm({ initial, onClose, onSave }) {
+function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: any; defaultDate?: string; onClose: () => void; onSave: (data: any) => void }) {
   const [error, setError] = useState('');
+  const initialDate = initial?.startDate || defaultDate || '2027-01-15';
   const [form, setForm] = useState({
     id: initial?.id || null,
     title: initial?.title || '',
     category: initial?.category || 'Academic',
-    startDate: initial?.startDate || '2027-01-15',
-    endDate: initial?.endDate || initial?.startDate || '2027-01-15',
-    startTime: initial?.startTime || '09:00',
-    endTime: initial?.endTime || '10:00',
+    startDate: initialDate,
+    startTime: initial?.startTime && /^\d{1,2}:\d{2}/.test(initial.startTime) ? initial.startTime.slice(0, 5) : '09:00',
     location: initial?.location || '',
     notes: initial?.notes || '',
-    recurrence: initial?.recurrence || 'None',
-    reminder: initial?.reminder || '1 day before',
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+      <div className="bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl rounded-[28px] w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] terra-modal-in">
         <div className="flex justify-between items-center">
-          <h3 className="font-bold text-base">{form.id ? 'Edit Acara' : 'Tambah Acara Baharu'}</h3>
-          <button onClick={onClose}><X className="w-5 h-5" /></button>
+          <h3 className="takwim-sf-display font-bold text-[17px] tracking-[-0.02em]">
+            {form.id ? 'Edit Acara' : 'Acara Baharu'}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup"
+            className="p-1.5 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
+
         <div className="space-y-3 text-xs">
-          <input required placeholder="Tajuk Acara" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold" />
-          <div className="grid grid-cols-2 gap-2">
-            <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold">
-              {Object.keys(CATEGORIES).map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select value={form.recurrence} onChange={e => setForm({ ...form, recurrence: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] font-semibold">
-              {['None', 'Daily', 'Weekly', 'Monthly', 'Yearly'].map(r => <option key={r} value={r}>Ulang: {r}</option>)}
-            </select>
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+              Tajuk
+            </label>
+            <input
+              required
+              placeholder="Contoh: Mesyuarat Kurikulum"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold"
+            />
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input type="date" value={form.startDate} onChange={e => setForm({ ...form, startDate: e.target.value, endDate: e.target.value > form.endDate ? e.target.value : form.endDate })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
-            <input type="date" value={form.endDate} onChange={e => setForm({ ...form, endDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+
+          {/* Satu Tarikh Sahaja + Masa */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Tarikh
+              </label>
+              <input
+                type="date"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Masa
+              </label>
+              <input
+                type="time"
+                value={form.startTime}
+                onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
+              />
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <input type="time" value={form.startTime} onChange={e => setForm({ ...form, startTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
-            <input placeholder="Lokasi" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+
+          <div className="grid grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Kategori
+              </label>
+              <select
+                value={form.category}
+                onChange={(e) => setForm({ ...form, category: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold"
+              >
+                {Object.keys(CATEGORIES).map((c) => (
+                  <option key={c} value={c}>
+                    {TAKWIM_CATEGORY_META[c]?.label || c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Lokasi
+              </label>
+              <input
+                placeholder="Pilihan"
+                value={form.location}
+                onChange={(e) => setForm({ ...form, location: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px]"
+              />
+            </div>
           </div>
-          <textarea placeholder="Nota tambahan..." rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+              Nota Ringkas
+            </label>
+            <textarea
+              placeholder="Catatan tambahan (pilihan)..."
+              rows={2}
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px]"
+            />
+          </div>
         </div>
-        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+
+        {error && <p className="text-[11px] font-semibold text-[#B65148] px-1">{error}</p>}
+
         <button
+          type="button"
           onClick={() => {
-            if (!form.title.trim()) { setError('Sila masukkan tajuk acara.'); return; }
-            onSave({ ...form, endDate: form.endDate < form.startDate ? form.startDate : form.endDate });
+            if (!form.title.trim()) {
+              setError('Sila masukkan tajuk acara.');
+              return;
+            }
+            onSave({
+              ...form,
+              endDate: form.startDate,
+              endTime: form.startTime,
+              recurrence: 'None',
+              reminder: 'None',
+            });
           }}
-          className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
+          style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+          className="w-full py-3 rounded-full text-[13px] font-bold shadow-[0_10px_22px_-8px_rgba(182,81,72,0.58)] active:scale-[0.98] transition cursor-pointer"
         >
           Simpan Acara
         </button>
