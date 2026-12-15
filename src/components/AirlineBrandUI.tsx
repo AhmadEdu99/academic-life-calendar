@@ -89,7 +89,7 @@ export const AirlineBrandSelect: React.FC<AirlineBrandSelectProps> = ({
       (a) =>
         a.name.toLowerCase().includes(q) ||
         a.code.toLowerCase().includes(q) ||
-        a.aliases.some((al) => al.toLowerCase().includes(q))
+        (a.aliases ?? []).some((al) => al.toLowerCase().includes(q))
     );
   }, [query]);
 
