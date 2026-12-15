@@ -10,66 +10,13 @@ import { TravelPlannerPanel } from './modules/life-travel';
 import { CurrentMonthAutoFeed } from './components/CurrentMonthAutoFeed';
 import { MobileTakwimHeader } from './components/MobileTakwimHeader';
 import { TakwimAcademicView } from './components/TakwimAcademicView';
+import { TakwimHolidaysView } from './components/TakwimHolidaysView';
 import { readFullBackupPayload, restoreFullBackupPayload } from './modules/calendar-transfer/backupRestore';
 import { buildIcsCalendarContent, extractPersonalItemsFromAppState } from './modules/calendar-transfer/icsGenerator';
 import {
-  KPM_ACADEMIC_2027,
-  PAYDAYS_2027,
-  getNextPayday,
-  OFFICIAL_HOLIDAYS,
-  formatDateISO,
-  formatDisplayDate,
-  daysBetween,
-  getDayOfWeek,
-  isDateInRange,
-  calculateRemainingSchoolDays,
-  evaluateDateStatus,
-  findLongWeekendOpportunities,
-  calculateDateRangeStats,
-} from './modules/malaysia-calendar';
+  KPM_ACADEMIC_2027, PAYDAYS_2027, getNextPayday, OFFICIAL_HOLIDAYS, formatDateISO, formatDisplayDate, daysBetween, getDayOfWeek, isDateInRange, calculateRemainingSchoolDays, evaluateDateStatus, findLongWeekendOpportunities, calculateDateRangeStats, } from './modules/malaysia-calendar';
 import {
-  LayoutDashboard,
-  Calendar as CalendarIcon,
-  GraduationCap,
-  Flag,
-  Plane,
-  Palmtree,
-  Bell,
-  BarChart3,
-  Settings,
-  Search,
-  Sun,
-  Moon,
-  Plus,
-  Banknote,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  ChevronDown,
-  AlertTriangle,
-  CheckCircle2,
-  Trash2,
-  Edit3,
-  Download,
-  Upload,
-  FileText,
-  Check,
-  X,
-  Sparkles,
-  Compass,
-  Calculator,
-  ShieldCheck,
-  Wallet,
-  RefreshCw,
-  Menu,
-  ExternalLink,
-  CalendarDays,
-  Filter,
-  ArrowRight,
-  BellRing,
-  History,
-  Database,
-} from 'lucide-react';
+  LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree, Bell, BarChart3, Settings, Search, Sun, Moon, Plus, Banknote, ChevronLeft, ChevronRight, Clock, ChevronDown, AlertTriangle, CheckCircle2, Trash2, Edit3, Download, Upload, FileText, Check, X, Sparkles, Calculator, ShieldCheck, Wallet, RefreshCw, Menu, ExternalLink, CalendarDays, Filter, ArrowRight, BellRing, History, Database } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
@@ -2980,196 +2927,30 @@ function Phase1AppInner() {
             {/* MODULE 4: MALAYSIA STATE-BASED HOLIDAY INTELLIGENCE            */}
             {/* ============================================================== */}
             {activeTab === 'holidays' && (
-              <div className="space-y-5">
-                {/* Sub-tabs */}
-                <div className="flex flex-wrap gap-2 bg-white dark:bg-[#1E2026] p-2 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                  {[
-                    { id: 'directory', label: 'Direktori Cuti Negeri', icon: Flag },
-                    { id: 'checker', label: 'Is It a Holiday? Checker', icon: Search },
-                    { id: 'compare', label: 'Perbandingan 16 Negeri', icon: Compass },
-                    { id: 'optimizer', label: 'Long Weekend & Kalkulator', icon: Sparkles },
-                  ].map(st => {
-                    const Icon = st.icon;
-                    return (
-                      <button
-                        key={st.id}
-                        onClick={() => setHolidaySubTab(st.id)}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition ${
-                          holidaySubTab === st.id ? 'bg-[#B65148] text-white shadow-sm' : 'text-[#4B5563] dark:text-[#D1D5DB] hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]'
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5" /> {st.label}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* SUB-TAB A: DIRECTORY */}
-                {holidaySubTab === 'directory' && (
-                  <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden">
-                    <div className="p-4 border-b border-[#E5E7EB] dark:border-[#2E323C] flex items-center justify-between">
-                      <h3 className="font-bold text-sm">Senarai Cuti {currentState.name} ({selectedYear}) — {stateHolidaysForYear.length} Rekod</h3>
-                    </div>
-                    <div className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C]">
-                      {stateHolidaysForYear.map(h => (
-                        <div key={h.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/40">
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-bold text-sm">{h.name}</span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${CATEGORIES[h.category]?.bg || ''}`}>{h.subType}</span>
-                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${h.status === 'Verified' ? 'bg-[#E6ECDC] text-[#5D6B47]' : 'bg-[#F3E4D5] text-[#9F5E32]'}`}>
-                                {h.status}
-                              </span>
-                            </div>
-                            <p className="text-xs text-[#6E727A] mt-1">
-                              {formatDisplayDate(h.date)} ({DAY_SHORT[getDayOfWeek(h.date)]}) • Sumber: <a href={h.url} target="_blank" rel="noreferrer" className="text-[#B65148] hover:underline">{h.source}</a>
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* SUB-TAB B: IS IT A HOLIDAY? CHECKER */}
-                {holidaySubTab === 'checker' && (() => {
-                  const res = checkDateStatus(checkerDate, checkerState);
-                  return (
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-6 border border-[#E5E7EB] dark:border-[#2E323C] max-w-2xl mx-auto space-y-5">
-                      <div className="text-center">
-                        <h3 className="text-lg font-bold">Semakan "Is It a Holiday?" Malaysia</h3>
-                        <p className="text-xs text-[#6E727A]">Pilih sebarang tarikh dan negeri untuk semakan rasmi cuti umum, cuti sekolah & KPM.</p>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs font-semibold text-[#6E727A] block mb-1">Pilih Tarikh</label>
-                          <input type="date" value={checkerDate} onChange={(e) => setCheckerDate(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-sm font-semibold" />
-                        </div>
-                        <div>
-                          <label className="text-xs font-semibold text-[#6E727A] block mb-1">Pilih Negeri</label>
-                          <select value={checkerState} onChange={(e) => setCheckerState(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-sm font-semibold">
-                            {MALAYSIA_STATES.map(s => <option key={s.id} value={s.id}>{s.name} (Kump. {s.group})</option>)}
-                          </select>
-                        </div>
-                      </div>
-                      <div className="p-5 rounded-2xl bg-[#F4F5F7] dark:bg-[#272A32]/75 border border-[#E5E7EB] dark:border-[#2E323C] space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-bold uppercase tracking-wider text-[#B65148]">{res.verdict}</span>
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${res.status === 'Verified' ? 'bg-[#E6ECDC] text-[#5D6B47]' : 'bg-[#F3E4D5] text-[#9F5E32]'}`}>
-                            {res.status}
-                          </span>
-                        </div>
-                        <h4 className="text-xl font-black">{res.title}</h4>
-                        <p className="text-xs text-[#4B5563] dark:text-[#D1D5DB]">{res.reason}</p>
-                        <p className="text-[11px] text-[#6E727A] pt-2 border-t border-[#E5E7EB] dark:border-[#2E323C]">
-                          Sumber Rasmi: <a href={res.url} target="_blank" rel="noreferrer" className="text-[#B65148] underline">{res.source}</a>
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* SUB-TAB C: STATE HOLIDAY COMPARISON MATRIX */}
-                {holidaySubTab === 'compare' && (() => {
-                  const uniqueNames = Array.from(new Set(OFFICIAL_HOLIDAYS.filter(h => h.year === selectedYear).map(h => h.name)));
-                  const matchingHols = OFFICIAL_HOLIDAYS.filter(h => h.year === selectedYear && h.name === compareFestival);
-
-                  return (
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h3 className="font-bold text-sm">Matriks Perbandingan 16 Negeri ({selectedYear})</h3>
-                        <select value={compareFestival} onChange={(e) => setCompareFestival(e.target.value)} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">
-                          {uniqueNames.map(n => <option key={n} value={n}>{n}</option>)}
-                        </select>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        {MALAYSIA_STATES.map(st => {
-                          const isHol = matchingHols.some(h => h.states.includes(st.id));
-                          const isUnconfirmed = matchingHols.some(h => h.unconfirmedStates?.includes(st.id));
-                          const isKpm = matchingHols.some(h => h.states.includes(st.id) && h.category === 'KPM Additional Holiday');
-                          return (
-                            <div key={st.id} className={`p-3 rounded-xl border ${
-                              isHol ? 'bg-[#EEF2E7] dark:bg-emerald-950/30 border-[#C7D1B7] dark:border-emerald-800'
-                                : isUnconfirmed ? 'bg-[#F7ECE0] dark:bg-[#CB8654]/14 border-[#CB8654]/45 dark:border-[#CB8654]/40'
-                                : 'bg-[#F4F5F7] dark:bg-[#272A32]/65 border-[#E5E7EB] dark:border-[#2E323C]'
-                            }`}>
-                              <p className="text-xs font-bold">{st.name}</p>
-                              <p className={`text-[11px] font-semibold mt-1 ${
-                                isHol ? 'text-[#5D6B47] dark:text-[#9BAA7D]' : isUnconfirmed ? 'text-[#9F5E32]' : 'text-[#6E727A]'
-                              }`}>
-                                {isKpm ? 'Cuti Tambahan KPM' : isHol ? '✓ Bercuti (Verified)' : isUnconfirmed ? '⚠ Belum Disahkan' : '✕ Tidak Bercuti'}
-                              </p>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })()}
-
-                {/* SUB-TAB D: LONG WEEKEND FINDER & SMART CALCULATORS */}
-                {holidaySubTab === 'optimizer' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-3">
-                      <h3 className="font-bold text-sm flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-[#CB8654]" /> Cadangan Long Weekend ({currentState.name} {selectedYear})
-                      </h3>
-                      <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                        {longWeekendOpportunities.map(op => (
-                          <div key={op.id} className="p-3.5 rounded-xl bg-[#F5E9DF]/70 dark:bg-[#CB8654]/15 border border-[#CB8654] dark:border-[#CB8654]/50">
-                            <div className="flex justify-between items-center">
-                              <span className="text-xs font-bold text-[#CB8654] dark:text-[#CB8654]">{op.holiday}</span>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#CB8654]/15 dark:bg-[#CB8654]/15 text-[#CB8654] dark:text-[#CB8654]">
-                                {op.totalDays} Hari Cuti
-                              </span>
-                            </div>
-                            <p className="text-xs text-[#4B5563] dark:text-[#D1D5DB] mt-1">{op.tip}</p>
-                            <p className="text-[10px] text-[#868B94] mt-1">{op.type} • Tarikh Cuti: {formatDisplayDate(op.holidayDate)}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
-                      <h3 className="font-bold text-sm flex items-center gap-2">
-                        <Calculator className="w-4 h-4 text-[#B65148]" /> Kalkulator Tarikh, Hari Bekerja & Hari Sekolah
-                      </h3>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-xs text-[#6E727A] block mb-1">Tarikh Mula</label>
-                          <input type="date" value={calcStart} onChange={(e) => setCalcStart(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold" />
-                        </div>
-                        <div>
-                          <label className="text-xs text-[#6E727A] block mb-1">Tarikh Tamat</label>
-                          <input type="date" value={calcEnd} onChange={(e) => setCalcEnd(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold" />
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
-                        <div className="p-3 rounded-xl bg-[#F4F5F7] dark:bg-[#272A32]/85">
-                          <p className="text-[11px] text-[#6E727A]">Jumlah Hari</p>
-                          <p className="text-xl font-black">{calcStats.total}</p>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]/90">
-                          <p className="text-[11px] text-[#B65148]">Hari Bekerja</p>
-                          <p className="text-xl font-black text-[#B65148] dark:text-[#DF9B80]">{calcStats.working}</p>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
-                          <p className="text-[11px] text-[#B65148]">Hari Sekolah (KPM)</p>
-                          <p className="text-xl font-black text-[#B65148] dark:text-[#DF9B80]">{calcStats.school}</p>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#F9EAE8] dark:bg-[#3F2623]">
-                          <p className="text-[11px] text-[#B65148]">Cuti Umum</p>
-                          <p className="text-xl font-black text-[#9B3E36] dark:text-[#DF9B80]">{calcStats.holidays}</p>
-                        </div>
-                        <div className="p-3 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
-                          <p className="text-[11px] text-[#6E727A]">Hujung Minggu</p>
-                          <p className="text-xl font-black">{calcStats.weekends}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <TakwimHolidaysView
+                holidaySubTab={holidaySubTab}
+                onChangeSubTab={setHolidaySubTab}
+                selectedYear={selectedYear}
+                todayISO={todayISO}
+                currentState={currentState}
+                malaysiaStates={MALAYSIA_STATES}
+                officialHolidays={OFFICIAL_HOLIDAYS}
+                stateHolidaysForYear={stateHolidaysForYear}
+                checkerDate={checkerDate}
+                onChangeCheckerDate={setCheckerDate}
+                checkerState={checkerState}
+                onChangeCheckerState={setCheckerState}
+                checkDateStatus={checkDateStatus}
+                compareFestival={compareFestival}
+                onChangeCompareFestival={setCompareFestival}
+                longWeekendOpportunities={longWeekendOpportunities}
+                calcStart={calcStart}
+                onChangeCalcStart={setCalcStart}
+                calcEnd={calcEnd}
+                onChangeCalcEnd={setCalcEnd}
+                calcStats={calcStats}
+                formatDisplayDate={formatDisplayDate}
+              />
             )}
 
             {/* ============================================================== */}
