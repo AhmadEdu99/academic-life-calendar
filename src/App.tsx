@@ -2107,83 +2107,82 @@ function Phase1AppInner() {
                   {/* PAPARAN TELEFON (< 1024px): Apple Clear Translucent Slide   */}
                   {/* Bubble (Januari 2027 di tengah) + Bubble "+ Acara" Tengah  */}
                   {/* ========================================================== */}
-                  <div className="lg:hidden flex flex-col items-center gap-2.5 pt-1">
-                    {/* Baris Atas: Slide Bubble Pemilihan Bulan + Ikon Bulat "+" di Atas Kanan */}
-                    <div className="w-full max-w-[390px] flex items-center gap-2">
-                      {/* 1. Slide Bubble Translucent Clear Apple UI/UX */}
-                      <div
-                        onTouchStart={handleCalBubbleTouchStart}
-                        onTouchMove={handleCalBubbleTouchMove}
-                        onTouchEnd={handleCalBubbleTouchEnd}
-                        style={{
-                          transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
-                        }}
-                        className="takwim-cal-slide-bubble flex-1 min-w-0 rounded-full px-1.5 py-1.5 flex items-center justify-between select-none touch-pan-y"
-                        aria-label="Leret kiri atau kanan untuk tukar bulan"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => stepCalendarCursor('prev')}
-                          aria-label="Bulan sebelumnya"
-                          className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
-                        >
-                          <ChevronLeft className="w-3.5 h-3.5" />
-                          <span>{prevCalHint}</span>
-                        </button>
-
-                        <div className="flex-1 min-w-0 px-0.5 text-center overflow-hidden">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setCalPickerYear(calCursor.getFullYear());
-                              setCalPickerOpen((prev) => !prev);
-                            }}
-                            aria-expanded={calPickerOpen}
-                            aria-label="Pilih bulan dan tahun"
-                            className="inline-flex items-center justify-center gap-1 max-w-full px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
-                          >
-                            <h2
-                              key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
-                              className={`takwim-sf-display text-[16px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
-                                calSlideDir === 'next'
-                                  ? 'takwim-cal-slide-next'
-                                  : calSlideDir === 'prev'
-                                  ? 'takwim-cal-slide-prev'
-                                  : ''
-                              }`}
-                            >
-                              {currentCalTitle}
-                            </h2>
-                            <ChevronDown
-                              className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
-                                calPickerOpen ? 'rotate-180' : ''
-                              }`}
-                            />
-                          </button>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => stepCalendarCursor('next')}
-                          aria-label="Bulan seterusnya"
-                          className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
-                        >
-                          <span>{nextCalHint}</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-
-                      {/* 2. Ikon Bulat "+" Kecil di Atas Kanan Pemilihan Bulan */}
+                  <div className="lg:hidden flex flex-col items-center gap-2 pt-0.5">
+                    {/* Baris 1: Ikon Bulat "+" di Atas Kanan (tidak mengganggu tab tukar bulan) */}
+                    <div className="w-full max-w-[390px] flex justify-end px-0.5">
                       <button
                         type="button"
                         onClick={() => setEventModal({ open: true, data: null })}
                         aria-label="Tambah Acara"
                         title="Tambah Acara"
                         style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                        className="w-10 h-10 shrink-0 rounded-full inline-flex items-center justify-center shadow-[0_10px_20px_-8px_rgba(182,81,72,0.65)] active:scale-92 transition cursor-pointer"
+                        className="w-9 h-9 rounded-full inline-flex items-center justify-center shadow-[0_10px_20px_-8px_rgba(182,81,72,0.68)] active:scale-92 transition cursor-pointer"
                       >
                         <Plus className="w-5 h-5 stroke-[2.5]" />
+                      </button>
+                    </div>
+
+                    {/* Baris 2: Slide Bubble Pemilihan Bulan Penuh (Apple Translucent Clear) */}
+                    <div
+                      onTouchStart={handleCalBubbleTouchStart}
+                      onTouchMove={handleCalBubbleTouchMove}
+                      onTouchEnd={handleCalBubbleTouchEnd}
+                      style={{
+                        transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
+                      }}
+                      className="takwim-cal-slide-bubble w-full max-w-[390px] rounded-full px-2 py-1.5 flex items-center justify-between select-none touch-pan-y"
+                      aria-label="Leret kiri atau kanan untuk tukar bulan"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => stepCalendarCursor('prev')}
+                        aria-label="Bulan sebelumnya"
+                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                        <span>{prevCalHint}</span>
+                      </button>
+
+                      <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCalPickerYear(calCursor.getFullYear());
+                            setCalPickerOpen((prev) => !prev);
+                          }}
+                          aria-expanded={calPickerOpen}
+                          aria-label="Pilih bulan dan tahun"
+                          className="inline-flex items-center justify-center gap-1 max-w-full px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
+                        >
+                          <h2
+                            key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
+                            className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
+                              calSlideDir === 'next'
+                                ? 'takwim-cal-slide-next'
+                                : calSlideDir === 'prev'
+                                ? 'takwim-cal-slide-prev'
+                                : ''
+                            }`}
+                          >
+                            {currentCalTitle}
+                          </h2>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
+                              calPickerOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => stepCalendarCursor('next')}
+                        aria-label="Bulan seterusnya"
+                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                      >
+                        <span>{nextCalHint}</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
@@ -4005,8 +4004,7 @@ function EventModalForm({
     endTime: initial?.endTime,
     durationMinutes: initial?.durationMinutes || 60,
   });
-  const initDuration = initRange ? initRange.durationMinutes : 60;
-  const presetValues = new Set([30, 60, 90, 120, 180, 240]);
+  const initialEnd = initRange ? initRange.endClock : '10:00';
 
   const [form, setForm] = useState({
     id: initial?.id || null,
@@ -4014,20 +4012,15 @@ function EventModalForm({
     category: initial?.category || 'Academic',
     startDate: initialDate,
     startTime: initialStart,
-    durationMode: presetValues.has(initDuration) ? initDuration : -1,
-    customEndTime: initRange ? initRange.endClock : '10:00',
+    endTime: initialEnd,
     location: initial?.location || '',
     notes: initial?.notes || '',
   });
 
   const startMeta = parseItemTimeMeta(form.startTime);
-  const computedEndTime =
-    form.durationMode === -1
-      ? form.customEndTime
-      : minutesToClock(startMeta.minutes + form.durationMode);
-  const endMeta = parseItemTimeMeta(computedEndTime);
+  const endMeta = parseItemTimeMeta(form.endTime);
   const computedDuration =
-    endMeta.isTimed && startMeta.isTimed && endMeta.minutes > startMeta.minutes
+    startMeta.isTimed && endMeta.isTimed && endMeta.minutes > startMeta.minutes
       ? endMeta.minutes - startMeta.minutes
       : 0;
 
@@ -4040,13 +4033,13 @@ function EventModalForm({
         startDate: form.startDate,
         endDate: form.startDate,
         startTime: form.startTime,
-        endTime: computedEndTime,
+        endTime: form.endTime,
         durationMinutes: computedDuration,
       },
       existingEvents,
       existingFlights
     );
-  }, [form.id, form.startDate, form.startTime, computedEndTime, computedDuration, existingEvents, existingFlights]);
+  }, [form.id, form.startDate, form.startTime, form.endTime, computedDuration, existingEvents, existingFlights]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
@@ -4092,7 +4085,7 @@ function EventModalForm({
             />
           </div>
 
-          {/* Masa Mula + Tempoh Masa */}
+          {/* Masa Mula & Masa Tamat */}
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
@@ -4101,63 +4094,34 @@ function EventModalForm({
               <input
                 type="time"
                 value={form.startTime}
-                onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                onChange={(e) => {
+                  const nextStart = e.target.value;
+                  const sM = parseItemTimeMeta(nextStart);
+                  const eM = parseItemTimeMeta(form.endTime);
+                  const adjustedEnd =
+                    sM.isTimed && (!eM.isTimed || eM.minutes <= sM.minutes)
+                      ? minutesToClock(Math.min(23 * 60 + 59, sM.minutes + 60))
+                      : form.endTime;
+                  setForm({ ...form, startTime: nextStart, endTime: adjustedEnd });
+                  if (error) setError('');
+                }}
                 className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
               />
             </div>
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
-                Tempoh Masa
-              </label>
-              <select
-                value={form.durationMode}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  setForm((prev) => ({
-                    ...prev,
-                    durationMode: val,
-                    customEndTime:
-                      val === -1
-                        ? minutesToClock(parseItemTimeMeta(prev.startTime).minutes + 60)
-                        : prev.customEndTime,
-                  }));
-                }}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold"
-              >
-                {TAKWIM_DURATION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {form.durationMode === -1 && (
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
                 Masa Tamat
               </label>
               <input
                 type="time"
-                value={form.customEndTime}
-                onChange={(e) => setForm({ ...form, customEndTime: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
+                value={form.endTime}
+                onChange={(e) => {
+                  setForm({ ...form, endTime: e.target.value });
+                  if (error) setError('');
+                }}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
               />
             </div>
-          )}
-
-          {/* Ringkasan Julat Masa */}
-          <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#272A32]/75 text-[11.5px] font-semibold text-[#4B4F56] dark:text-[#D1D5DB]">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#8C4730] dark:text-[#DF9B80]" />
-              <span className="terra-tabular">
-                {form.startTime} – {computedEndTime}
-              </span>
-            </span>
-            <span className="text-[11px] font-bold text-[#8C4730] dark:text-[#DF9B80]">
-              {computedDuration > 0 ? formatDurationLabel(computedDuration) : 'Masa tidak sah'}
-            </span>
           </div>
 
           {/* AMARAN PERTINDIHAN SEBELUM + ACARA DISIMPAN */}
@@ -4244,7 +4208,7 @@ function EventModalForm({
               startDate: form.startDate,
               endDate: form.startDate,
               startTime: form.startTime,
-              endTime: computedEndTime,
+              endTime: form.endTime,
               durationMinutes: computedDuration,
               location: form.location,
               notes: form.notes,
