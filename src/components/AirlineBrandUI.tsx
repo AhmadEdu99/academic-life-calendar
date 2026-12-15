@@ -10,7 +10,7 @@ export const AirlineTicketIdentity: React.FC<AirlineTicketIdentityProps> = ({ ai
   const ui = getAirlineUiTokens(airline);
 
   return (
-    <span className="inline-flex items-center gap-2 min-w-0">
+    <span data-airline-identity="true" className="inline-flex items-center gap-2 min-w-0">
       {/* Bekas Logo Jenama */}
       <span
         aria-hidden="true"

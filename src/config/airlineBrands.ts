@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export interface AirlineBrand {
   id: number;
   name: string;
@@ -24,11 +26,14 @@ export interface AirlineUiTokens {
   softBg: string;
   softText: string;
   softBorder: string;
+  inkLight: string;
+  inkDark: string;
+  cardStyle: CSSProperties;
 }
 
 /**
  * Centralized Airline Brand Color Mapping (40 Airlines)
- * Semua warna jenama diuruskan di sini sahaja supaya mudah diselenggara.
+ * Semua warna jenama dan janaan token UI penerbangan diuruskan di sini sahaja.
  */
 export const AIRLINE_BRANDS: readonly AirlineBrand[] = [
   { id: 1, name: 'AirAsia', code: 'AK', primary: '#FF0000', accent: '#FFFFFF', aliases: ['air asia'] },
@@ -91,12 +96,33 @@ function parseHex(hex: string): [number, number, number] {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return `#${clamp(r).toString(16).padStart(2, '0')}${clamp(g).toString(16).padStart(2, '0')}${clamp(b).toString(16).padStart(2, '0')}`.toUpperCase();
+}
+
+function mixHex(hex1: string, hex2: string, ratioHex2: number): string {
+  const [r1, g1, b1] = parseHex(hex1);
+  const [r2, g2, b2] = parseHex(hex2);
+  return rgbToHex(
+    r1 + (r2 - r1) * ratioHex2,
+    g1 + (g2 - g1) * ratioHex2,
+    b1 + (b2 - b1) * ratioHex2
+  );
+}
+
 export function getRelativeLuminance(hex: string): number {
   const [r, g, b] = parseHex(hex).map((v) => {
     const s = v / 255;
     return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function getContrastRatio(hex1: string, hex2: string): number {
+  const l1 = getRelativeLuminance(hex1);
+  const l2 = getRelativeLuminance(hex2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
 export function getContrastTextColor(bgHex: string): '#1D1D1B' | '#FFFFFF' {
@@ -106,6 +132,43 @@ export function getContrastTextColor(bgHex: string): '#1D1D1B' | '#FFFFFF' {
 export function hexToRgba(hex: string, alpha: number): string {
   const [r, g, b] = parseHex(hex);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function deriveReadableInks(primary: string, accent: string): { inkLight: string; inkDark: string } {
+  const accentLum = getRelativeLuminance(accent);
+
+  let inkLight = primary;
+  if (getContrastRatio(primary, '#FFFFFF') >= 4.5) {
+    inkLight = primary;
+  } else if (getContrastRatio(accent, '#FFFFFF') >= 4.5 && accentLum < 0.45) {
+    inkLight = accent;
+  } else {
+    for (let step = 1; step <= 15; step += 1) {
+      const candidate = mixHex(primary, '#111827', step * 0.06);
+      if (getContrastRatio(candidate, '#FFFFFF') >= 4.8) {
+        inkLight = candidate;
+        break;
+      }
+    }
+  }
+
+  const darkSurface = '#1A1D24';
+  let inkDark = primary;
+  if (getContrastRatio(primary, darkSurface) >= 4.8) {
+    inkDark = primary;
+  } else if (getContrastRatio(accent, darkSurface) >= 4.8 && accentLum < 0.9) {
+    inkDark = accent;
+  } else {
+    for (let step = 1; step <= 16; step += 1) {
+      const candidate = mixHex(primary, '#FFFFFF', step * 0.055);
+      if (getContrastRatio(candidate, darkSurface) >= 5.0) {
+        inkDark = candidate;
+        break;
+      }
+    }
+  }
+
+  return { inkLight, inkDark };
 }
 
 function normalizeQuery(value: string): string {
@@ -154,14 +217,36 @@ export function getAirlineUiTokens(airlineNameOrCode?: string | null): AirlineUi
 
   const onPrimary = getContrastTextColor(brand.primary);
   const onAccent = getContrastTextColor(brand.accent);
+  const { inkLight, inkDark } = deriveReadableInks(brand.primary, brand.accent);
 
   const visibleAccent = accentLum > 0.85 ? hexToRgba(brand.primary, 0.35) : brand.accent;
-  const visiblePrimaryForLightSurface =
-    primaryLum > 0.52
-      ? accentLum < 0.35
-        ? brand.accent
-        : '#374151'
-      : brand.primary;
+  const surfaceBase = primaryLum > 0.72 ? inkLight : brand.primary;
+  const surfaceBaseDark = primaryLum < 0.08 ? inkDark : brand.primary;
+
+  const cardBorder = hexToRgba(surfaceBase, 0.24);
+  const cardBorderDark = hexToRgba(surfaceBaseDark, 0.34);
+  const softBg = hexToRgba(surfaceBase, 0.085);
+  const softBgDark = hexToRgba(surfaceBaseDark, 0.16);
+  const washLight = hexToRgba(surfaceBase, 0.065);
+  const washDark = hexToRgba(surfaceBaseDark, 0.14);
+
+  const accentBar = `linear-gradient(90deg, ${brand.primary} 0%, ${brand.primary} 76%, ${brand.accent} 76%, ${brand.accent} 100%)`;
+
+  const cardStyle = {
+    borderColor: cardBorder,
+    '--ab-primary': brand.primary,
+    '--ab-accent': brand.accent,
+    '--ab-on-primary': onPrimary,
+    '--ab-bar': accentBar,
+    '--ab-ink': inkLight,
+    '--ab-ink-dark': inkDark,
+    '--ab-surface': softBg,
+    '--ab-surface-dark': softBgDark,
+    '--ab-border': cardBorder,
+    '--ab-border-dark': cardBorderDark,
+    '--ab-wash': washLight,
+    '--ab-wash-dark': washDark,
+  } as CSSProperties;
 
   return {
     brand,
@@ -169,16 +254,19 @@ export function getAirlineUiTokens(airlineNameOrCode?: string | null): AirlineUi
     accent: brand.accent,
     onPrimary,
     onAccent,
-    accentBar: `linear-gradient(90deg, ${brand.primary} 0%, ${brand.primary} 76%, ${brand.accent} 76%, ${brand.accent} 100%)`,
-    cardBorder: hexToRgba(primaryLum > 0.72 ? '#94A3B8' : brand.primary, 0.26),
+    accentBar,
+    cardBorder,
     badgeBg: brand.primary,
     badgeText: onPrimary,
     badgeBorder: accentLum > 0.85 ? hexToRgba(brand.primary, 0.25) : hexToRgba(brand.accent, 0.7),
     logoBg: brand.primary,
     logoText: onPrimary,
     logoRing: visibleAccent,
-    softBg: hexToRgba(primaryLum > 0.72 ? '#64748B' : brand.primary, 0.1),
-    softText: visiblePrimaryForLightSurface,
-    softBorder: hexToRgba(primaryLum > 0.72 ? '#64748B' : brand.primary, 0.24),
+    softBg,
+    softText: inkLight,
+    softBorder: cardBorder,
+    inkLight,
+    inkDark,
+    cardStyle,
   };
 }

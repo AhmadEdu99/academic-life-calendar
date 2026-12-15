@@ -2962,14 +2962,9 @@ function Phase1AppInner() {
               <div className="space-y-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div
-                role="img"
-                aria-label="Penerbangan"
-                title="Penerbangan"
-                className="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-[#1D1D1F]/[0.06] dark:bg-white/[0.09] border border-black/[0.06] dark:border-white/[0.1] text-[#1D1D1F] dark:text-[#F5F5F7]"
-              >
-                <Plane className="w-5 h-5" />
-              </div>
+                    <h2 className="takwim-sf-display text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+                Ready Nak Fly?
+              </h2>
                   </div>
                   <button
               type="button"
