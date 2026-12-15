@@ -158,131 +158,59 @@ function getCategoryAccent(category: string): {
   };
 }
 
-interface StateFlagMeta {
-  code: string;
-  background: string;
-}
-
-function getStateFlagMeta(state: MalaysiaStateItem): StateFlagMeta {
+function getStateFlagBackground(state: MalaysiaStateItem): string {
   const key = `${state.id} ${state.name}`.toLowerCase();
 
   if (key.includes('johor')) {
-    return {
-      code: 'JHR',
-      background:
-        'linear-gradient(90deg, #C8102E 0% 50%, transparent 50%) 0 0 / 100% 50% no-repeat, #002B7F',
-    };
+    return 'linear-gradient(90deg, #C8102E 0% 50%, transparent 50%) 0 0 / 100% 50% no-repeat, #002B7F';
   }
   if (key.includes('kedah')) {
-    return {
-      code: 'KDH',
-      background:
-        'radial-gradient(circle at 30% 30%, #F4C430 0% 18%, #007A3D 19% 27%, #C8102E 28% 100%)',
-    };
+    return 'linear-gradient(180deg, #C8102E 0% 36%, #007A3D 36% 64%, #C8102E 64% 100%)';
   }
   if (key.includes('kelantan')) {
-    return {
-      code: 'KTN',
-      background:
-        'radial-gradient(circle at 50% 50%, #FFFFFF 0% 24%, #D21034 25% 100%)',
-    };
+    return 'radial-gradient(circle at 50% 50%, #FFFFFF 0% 24%, #D21034 25% 100%)';
   }
   if (key.includes('melaka') || key.includes('malacca')) {
-    return {
-      code: 'MLK',
-      background:
-        'linear-gradient(90deg, #0032A0 0% 50%, transparent 50%) 0 0 / 100% 50% no-repeat, linear-gradient(180deg, #CE1126 0% 50%, #FFFFFF 50% 100%)',
-    };
+    return 'linear-gradient(180deg, #CE1126 0% 50%, #FFFFFF 50% 100%)';
   }
   if (key.includes('sembilan')) {
-    return {
-      code: 'NSN',
-      background:
-        'linear-gradient(135deg, #171717 0% 24%, #CE1126 24% 44%, #FCD116 44% 100%)',
-    };
+    return 'linear-gradient(135deg, #171717 0% 24%, #CE1126 24% 44%, #FCD116 44% 100%)';
   }
   if (key.includes('pahang')) {
-    return {
-      code: 'PHG',
-      background:
-        'linear-gradient(180deg, #FFFFFF 0% 50%, #171717 50% 100%)',
-    };
+    return 'linear-gradient(180deg, #FFFFFF 0% 50%, #171717 50% 100%)';
   }
   if (key.includes('pinang') || key.includes('penang')) {
-    return {
-      code: 'PNG',
-      background:
-        'linear-gradient(90deg, #38B6FF 0% 34%, #FFFFFF 34% 66%, #FFD100 66% 100%)',
-    };
+    return 'linear-gradient(90deg, #38B6FF 0% 34%, #FFFFFF 34% 66%, #FFD100 66% 100%)';
   }
   if (key.includes('perak')) {
-    return {
-      code: 'PRK',
-      background:
-        'linear-gradient(180deg, #FFFFFF 0% 33%, #FFD100 33% 67%, #171717 67% 100%)',
-    };
+    return 'linear-gradient(180deg, #FFFFFF 0% 33%, #FFD100 33% 67%, #171717 67% 100%)';
   }
   if (key.includes('perlis')) {
-    return {
-      code: 'PLS',
-      background:
-        'linear-gradient(180deg, #FFD100 0% 50%, #0038A8 50% 100%)',
-    };
+    return 'linear-gradient(180deg, #FFD100 0% 50%, #0038A8 50% 100%)';
   }
   if (key.includes('sabah')) {
-    return {
-      code: 'SBH',
-      background:
-        'linear-gradient(90deg, #58B8F0 0% 48%, transparent 48%) 0 0 / 100% 48% no-repeat, linear-gradient(180deg, #0052B4 0% 34%, #FFFFFF 34% 67%, #CE1126 67% 100%)',
-    };
+    return 'linear-gradient(180deg, #0052B4 0% 34%, #FFFFFF 34% 67%, #CE1126 67% 100%)';
   }
   if (key.includes('sarawak')) {
-    return {
-      code: 'SWK',
-      background:
-        'linear-gradient(135deg, #FFD100 0% 35%, #171717 35% 50%, #CE1126 50% 65%, #FFD100 65% 100%)',
-    };
+    return 'linear-gradient(180deg, #FFD100 0% 50%, #CE1126 50% 100%)';
   }
   if (key.includes('selangor')) {
-    return {
-      code: 'SGR',
-      background:
-        'conic-gradient(#FFD100 0deg 90deg, #CE1126 90deg 180deg, #FFD100 180deg 270deg, #CE1126 270deg 360deg)',
-    };
+    return 'conic-gradient(#FFD100 0deg 90deg, #CE1126 90deg 180deg, #FFD100 180deg 270deg, #CE1126 270deg 360deg)';
   }
   if (key.includes('terengganu')) {
-    return {
-      code: 'TRG',
-      background:
-        'radial-gradient(circle at 50% 50%, #171717 0% 54%, #FFFFFF 55% 100%)',
-    };
+    return 'radial-gradient(circle at 50% 50%, #171717 0% 54%, #FFFFFF 55% 100%)';
   }
-  if (key.includes('kuala lumpur') || key.includes('kl')) {
-    return {
-      code: 'KL',
-      background:
-        'linear-gradient(180deg, #CE1126 0% 14%, #FFFFFF 14% 26%, #0032A0 26% 74%, #FFFFFF 74% 86%, #CE1126 86% 100%)',
-    };
+  if (key.includes('kuala lumpur')) {
+    return 'linear-gradient(180deg, #CE1126 0% 14%, #FFFFFF 14% 26%, #0032A0 26% 74%, #FFFFFF 74% 86%, #CE1126 86% 100%)';
   }
   if (key.includes('labuan')) {
-    return {
-      code: 'LBN',
-      background:
-        'linear-gradient(180deg, #CE1126 0% 33%, #FFFFFF 33% 67%, #0032A0 67% 100%)',
-    };
+    return 'linear-gradient(180deg, #CE1126 0% 33%, #FFFFFF 33% 67%, #0032A0 67% 100%)';
   }
   if (key.includes('putrajaya')) {
-    return {
-      code: 'PJY',
-      background:
-        'linear-gradient(90deg, #0032A0 0% 25%, #FFD100 25% 75%, #0032A0 75% 100%)',
-    };
+    return 'linear-gradient(90deg, #0032A0 0% 25%, #FFD100 25% 75%, #0032A0 75% 100%)';
   }
 
-  return {
-    code: state.name.slice(0, 3).toUpperCase(),
-    background: 'linear-gradient(135deg, #0032A0 0%, #CE1126 50%, #FFD100 100%)',
-  };
+  return 'linear-gradient(135deg, #0032A0 0%, #CE1126 50%, #FFD100 100%)';
 }
 
 function normalizeSubTab(raw: string): NormalizedSubTab {
@@ -746,10 +674,10 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
 
       {/* 4. BANDING (APPLE WATCH HONEYCOMB 16 NEGERI) */}
       {activeTab === 'compare' && (
-        <section className="max-w-xl mx-auto rounded-[30px] bg-[#F2F3F6] dark:bg-[#1A1D24] border border-[#E2E5EC] dark:border-[#2E323C] shadow-[0_14px_34px_-22px_rgba(15,23,42,0.2)] p-5 sm:p-6 space-y-5">
-          {/* Tajuk + Pemilih Perayaan */}
-          <div className="text-center space-y-3">
-            <h3 className="takwim-sf-display text-[24px] sm:text-[28px] font-bold tracking-[-0.035em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+        <section className="max-w-xl mx-auto rounded-[32px] bg-[#F5F5F7] dark:bg-[#111318] border border-black/[0.06] dark:border-white/[0.08] shadow-[0_20px_44px_-28px_rgba(15,23,42,0.28)] px-5 py-7 sm:px-7 sm:py-8 space-y-6">
+          {/* Tajuk */}
+          <div className="text-center space-y-4">
+            <h3 className="takwim-sf-display text-[26px] sm:text-[30px] font-bold tracking-[-0.04em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
               Negeri mana yang cuti?{' '}
               <span aria-hidden="true" className="inline-block align-baseline">
                 🤔
@@ -764,7 +692,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                     onChangeCompareFestival(e.target.value);
                     setSelectedCompareStateId(null);
                   }}
-                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-full bg-white dark:bg-[#232731] border border-black/[0.07] dark:border-white/[0.1] shadow-[0_6px_16px_-10px_rgba(15,23,42,0.18)] text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] text-center focus:outline-none cursor-pointer"
+                  className="w-full appearance-none pl-4 pr-9 py-2.5 rounded-full bg-white dark:bg-[#1C1F27] border border-black/[0.07] dark:border-white/[0.1] shadow-[0_6px_16px_-10px_rgba(15,23,42,0.18)] text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] text-center focus:outline-none cursor-pointer"
                 >
                   {uniqueFestivalNames.map((name) => (
                     <option key={name} value={name} className="bg-white dark:bg-[#1E2026]">
@@ -777,30 +705,21 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
             </div>
           </div>
 
-          {/* Apple Watch Honeycomb Cluster (Bulat-bulat Kecil, Ditekan Baru Besar) */}
-          <div className="rounded-[26px] bg-[#E8EBF1]/80 dark:bg-[#14171D] border border-black/[0.05] dark:border-white/[0.07] px-3 py-6 sm:px-5 sm:py-7">
-            <div className="flex flex-col items-center gap-3 sm:gap-3.5">
+          {/* Honeycomb: bulat kecil, ditekan baru besar */}
+          <div className="rounded-[28px] bg-white/60 dark:bg-black/30 border border-black/[0.04] dark:border-white/[0.06] px-3 py-7 sm:px-5 sm:py-8">
+            <div className="flex flex-col items-center gap-3.5 sm:gap-4">
               {compareHoneycombRows.map((row, rowIndex) => (
                 <div
                   key={rowIndex}
-                  className={`flex items-center justify-center gap-3 sm:gap-4 ${
+                  className={`flex items-center justify-center gap-3.5 sm:gap-4 ${
                     rowIndex % 2 === 0
-                      ? '-translate-x-2.5 sm:-translate-x-3.5'
-                      : 'translate-x-2.5 sm:translate-x-3.5'
+                      ? '-translate-x-3 sm:-translate-x-4'
+                      : 'translate-x-3 sm:translate-x-4'
                   }`}
                 >
-                  {row.map(({ state, isHol, isUnconfirmed, isKpm }) => {
-                    const flag = getStateFlagMeta(state);
+                  {row.map(({ state, isHol, isKpm }) => {
                     const isSelected = selectedCompareStateId === state.id;
                     const isOff = isHol || isKpm;
-
-                    const ringClass = isKpm
-                      ? 'ring-[2.5px] ring-[#14B8A6] ring-offset-2 ring-offset-[#E8EBF1] dark:ring-offset-[#14171D]'
-                      : isHol
-                        ? 'ring-[2.5px] ring-[#10B981] ring-offset-2 ring-offset-[#E8EBF1] dark:ring-offset-[#14171D]'
-                        : isUnconfirmed
-                          ? 'ring-2 ring-[#F59E0B] ring-offset-2 ring-offset-[#E8EBF1] dark:ring-offset-[#14171D]'
-                          : 'ring-1 ring-black/[0.14] dark:ring-white/[0.14]';
 
                     return (
                       <button
@@ -812,70 +731,28 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                           )
                         }
                         aria-pressed={isSelected}
-                        aria-label={`${state.name}: ${
-                          isKpm
-                            ? 'Cuti Tambahan KPM'
-                            : isHol
-                              ? 'Cuti'
-                              : isUnconfirmed
-                                ? 'Belum Disahkan'
-                                : 'Tidak Bercuti'
-                        }`}
+                        aria-label={`${state.name}: ${isOff ? 'Cuti' : 'Tidak cuti'}`}
                         style={{
+                          background: getStateFlagBackground(state),
                           transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
                         }}
-                        className={`relative w-[56px] h-[56px] sm:w-[64px] sm:h-[64px] rounded-full cursor-pointer select-none transition-all duration-300 focus:outline-none ${ringClass} ${
+                        className={`relative w-[54px] h-[54px] sm:w-[62px] sm:h-[62px] rounded-full overflow-hidden cursor-pointer select-none transition-all duration-300 focus:outline-none ${
                           isSelected
-                            ? 'scale-[1.34] z-30 opacity-100 saturate-100 shadow-[0_18px_32px_-8px_rgba(0,0,0,0.42)]'
-                            : isOff || isUnconfirmed
-                              ? 'scale-100 z-10 opacity-100 hover:scale-[1.1] shadow-[0_8px_18px_-10px_rgba(15,23,42,0.35)]'
-                              : 'scale-[0.92] z-10 opacity-45 saturate-[0.35] hover:opacity-80 hover:scale-100'
+                            ? 'scale-[1.38] z-30 opacity-100 saturate-100 ring-[3px] ring-white dark:ring-[#F5F5F7] shadow-[0_22px_36px_-10px_rgba(0,0,0,0.45)]'
+                            : isOff
+                              ? 'scale-100 z-10 opacity-100 saturate-100 ring-2 ring-white dark:ring-[#F5F5F7]/90 shadow-[0_10px_22px_-8px_rgba(16,185,129,0.55)] hover:scale-110'
+                              : 'scale-[0.9] z-10 opacity-35 saturate-0 ring-1 ring-black/10 dark:ring-white/10 hover:opacity-70 hover:scale-100'
                         }`}
                       >
-                        {/* Corak Warna Bendera Rasmi Negeri / Wilayah */}
+                        {/* Kilauan lembut ala kaca */}
                         <span
                           aria-hidden="true"
-                          style={{ background: flag.background }}
-                          className="absolute inset-0 rounded-full overflow-hidden"
-                        >
-                          <span
-                            className="absolute inset-0 rounded-full"
-                            style={{
-                              background:
-                                'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.08) 38%, rgba(0,0,0,0.16) 100%)',
-                            }}
-                          />
-                        </span>
-
-                        {/* Kod Ringkas Negeri di Tengah Bulatan */}
-                        <span className="relative z-10 inline-flex items-center justify-center px-1.5 py-[2px] rounded-full bg-black/55 backdrop-blur-[4px] border border-white/25 text-white text-[10px] sm:text-[11px] font-bold tracking-[0.03em] leading-none shadow-xs">
-                          {flag.code}
-                        </span>
-
-                        {/* Penanda Mikro Status Cuti / Semak */}
-                        {isOff && (
-                          <span
-                            aria-hidden="true"
-                            className={`absolute -bottom-0.5 -right-0.5 z-20 w-[18px] h-[18px] rounded-full border-2 border-[#E8EBF1] dark:border-[#14171D] flex items-center justify-center text-white shadow-xs ${
-                              isKpm ? 'bg-[#0F766E]' : 'bg-[#10B981]'
-                            }`}
-                          >
-                            {isKpm ? (
-                              <GraduationCap className="w-2.5 h-2.5" />
-                            ) : (
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            )}
-                          </span>
-                        )}
-
-                        {!isOff && isUnconfirmed && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute -bottom-0.5 -right-0.5 z-20 w-[18px] h-[18px] rounded-full border-2 border-[#E8EBF1] dark:border-[#14171D] bg-[#F59E0B] flex items-center justify-center text-white shadow-xs"
-                          >
-                            <AlertCircle className="w-2.5 h-2.5" />
-                          </span>
-                        )}
+                          className="absolute inset-0 rounded-full"
+                          style={{
+                            background:
+                              'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.08) 40%, rgba(0,0,0,0.14) 100%)',
+                          }}
+                        />
                       </button>
                     );
                   })}
@@ -884,105 +761,60 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
             </div>
           </div>
 
-          {/* Kad Fokus Apple Watch Apabila Bulatan Ditekan */}
-          {selectedCompareItem ? (() => {
-            const { state, isHol, isUnconfirmed, isKpm } = selectedCompareItem;
-            const flag = getStateFlagMeta(state);
-            const isOff = isHol || isKpm;
+          {/* Kad nama negeri apabila ditekan */}
+          <div className="min-h-[64px] flex items-center justify-center">
+            {selectedCompareItem ? (() => {
+              const { state, isHol, isUnconfirmed, isKpm } = selectedCompareItem;
+              const isOff = isHol || isKpm;
 
-            return (
-              <div className="rounded-[22px] bg-white dark:bg-[#232731] border border-black/[0.06] dark:border-white/[0.1] shadow-[0_12px_26px_-14px_rgba(15,23,42,0.22)] px-4 py-3.5 flex items-center gap-3.5">
-                <div
-                  style={{ background: flag.background }}
-                  className={`relative w-12 h-12 rounded-full shrink-0 overflow-hidden shadow-sm ${
-                    isKpm
-                      ? 'ring-2 ring-[#14B8A6] ring-offset-2 ring-offset-white dark:ring-offset-[#232731]'
-                      : isHol
-                        ? 'ring-2 ring-[#10B981] ring-offset-2 ring-offset-white dark:ring-offset-[#232731]'
-                        : isUnconfirmed
-                          ? 'ring-2 ring-[#F59E0B] ring-offset-2 ring-offset-white dark:ring-offset-[#232731]'
-                          : 'ring-1 ring-black/15 dark:ring-white/15'
-                  }`}
-                >
-                  <span
-                    className="absolute inset-0 rounded-full"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 30% 22%, rgba(255,255,255,0.38) 0%, transparent 55%, rgba(0,0,0,0.14) 100%)',
-                    }}
-                  />
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="takwim-sf-display text-[15px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+              return (
+                <div className="w-full rounded-[22px] bg-white dark:bg-[#1C1F27] border border-black/[0.06] dark:border-white/[0.1] shadow-[0_12px_26px_-16px_rgba(15,23,42,0.25)] px-5 py-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="takwim-sf-display text-[16px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                       {state.name}
                     </p>
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#9CA3AF] shrink-0">
-                      Kump. {state.group}
-                    </span>
+                    <p className="mt-0.5 text-[11.5px] font-medium text-[#86868B] dark:text-[#9CA3AF]">
+                      Kumpulan {state.group}
+                    </p>
                   </div>
-                  <p
-                    className={`mt-0.5 text-[12px] font-semibold ${
-                      isKpm
-                        ? 'text-[#0F766E] dark:text-[#5EEAD4]'
-                        : isHol
-                          ? 'text-[#1F513A] dark:text-[#6EE7B7]'
-                          : isUnconfirmed
-                            ? 'text-[#B45309] dark:text-[#FBBF24]'
-                            : 'text-[#86868B] dark:text-[#9CA3AF]'
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-[12.5px] font-semibold shrink-0 ${
+                      isOff
+                        ? 'text-[#047857] dark:text-[#6EE7B7]'
+                        : isUnconfirmed
+                          ? 'text-[#B45309] dark:text-[#FBBF24]'
+                          : 'text-[#86868B] dark:text-[#9CA3AF]'
                     }`}
                   >
-                    {isKpm
-                      ? 'Cuti Tambahan KPM'
-                      : isHol
-                        ? 'Cuti Umum'
-                        : isUnconfirmed
-                          ? 'Belum Disahkan'
-                          : 'Tidak Bercuti'}
-                  </p>
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        isOff
+                          ? 'bg-[#10B981]'
+                          : isUnconfirmed
+                            ? 'bg-[#F59E0B]'
+                            : 'bg-[#9CA3AF]'
+                      }`}
+                    />
+                    {isKpm ? 'Cuti (KPM)' : isHol ? 'Cuti' : isUnconfirmed ? 'Belum disahkan' : 'Tidak cuti'}
+                  </span>
                 </div>
+              );
+            })() : (
+              <p className="text-center text-[11.5px] font-medium text-[#86868B] dark:text-[#8E95A5]">
+                Ketik bulatan negeri untuk melihat butiran
+              </p>
+            )}
+          </div>
 
-                <span
-                  className={`inline-flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${
-                    isOff
-                      ? 'bg-[#E7F3EC] text-[#1F513A] dark:bg-[#17352B] dark:text-[#6EE7B7]'
-                      : isUnconfirmed
-                        ? 'bg-[#FEF3E6] text-[#B45309] dark:bg-[#3B2A1E] dark:text-[#FBBF24]'
-                        : 'bg-[#F6E9E8] text-[#9B3E36] dark:bg-[#382120] dark:text-[#FCA5A5]'
-                  }`}
-                >
-                  {isKpm ? (
-                    <GraduationCap className="w-4 h-4" />
-                  ) : isHol ? (
-                    <Check className="w-4 h-4 stroke-[2.5]" />
-                  ) : isUnconfirmed ? (
-                    <AlertCircle className="w-4 h-4" />
-                  ) : (
-                    <X className="w-4 h-4" />
-                  )}
-                </span>
-              </div>
-            );
-          })() : (
-            <p className="text-center text-[11.5px] font-medium text-[#86868B] dark:text-[#8E95A5]">
-              Ketik mana-mana bulatan negeri untuk besarkan
-            </p>
-          )}
-
-          {/* Petunjuk Cuti atau Tidak */}
-          <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] font-semibold text-[#424245] dark:text-[#CBD5E1]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-[#10B981]/25" />
-              <span>Cuti</span>
+          {/* Petunjuk */}
+          <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-6 text-[11.5px] font-semibold text-[#424245] dark:text-[#CBD5E1]">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-[#CE1126] via-[#FFD100] to-[#0032A0] ring-2 ring-white dark:ring-[#F5F5F7]/90 shadow-[0_4px_10px_-3px_rgba(16,185,129,0.6)]" />
+              <span>Cuti (berwarna)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] ring-2 ring-[#14B8A6]/25" />
-              <span>Cuti KPM</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[#86868B] dark:text-[#8E95A5]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#9CA3AF]/50 ring-1 ring-black/15 dark:ring-white/20" />
-              <span>Tidak Cuti</span>
+            <span className="inline-flex items-center gap-2 text-[#86868B] dark:text-[#8E95A5]">
+              <span className="w-3.5 h-3.5 rounded-full bg-[#9CA3AF] opacity-40 ring-1 ring-black/10 dark:ring-white/20" />
+              <span>Tidak cuti (pudar)</span>
             </span>
           </div>
         </section>
