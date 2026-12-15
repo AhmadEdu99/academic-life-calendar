@@ -559,47 +559,49 @@ body {
   }
 }
 
-/* TAKWIMMY APPLE-INSPIRED INTRO LANDING PAGE & FLUID TRANSITIONS V7 */
-:root {
-  --takwim-apple-font: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
-  --takwim-pill-bg: rgba(255, 255, 255, 0.78);
-  --takwim-hairline: rgba(0, 0, 0, 0.07);
-  --takwim-secondary: #6E6E73;
-}
-
-.dark {
-  --takwim-pill-bg: rgba(28, 30, 36, 0.72);
-  --takwim-hairline: rgba(255, 255, 255, 0.09);
-  --takwim-secondary: #98989D;
-}
-
-@keyframes takwim-app-fade-in {
+/* TAKWIMMY MINIMALIST LOGO SPLASH INTRO V8 */
+@keyframes takwim-splash-logo-seq {
   0% {
     opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.95);
   }
-  100% {
+  31.4% {
     opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
-}
-
-@keyframes takwim-landing-out {
-  0% {
+  71.4% {
     opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  91.4% {
+    opacity: 0;
     transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -10px, 0) scale(0.985);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes takwim-splash-bg-fade {
+  0%,
+  74.3% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
     pointer-events: none;
   }
 }
 
-@keyframes takwim-cta-sheen-move {
-  0% {
-    transform: translateX(-140%) skewX(-18deg);
+@keyframes takwim-splash-reduced-fade {
+  0%,
+  45% {
+    opacity: 1;
   }
   100% {
-    transform: translateX(260%) skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
@@ -614,313 +616,36 @@ body {
   }
 }
 
-.takwim-apple-landing {
-  font-family: var(--takwim-apple-font);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  color: #1D1D1F;
-  will-change: opacity, transform;
+.takwim-splash-overlay {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--terra-bg);
+  touch-action: none;
+  overscroll-behavior: none;
+  will-change: opacity;
+  animation: takwim-splash-bg-fade 1750ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-.dark .takwim-apple-landing {
-  color: #F5F5F7;
-}
-
-.takwim-landing-backdrop {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBFBFD 52%, #F4F5F7 100%);
-}
-
-.dark .takwim-landing-backdrop {
-  background: linear-gradient(180deg, #0B0C0E 0%, #111318 55%, #16181F 100%);
-}
-
-.takwim-landing-orb {
-  width: min(760px, 92vw);
-  height: 420px;
-  border-radius: 9999px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(203, 134, 84, 0.13) 0%,
-    rgba(182, 81, 72, 0.06) 45%,
-    transparent 74%
-  );
-}
-
-.dark .takwim-landing-orb {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(223, 155, 128, 0.14) 0%,
-    rgba(182, 81, 72, 0.07) 45%,
-    transparent 74%
-  );
-}
-
-.takwim-landing-nav {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-.dark .takwim-landing-nav {
-  background: rgba(11, 12, 14, 0.72);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.takwim-apple-wordmark,
-.takwim-apple-display {
-  font-family: var(--takwim-apple-font);
-}
-
-.takwim-apple-accent-text {
-  background: linear-gradient(135deg, #8C4730 0%, #B65148 52%, #CB8654 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.dark .takwim-apple-accent-text {
-  background: linear-gradient(135deg, #F2B9A1 0%, #DF9B80 55%, #CB8654 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Staggered Entrance (Fade-in + Slide-up + Subtle Scale) */
-.takwim-stagger-1,
-.takwim-stagger-2,
-.takwim-stagger-3,
-.takwim-stagger-4,
-.takwim-stagger-5 {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.99);
-  transition:
-    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.takwim-stagger-1.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 40ms; }
-.takwim-stagger-2.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 120ms; }
-.takwim-stagger-3.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 200ms; }
-.takwim-stagger-4.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 280ms; }
-.takwim-stagger-5.is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); transition-delay: 360ms; }
-
-/* Primary CTA Button + Micro-interactions */
-.takwim-cta-primary {
-  position: relative;
-  overflow: hidden;
-  background: #1D1D1F;
-  color: #FFFFFF;
-  box-shadow:
-    0 10px 24px -10px rgba(29, 29, 31, 0.42),
-    0 2px 6px -1px rgba(29, 29, 31, 0.12);
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms ease;
-}
-
-.dark .takwim-cta-primary {
-  background: #F5F5F7;
-  color: #1D1D1F;
-  box-shadow:
-    0 12px 28px -10px rgba(0, 0, 0, 0.65),
-    0 2px 8px -1px rgba(255, 255, 255, 0.08);
-}
-
-.takwim-cta-primary:hover {
-  transform: translate3d(0, -1.5px, 0) scale(1.012);
-  background: #2C2C30;
-  box-shadow:
-    0 16px 32px -12px rgba(140, 71, 48, 0.38),
-    0 4px 12px -2px rgba(29, 29, 31, 0.18);
-}
-
-.dark .takwim-cta-primary:hover {
-  background: #FFFFFF;
-  box-shadow:
-    0 16px 34px -12px rgba(223, 155, 128, 0.35),
-    0 4px 12px -2px rgba(0, 0, 0, 0.5);
-}
-
-.takwim-cta-primary:active {
-  transform: translate3d(0, 0, 0) scale(0.975);
-}
-
-.takwim-cta-sheen {
-  position: absolute;
-  inset: 0;
-  width: 45%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 100%
-  );
-  transform: translateX(-140%) skewX(-18deg);
-  pointer-events: none;
-}
-
-.dark .takwim-cta-sheen {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(154, 77, 51, 0.18) 50%,
-    transparent 100%
-  );
-}
-
-.takwim-cta-primary:hover .takwim-cta-sheen {
-  animation: takwim-cta-sheen-move 780ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Secondary CTA & Quiet Nav Controls */
-.takwim-cta-secondary {
-  background: rgba(255, 255, 255, 0.85);
-  color: #1D1D1F;
-  border: 1px solid rgba(0, 0, 0, 0.09);
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 220ms ease,
-    border-color 220ms ease;
-}
-
-.dark .takwim-cta-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  color: #F5F5F7;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-}
-
-.takwim-cta-secondary:hover {
-  transform: translate3d(0, -1px, 0);
-  background: #FFFFFF;
-  border-color: rgba(154, 77, 51, 0.28);
-}
-
-.dark .takwim-cta-secondary:hover {
-  background: rgba(255, 255, 255, 0.10);
-  border-color: rgba(223, 155, 128, 0.32);
-}
-
-.takwim-cta-secondary:active {
-  transform: scale(0.98);
-}
-
-.takwim-micro-icon-btn {
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
-}
-
-.dark .takwim-micro-icon-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.takwim-micro-icon-btn:hover {
-  transform: scale(1.06);
-  background: rgba(0, 0, 0, 0.07);
-}
-
-.dark .takwim-micro-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.takwim-quiet-link {
-  color: #1D1D1F;
-  background: rgba(0, 0, 0, 0.045);
-  transition: background-color 200ms ease, transform 200ms ease;
-}
-
-.dark .takwim-quiet-link {
-  color: #F5F5F7;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.takwim-quiet-link:hover {
-  background: rgba(154, 77, 51, 0.11);
-  color: #8C4730;
-}
-
-.dark .takwim-quiet-link:hover {
-  background: rgba(223, 155, 128, 0.16);
-  color: #DF9B80;
-}
-
-/* Preview Cards (Apple Frosted Bento) */
-.takwim-preview-card {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow:
-    0 4px 20px -6px rgba(15, 23, 42, 0.06),
-    0 1px 3px rgba(15, 23, 42, 0.03);
-  transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 280ms ease,
-    background-color 280ms ease;
-  will-change: transform;
-}
-
-.dark .takwim-preview-card {
-  background: rgba(24, 26, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 10px 28px -8px rgba(0, 0, 0, 0.48),
-    0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
-.takwim-preview-card:hover {
-  transform: translate3d(0, -3px, 0);
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(154, 77, 51, 0.24);
-  box-shadow:
-    0 18px 36px -14px rgba(140, 71, 48, 0.16),
-    0 4px 12px -2px rgba(15, 23, 42, 0.05);
-}
-
-.dark .takwim-preview-card:hover {
-  background: rgba(30, 33, 41, 0.88);
-  border-color: rgba(223, 155, 128, 0.28);
-  box-shadow:
-    0 20px 40px -14px rgba(0, 0, 0, 0.68),
-    0 4px 12px -2px rgba(0, 0, 0, 0.4);
-}
-
-.takwim-preview-card:active {
-  transform: translate3d(0, -1px, 0) scale(0.99);
-}
-
-/* Elegant Exit & App Reveal Transitions */
-.takwim-landing-exit {
-  animation: takwim-landing-out 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.takwim-app-reveal {
-  animation: takwim-app-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.takwim-splash-logo {
+  display: block;
+  width: clamp(72px, 18vw, 104px);
+  height: clamp(72px, 18vw, 104px);
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  will-change: transform, opacity;
+  animation: takwim-splash-logo-seq 1750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .takwim-stagger-1,
-  .takwim-stagger-2,
-  .takwim-stagger-3,
-  .takwim-stagger-4,
-  .takwim-stagger-5 {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+  .takwim-splash-overlay {
+    animation: takwim-splash-reduced-fade 420ms ease-out forwards;
   }
-  .takwim-cta-primary,
-  .takwim-cta-secondary,
-  .takwim-preview-card,
-  .takwim-landing-exit,
-  .takwim-app-reveal {
-    animation: none !important;
-    transition: none !important;
+
+  .takwim-splash-logo {
+    opacity: 1;
+    transform: none;
+    animation: none;
   }
 }
 
