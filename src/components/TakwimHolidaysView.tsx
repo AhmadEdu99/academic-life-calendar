@@ -390,7 +390,11 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                   <div
                     role="img"
                     aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
-                    className="w-16 h-16 rounded-[22px] bg-[#DCDFE7] dark:bg-[#2C313D] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[36px] leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_18px_-10px_rgba(0,0,0,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.5)] select-none"
+                    className={`w-16 h-16 rounded-[22px] border flex items-center justify-center text-[36px] leading-none select-none transition-colors ${
+                      checkerIsOff
+                        ? 'bg-[#2E7D5B] dark:bg-[#246A47] border-[#34D399]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_22px_-10px_rgba(33,81,59,0.5)]'
+                        : 'bg-[#CBD1DC] dark:bg-[#3A404E] border-black/[0.08] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_18px_-10px_rgba(0,0,0,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.5)]'
+                    }`}
                   >
                     {checkerIsOff ? '😄' : '😔'}
                   </div>
