@@ -559,12 +559,16 @@ body {
   }
 }
 
-/* TAKWIMMY WHOOSH INTRO & MOBILE UTAMA V4 */
+/* TAKWIMTV APPLE-GRADE WHOOSH INTRO & MOBILE UTAMA V5 */
 @keyframes takwim-whoosh-in {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.92);
-    filter: blur(8px);
+    transform: translate3d(0, 14px, 0) scale(0.86);
+    filter: blur(14px);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0px);
   }
   100% {
     opacity: 1;
@@ -576,24 +580,60 @@ body {
 @keyframes takwim-whoosh-out {
   0% {
     opacity: 1;
-    transform: scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
     filter: blur(0px);
   }
-  45% {
-    opacity: 0.96;
-    transform: scale(2.8);
-    filter: blur(0.8px);
+  28% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.14);
+    filter: blur(0px);
+  }
+  68% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(4.8);
+    filter: blur(2.5px);
   }
   100% {
     opacity: 0;
-    transform: scale(11);
-    filter: blur(10px);
+    transform: translate3d(0, 0, 0) scale(14);
+    filter: blur(12px);
+  }
+}
+
+@keyframes takwim-aura-breathe {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0) scale(0.76);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes takwim-aura-expand {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(2.4);
   }
 }
 
 @keyframes takwim-intro-dissolve {
-  0% { opacity: 1; }
-  100% { opacity: 0; pointer-events: none; }
+  0% {
+    opacity: 1;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  100% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    pointer-events: none;
+  }
 }
 
 /* Opacity sahaja (tiada transform) supaya position:fixed dock bawah sentiasa melekat pada viewport */
@@ -613,29 +653,87 @@ body {
   }
 }
 
+.takwim-intro-glass-veil {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28) 0%, rgba(246, 245, 243, 0.62) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+}
+
+.dark .takwim-intro-glass-veil {
+  background: radial-gradient(circle at 50% 50%, rgba(30, 32, 38, 0.34) 0%, rgba(15, 17, 21, 0.76) 100%);
+}
+
+.takwim-intro-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 46%, rgba(124, 74, 45, 0.12) 100%);
+}
+
+.dark .takwim-intro-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.takwim-intro-aura {
+  animation: takwim-aura-breathe 820ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+
+.takwim-intro-aura-expand {
+  animation: takwim-aura-expand 880ms cubic-bezier(0.32, 0, 0.15, 1) forwards;
+}
+
+.takwim-intro-brand-primary {
+  background: linear-gradient(135deg, #7C3D28 0%, #A4573D 52%, #C97A57 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .takwim-intro-brand-primary {
+  background: linear-gradient(135deg, #F3B69D 0%, #DF9B80 55%, #C87B5E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.takwim-intro-brand-accent {
+  background: linear-gradient(180deg, #1D1D1F 0%, #43454C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .takwim-intro-brand-accent {
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBD0DA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .takwim-whoosh-enter {
-  animation: takwim-whoosh-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center center;
+  animation: takwim-whoosh-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity, filter;
 }
 
 .takwim-whoosh-exit {
-  animation: takwim-whoosh-out 680ms cubic-bezier(0.55, 0.02, 0.2, 1) forwards;
+  transform-origin: center center;
+  animation: takwim-whoosh-out 860ms cubic-bezier(0.55, 0.02, 0.18, 1) forwards;
   will-change: transform, opacity, filter;
 }
 
 .takwim-intro-word-shadow {
-  filter: drop-shadow(0 18px 34px rgba(140, 71, 48, 0.28)) drop-shadow(0 5px 12px rgba(29, 29, 31, 0.14));
+  filter: drop-shadow(0 20px 38px rgba(140, 71, 48, 0.26)) drop-shadow(0 6px 14px rgba(29, 29, 31, 0.12));
 }
 
 .dark .takwim-intro-word-shadow {
-  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 28px rgba(223, 155, 128, 0.26));
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 32px rgba(223, 155, 128, 0.28));
 }
 
 .takwim-intro-fadeout {
-  animation: takwim-intro-dissolve 340ms ease-out forwards;
+  animation: takwim-intro-dissolve 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .takwim-app-reveal {
-  animation: takwim-app-fade-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: takwim-app-fade-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Hanya paparan utama mobile (< 1024px): semua kad/bubble translucent + shadow bawah premium */

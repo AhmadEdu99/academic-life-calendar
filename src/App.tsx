@@ -335,14 +335,17 @@ function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
   const [stage, setStage] = React.useState<'enter' | 'whoosh' | 'fade'>('enter');
 
   React.useEffect(() => {
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       onFinish();
       return;
     }
-    const t1 = window.setTimeout(() => setStage('whoosh'), 760);
-    const t2 = window.setTimeout(() => setStage('fade'), 1320);
-    const t3 = window.setTimeout(() => onFinish(), 1660);
+    const t1 = window.setTimeout(() => setStage('whoosh'), 820);
+    const t2 = window.setTimeout(() => setStage('fade'), 1340);
+    const t3 = window.setTimeout(() => onFinish(), 1760);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -359,20 +362,44 @@ function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
       }`}
       style={{ background: 'var(--terra-bg-gradient)' }}
     >
-      <div className="absolute inset-0 terra-grid-bg opacity-85" />
-      <div
-        className="w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full blur-3xl opacity-75 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, var(--terra-glow) 0%, transparent 70%)' }}
-      />
+      {/* Lapisan grid halus & frosted glass Apple */}
+      <div className="absolute inset-0 terra-grid-bg opacity-65 pointer-events-none" />
+      <div className="takwim-intro-glass-veil absolute inset-0 pointer-events-none" />
 
+      {/* Blur Gradient Sekeliling (Multi-layer Apple Ambient Aura) */}
       <div
-        className={`takwim-intro-word-shadow px-4 ${
+        className={`takwim-intro-aura absolute inset-0 flex items-center justify-center pointer-events-none ${
+          stage !== 'enter' ? 'takwim-intro-aura-expand' : ''
+        }`}
+      >
+        <div
+          className="w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] lg:w-[640px] lg:h-[640px] rounded-full blur-[72px] sm:blur-[96px] opacity-85"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(203,134,84,0.42) 0%, rgba(182,81,72,0.24) 42%, rgba(140,71,48,0.08) 68%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute w-[220px] h-[220px] sm:w-[340px] sm:h-[340px] rounded-full blur-[48px] opacity-90"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,248,242,0.65) 0%, rgba(223,155,128,0.22) 55%, transparent 100%)',
+          }}
+        />
+      </div>
+
+      {/* Vignette tepi lembut untuk kedalaman sinematik */}
+      <div className="takwim-intro-vignette absolute inset-0 pointer-events-none" />
+
+      {/* Wordmark TakwimTV tepat di tengah skrin */}
+      <div
+        className={`relative z-10 flex items-center justify-center px-6 takwim-intro-word-shadow ${
           stage === 'enter' ? 'takwim-whoosh-enter' : 'takwim-whoosh-exit'
         }`}
       >
-        <span className="takwim-sf-display text-[52px] sm:text-[68px] lg:text-[82px] font-extrabold leading-none tracking-[-0.045em]">
-          <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
-          <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
+        <span className="takwim-sf-display text-[54px] sm:text-[72px] lg:text-[88px] font-extrabold leading-none tracking-[-0.048em] inline-flex items-baseline">
+          <span className="takwim-intro-brand-primary">Takwim</span>
+          <span className="takwim-intro-brand-accent">TV</span>
         </span>
       </div>
     </div>
