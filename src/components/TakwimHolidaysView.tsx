@@ -371,24 +371,9 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
       {/* 2. HARI INI CUTI? */}
       {activeTab === 'checker' && (
         <section className="max-w-xl mx-auto">
-          <div
-            style={{
-              backdropFilter: 'blur(24px) saturate(165%)',
-              WebkitBackdropFilter: 'blur(24px) saturate(165%)',
-            }}
-            className="relative overflow-hidden rounded-[30px] bg-white/88 dark:bg-[#191C23]/92 border border-black/[0.06] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_20px_42px_-22px_rgba(15,23,42,0.24)] p-5 sm:p-6 space-y-5"
-          >
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-36 rounded-full blur-3xl opacity-35 dark:opacity-20 ${
-                checkerIsOff
-                  ? 'bg-gradient-to-br from-[#34D399] to-[#2DD4BF]'
-                  : 'bg-gradient-to-br from-[#94A3B8] to-[#60A5FA]'
-              }`}
-            />
-
+          <div className="rounded-[28px] bg-[#F2F3F6] dark:bg-[#1A1D24] border border-[#E2E5EC] dark:border-[#2E323C] shadow-[0_14px_32px_-20px_rgba(15,23,42,0.18)] p-5 sm:p-6 space-y-5">
             {/* Tajuk Utama Besar */}
-            <div className="relative z-10 text-center space-y-1">
+            <div className="text-center space-y-1">
               <h3 className="takwim-sf-display text-[26px] sm:text-[30px] font-bold tracking-[-0.035em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
                 Hari Ini Cuti?
               </h3>
@@ -397,89 +382,70 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               </p>
             </div>
 
-            {/* Kad Keputusan Ringkas + Emoji Gembira / Sedih */}
-            <div
-              className={`relative z-10 rounded-[24px] px-4 py-5 border text-center space-y-3 ${
-                checkerIsOff
-                  ? 'bg-[#EEF8F2]/90 dark:bg-[#152E26]/75 border-[#3D8B68]/20 dark:border-[#34D399]/25'
-                  : 'bg-[#F5F6F9]/92 dark:bg-white/[0.045] border-black/[0.05] dark:border-white/[0.08]'
-              }`}
-            >
-              <div className="flex flex-col items-center gap-2.5">
-                <div className="flex items-center justify-center gap-3">
+            {/* Kad Keputusan (Warna Gelap Sedikit Ikut Tema Web, Tanpa Gradient) */}
+            <div className="rounded-[22px] bg-[#E6E8EE] dark:bg-[#232731] border border-[#D9DCE4] dark:border-[#323744] px-4 pt-9 pb-5 text-center space-y-3">
+              {/* Emoji Kekal di Tengah + Ruangan Chat iMessage Putih Timbul di Atas Kanan */}
+              <div className="flex justify-center">
+                <div className="relative inline-flex items-center justify-center">
                   <div
                     role="img"
                     aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
-                    className={`w-16 h-16 rounded-[22px] flex items-center justify-center text-[34px] leading-none border shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_22px_-12px_rgba(15,23,42,0.22)] select-none shrink-0 ${
-                      checkerIsOff
-                        ? 'bg-white/90 dark:bg-[#1C3D31] border-[#34D399]/30'
-                        : 'bg-white/90 dark:bg-[#232836] border-black/[0.07] dark:border-white/[0.12]'
-                    }`}
+                    className="w-16 h-16 rounded-[22px] bg-[#DCDFE7] dark:bg-[#2C313D] border border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center text-[36px] leading-none shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_18px_-10px_rgba(0,0,0,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.5)] select-none"
                   >
                     {checkerIsOff ? '😄' : '😔'}
                   </div>
 
-                  {/* Ruang Cakap Emoji */}
-                  <div
-                    className={`relative px-3.5 py-2 rounded-[18px] rounded-bl-[6px] border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_8px_20px_-12px_rgba(15,23,42,0.22)] text-left ${
-                      checkerIsOff
-                        ? 'bg-white/92 dark:bg-[#1C3D31]/95 border-[#34D399]/35 text-[#1B4D36] dark:text-[#D1FAE5]'
-                        : 'bg-white/92 dark:bg-[#232836]/95 border-black/[0.08] dark:border-white/[0.12] text-[#1D1D1F] dark:text-[#E5E7EB]'
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute -left-[5px] bottom-2.5 w-2.5 h-2.5 rotate-45 border-l border-b ${
-                        checkerIsOff
-                          ? 'bg-white/92 dark:bg-[#1C3D31] border-[#34D399]/35'
-                          : 'bg-white/92 dark:bg-[#232836] border-black/[0.08] dark:border-white/[0.12]'
-                      }`}
-                    />
-                    <p className="relative z-10 text-[12.5px] sm:text-[13px] font-bold tracking-[-0.015em] leading-snug whitespace-nowrap">
-                      {checkerIsOff ? 'Okay jom zus!' : 'Buat-buat tak nampak.'}
-                    </p>
+                  {/* Ruangan Chat Gaya iMessage Putih (Atas Kanan & Timbul Sedikit Atas Emoji) */}
+                  <div className="absolute -top-6 left-[52%] sm:left-[62%] z-20 pointer-events-none select-none">
+                    <div className="relative bg-white text-[#1D1D1F] px-3 py-1.5 rounded-[16px] rounded-bl-[5px] shadow-[0_8px_20px_-6px_rgba(0,0,0,0.22),0_2px_6px_-2px_rgba(0,0,0,0.08)] border border-black/[0.05]">
+                      <p className="text-[11.5px] sm:text-[12px] font-semibold tracking-[-0.015em] leading-snug whitespace-nowrap">
+                        {checkerIsOff ? 'Okay jom zus!' : 'Buat-buat tak nampak.'}
+                      </p>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 12 12"
+                        className="absolute -bottom-[1px] -left-[5px] w-3 h-3 text-white fill-current"
+                      >
+                        <path d="M12 0v12H0c4.8 0 7.2-3.4 7.6-8.4L12 0z" />
+                      </svg>
+                    </div>
                   </div>
                 </div>
-
-                <div className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] ${
-                      checkerIsOff
-                        ? 'bg-[#21513B] text-white dark:bg-[#34D399] dark:text-[#0C2119]'
-                        : 'bg-[#1D1D1F]/10 text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#E5E7EB]'
-                    }`}
-                  >
-                    {checkerResult.verdict}
-                  </span>
-
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                      checkerResult.status === 'Verified'
-                        ? 'bg-white/90 text-[#245940] dark:bg-[#1E3B30] dark:text-[#A7F3D0]'
-                        : 'bg-[#FEF3E6] text-[#9F5E32] dark:bg-[#3B2A1E] dark:text-[#FDBA74]'
-                    }`}
-                  >
-                    {checkerResult.status === 'Verified' ? (
-                      <Check className="w-2.5 h-2.5" />
-                    ) : (
-                      <AlertCircle className="w-2.5 h-2.5" />
-                    )}
-                    <span>{checkerResult.status === 'Verified' ? 'Sah' : 'Semak'}</span>
-                  </span>
-                </div>
               </div>
 
-              <div className="space-y-1">
-                <h4 className="takwim-sf-display text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
-                  {checkerResult.title}
-                </h4>
-                <p className="text-[12px] text-[#424245] dark:text-[#CBD5E1] leading-relaxed max-w-md mx-auto">
-                  {checkerResult.reason}
-                </p>
+              <div className="inline-flex items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                    checkerIsOff
+                      ? 'bg-[#21513B] text-white dark:bg-[#34D399] dark:text-[#0C2119]'
+                      : 'bg-[#1D1D1F]/10 text-[#1D1D1F] dark:bg-white/[0.12] dark:text-[#E5E7EB]'
+                  }`}
+                >
+                  {checkerResult.verdict}
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    checkerResult.status === 'Verified'
+                      ? 'bg-white/80 text-[#245940] dark:bg-[#1E3B30] dark:text-[#A7F3D0]'
+                      : 'bg-[#FEF3E6] text-[#9F5E32] dark:bg-[#3B2A1E] dark:text-[#FDBA74]'
+                  }`}
+                >
+                  {checkerResult.status === 'Verified' ? (
+                    <Check className="w-2.5 h-2.5" />
+                  ) : (
+                    <AlertCircle className="w-2.5 h-2.5" />
+                  )}
+                  <span>{checkerResult.status === 'Verified' ? 'Sah' : 'Semak'}</span>
+                </span>
               </div>
+
+              <h4 className="takwim-sf-display text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
+                {checkerResult.title}
+              </h4>
 
               {checkerResult.source && (
-                <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-2 text-[10.5px]">
+                <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-2 text-[10.5px]">
                   <span className="font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
                     {checkerResult.source}
                   </span>
@@ -499,8 +465,8 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
             </div>
 
             {/* Pemilih Tarikh & Negeri */}
-            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-[#E6E8EE] dark:bg-[#232731] border border-[#D9DCE4] dark:border-[#323744]">
                 <Calendar className="w-4 h-4 text-[#6E6E73] dark:text-[#9CA3AF] shrink-0" />
                 <input
                   type="date"
@@ -510,7 +476,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                 />
               </label>
 
-              <label className="relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
+              <label className="relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-[#E6E8EE] dark:bg-[#232731] border border-[#D9DCE4] dark:border-[#323744]">
                 <MapPin className="w-4 h-4 text-[#6E6E73] dark:text-[#9CA3AF] shrink-0" />
                 <select
                   value={checkerState}
