@@ -2107,82 +2107,82 @@ function Phase1AppInner() {
                   {/* PAPARAN TELEFON (< 1024px): Apple Clear Translucent Slide   */}
                   {/* Bubble (Januari 2027 di tengah) + Bubble "+ Acara" Tengah  */}
                   {/* ========================================================== */}
-                  <div className="lg:hidden flex flex-col items-center gap-2 pt-0.5">
-                    {/* Baris 1: Ikon Bulat "+" di Atas Kanan (tidak mengganggu tab tukar bulan) */}
-                    <div className="w-full max-w-[390px] flex justify-end px-0.5">
+                  <div className="lg:hidden flex flex-col items-center gap-2.5 pt-1">
+                    {/* Bar Pemilihan Bulan Kekal di Kedudukan Asal + Bulat "+" Terapung di Atas Kanan */}
+                    <div className="relative w-full max-w-[390px]">
+                      <div
+                        onTouchStart={handleCalBubbleTouchStart}
+                        onTouchMove={handleCalBubbleTouchMove}
+                        onTouchEnd={handleCalBubbleTouchEnd}
+                        style={{
+                          transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
+                        }}
+                        className="takwim-cal-slide-bubble w-full rounded-full px-2 py-1.5 flex items-center justify-between select-none touch-pan-y"
+                        aria-label="Leret kiri atau kanan untuk tukar bulan"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => stepCalendarCursor('prev')}
+                          aria-label="Bulan sebelumnya"
+                          className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <span>{prevCalHint}</span>
+                        </button>
+
+                        <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCalPickerYear(calCursor.getFullYear());
+                              setCalPickerOpen((prev) => !prev);
+                            }}
+                            aria-expanded={calPickerOpen}
+                            aria-label="Pilih bulan dan tahun"
+                            className="inline-flex items-center justify-center gap-1 max-w-full px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
+                          >
+                            <h2
+                              key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
+                              className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
+                                calSlideDir === 'next'
+                                  ? 'takwim-cal-slide-next'
+                                  : calSlideDir === 'prev'
+                                  ? 'takwim-cal-slide-prev'
+                                  : ''
+                              }`}
+                            >
+                              {currentCalTitle}
+                            </h2>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
+                                calPickerOpen ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => stepCalendarCursor('next')}
+                          aria-label="Bulan seterusnya"
+                          className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                        >
+                          <span>{nextCalHint}</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Ikon Bulat "+" Terapung di Atas Kanan Tanpa Menolak Bar Bulan ke Bawah */}
                       <button
                         type="button"
                         onClick={() => setEventModal({ open: true, data: null })}
                         aria-label="Tambah Acara"
                         title="Tambah Acara"
                         style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                        className="w-9 h-9 rounded-full inline-flex items-center justify-center shadow-[0_10px_20px_-8px_rgba(182,81,72,0.68)] active:scale-92 transition cursor-pointer"
+                        className="absolute -top-4 -right-1 z-20 w-8 h-8 rounded-full inline-flex items-center justify-center ring-2 ring-white/90 dark:ring-[#1E2026]/90 shadow-[0_8px_18px_-6px_rgba(182,81,72,0.72)] active:scale-90 transition cursor-pointer"
                       >
-                        <Plus className="w-5 h-5 stroke-[2.5]" />
-                      </button>
-                    </div>
-
-                    {/* Baris 2: Slide Bubble Pemilihan Bulan Penuh (Apple Translucent Clear) */}
-                    <div
-                      onTouchStart={handleCalBubbleTouchStart}
-                      onTouchMove={handleCalBubbleTouchMove}
-                      onTouchEnd={handleCalBubbleTouchEnd}
-                      style={{
-                        transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
-                      }}
-                      className="takwim-cal-slide-bubble w-full max-w-[390px] rounded-full px-2 py-1.5 flex items-center justify-between select-none touch-pan-y"
-                      aria-label="Leret kiri atau kanan untuk tukar bulan"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => stepCalendarCursor('prev')}
-                        aria-label="Bulan sebelumnya"
-                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                        <span>{prevCalHint}</span>
-                      </button>
-
-                      <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCalPickerYear(calCursor.getFullYear());
-                            setCalPickerOpen((prev) => !prev);
-                          }}
-                          aria-expanded={calPickerOpen}
-                          aria-label="Pilih bulan dan tahun"
-                          className="inline-flex items-center justify-center gap-1 max-w-full px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
-                        >
-                          <h2
-                            key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
-                            className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
-                              calSlideDir === 'next'
-                                ? 'takwim-cal-slide-next'
-                                : calSlideDir === 'prev'
-                                ? 'takwim-cal-slide-prev'
-                                : ''
-                            }`}
-                          >
-                            {currentCalTitle}
-                          </h2>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
-                              calPickerOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => stepCalendarCursor('next')}
-                        aria-label="Bulan seterusnya"
-                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
-                      >
-                        <span>{nextCalHint}</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <Plus className="w-4 h-4 stroke-[2.6]" />
                       </button>
                     </div>
 
