@@ -6,7 +6,6 @@ import {
   Calendar,
   CalendarCheck,
   Check,
-  CheckCircle2,
   ChevronDown,
   ExternalLink,
   Flag,
@@ -322,11 +321,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               : 'bg-white/85 border-black/[0.07] text-[#1D1D1F] dark:bg-white/[0.08] dark:border-white/[0.12] dark:text-[#F5F5F7]'
           }`}
         >
-          <span
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              todayIsOff ? 'bg-[#10B981]' : 'bg-[#64748B] dark:bg-[#94A3B8]'
-            }`}
-          />
+          <span className="text-[13px] leading-none shrink-0" aria-hidden="true">{todayIsOff ? '😄' : '😔'}</span>
           <span className="text-[11px] font-bold tracking-[-0.01em] whitespace-nowrap">
             {todayIsOff ? 'Hari ini cuti' : 'Hari bekerja'}
           </span>
@@ -375,115 +370,94 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
 
       {/* 2. HARI INI CUTI? */}
       {activeTab === 'checker' && (
-        <section className="max-w-xl mx-auto space-y-3.5">
+        <section className="max-w-xl mx-auto">
           <div
             style={{
-              backdropFilter: 'blur(24px) saturate(160%)',
-              WebkitBackdropFilter: 'blur(24px) saturate(160%)',
+              backdropFilter: 'blur(24px) saturate(165%)',
+              WebkitBackdropFilter: 'blur(24px) saturate(165%)',
             }}
-            className="relative overflow-hidden rounded-[28px] bg-white/85 dark:bg-[#191C23]/90 border border-black/[0.06] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_38px_-20px_rgba(15,23,42,0.22)] p-4 sm:p-5 space-y-4"
+            className="relative overflow-hidden rounded-[30px] bg-white/88 dark:bg-[#191C23]/92 border border-black/[0.06] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.92),0_20px_42px_-22px_rgba(15,23,42,0.24)] p-5 sm:p-6 space-y-5"
           >
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute -top-14 -right-10 w-36 h-36 rounded-full blur-3xl opacity-30 dark:opacity-20 ${
+              className={`pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-36 rounded-full blur-3xl opacity-35 dark:opacity-20 ${
                 checkerIsOff
                   ? 'bg-gradient-to-br from-[#34D399] to-[#2DD4BF]'
                   : 'bg-gradient-to-br from-[#94A3B8] to-[#60A5FA]'
               }`}
             />
 
-            <div className="relative z-10 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-[13px] border ${
+            {/* Tajuk Utama Besar */}
+            <div className="relative z-10 text-center space-y-1">
+              <h3 className="takwim-sf-display text-[26px] sm:text-[30px] font-bold tracking-[-0.035em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+                Hari Ini Cuti?
+              </h3>
+              <p className="text-[12px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF]">
+                {formatDisplayDate(checkerDate)}
+              </p>
+            </div>
+
+            {/* Kad Keputusan Ringkas + Emoji Gembira / Sedih */}
+            <div
+              className={`relative z-10 rounded-[24px] px-4 py-5 border text-center space-y-3 ${
+                checkerIsOff
+                  ? 'bg-[#EEF8F2]/90 dark:bg-[#152E26]/75 border-[#3D8B68]/20 dark:border-[#34D399]/25'
+                  : 'bg-[#F5F6F9]/92 dark:bg-white/[0.045] border-black/[0.05] dark:border-white/[0.08]'
+              }`}
+            >
+              <div className="flex flex-col items-center gap-2.5">
+                <div
+                  role="img"
+                  aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
+                  className={`w-16 h-16 rounded-[22px] flex items-center justify-center text-[34px] leading-none border shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_22px_-12px_rgba(15,23,42,0.22)] select-none ${
                     checkerIsOff
-                      ? 'bg-[#E9F7F0] text-[#1F513A] border-[#2D6A4F]/15 dark:bg-[#1A382E] dark:text-[#6EE7B7] dark:border-white/[0.1]'
-                      : 'bg-[#F1F3F7] text-[#334155] border-black/[0.06] dark:bg-white/[0.08] dark:text-[#CBD5E1] dark:border-white/[0.1]'
+                      ? 'bg-white/90 dark:bg-[#1C3D31] border-[#34D399]/30'
+                      : 'bg-white/90 dark:bg-[#232836] border-black/[0.07] dark:border-white/[0.12]'
                   }`}
                 >
-                  <CalendarCheck className="w-[18px] h-[18px]" />
-                </span>
-                <div>
-                  <h3 className="takwim-sf-display text-[16px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
-                    Hari Ini Cuti?
-                  </h3>
-                  <p className="text-[11px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF]">
-                    {formatDisplayDate(checkerDate)}
-                  </p>
+                  {checkerIsOff ? '😄' : '😔'}
+                </div>
+
+                <div className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                      checkerIsOff
+                        ? 'bg-[#21513B] text-white dark:bg-[#34D399] dark:text-[#0C2119]'
+                        : 'bg-[#1D1D1F]/10 text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#E5E7EB]'
+                    }`}
+                  >
+                    {checkerResult.verdict}
+                  </span>
+
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      checkerResult.status === 'Verified'
+                        ? 'bg-white/90 text-[#245940] dark:bg-[#1E3B30] dark:text-[#A7F3D0]'
+                        : 'bg-[#FEF3E6] text-[#9F5E32] dark:bg-[#3B2A1E] dark:text-[#FDBA74]'
+                    }`}
+                  >
+                    {checkerResult.status === 'Verified' ? (
+                      <Check className="w-2.5 h-2.5" />
+                    ) : (
+                      <AlertCircle className="w-2.5 h-2.5" />
+                    )}
+                    <span>{checkerResult.status === 'Verified' ? 'Sah' : 'Semak'}</span>
+                  </span>
                 </div>
               </div>
 
-              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-black/[0.045] dark:bg-white/[0.06]">
-                {[
-                  { label: 'Hari Ini', iso: todayISO },
-                  { label: 'Esok', iso: addDaysIso(todayISO, 1) },
-                ].map((q) => (
-                  <button
-                    key={q.label}
-                    type="button"
-                    onClick={() => onChangeCheckerDate(q.iso)}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ${
-                      checkerDate === q.iso
-                        ? 'bg-white dark:bg-[#2A2F3D] text-[#1D1D1F] dark:text-white shadow-xs'
-                        : 'text-[#6E6E73] dark:text-[#9CA3AF]'
-                    }`}
-                  >
-                    {q.label}
-                  </button>
-                ))}
+              <div className="space-y-1">
+                <h4 className="takwim-sf-display text-[20px] sm:text-[22px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
+                  {checkerResult.title}
+                </h4>
+                <p className="text-[12px] text-[#424245] dark:text-[#CBD5E1] leading-relaxed max-w-md mx-auto">
+                  {checkerResult.reason}
+                </p>
               </div>
-            </div>
-
-            <div
-              className={`relative z-10 rounded-[22px] p-4 border space-y-2 ${
-                checkerIsOff
-                  ? 'bg-[#EEF8F2]/85 dark:bg-[#152E26]/75 border-[#3D8B68]/20 dark:border-[#34D399]/20'
-                  : 'bg-[#F5F6F9]/90 dark:bg-white/[0.045] border-black/[0.05] dark:border-white/[0.08]'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] ${
-                    checkerIsOff
-                      ? 'bg-[#21513B] text-white dark:bg-[#34D399] dark:text-[#0C2119]'
-                      : 'bg-[#1D1D1F]/10 text-[#1D1D1F] dark:bg-white/[0.1] dark:text-[#E5E7EB]'
-                  }`}
-                >
-                  {checkerIsOff ? (
-                    <CheckCircle2 className="w-3 h-3" />
-                  ) : (
-                    <Calendar className="w-3 h-3" />
-                  )}
-                  <span>{checkerResult.verdict}</span>
-                </span>
-
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                    checkerResult.status === 'Verified'
-                      ? 'bg-white/85 text-[#245940] dark:bg-[#1E3B30] dark:text-[#A7F3D0]'
-                      : 'bg-[#FEF3E6] text-[#9F5E32] dark:bg-[#3B2A1E] dark:text-[#FDBA74]'
-                  }`}
-                >
-                  {checkerResult.status === 'Verified' ? (
-                    <Check className="w-2.5 h-2.5" />
-                  ) : (
-                    <AlertCircle className="w-2.5 h-2.5" />
-                  )}
-                  <span>{checkerResult.status === 'Verified' ? 'Sah' : 'Semak'}</span>
-                </span>
-              </div>
-
-              <h4 className="takwim-sf-display text-[19px] sm:text-[21px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
-                {checkerResult.title}
-              </h4>
-
-              <p className="text-[12px] text-[#424245] dark:text-[#CBD5E1] leading-relaxed">
-                {checkerResult.reason}
-              </p>
 
               {checkerResult.source && (
-                <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
+                <div className="pt-2.5 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-2 text-[10.5px]">
+                  <span className="font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
                     {checkerResult.source}
                   </span>
                   {checkerResult.url && (
@@ -491,7 +465,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                       href={checkerResult.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#2E4674] dark:text-[#93C5FD] hover:underline shrink-0"
+                      className="inline-flex items-center gap-1 font-semibold text-[#2E4674] dark:text-[#93C5FD] hover:underline shrink-0"
                     >
                       <span>Sumber</span>
                       <ExternalLink className="w-3 h-3" />
@@ -501,8 +475,9 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               )}
             </div>
 
+            {/* Pemilih Tarikh & Negeri */}
             <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label className="flex items-center gap-2.5 px-3 py-2 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
+              <label className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
                 <Calendar className="w-4 h-4 text-[#6E6E73] dark:text-[#9CA3AF] shrink-0" />
                 <input
                   type="date"
@@ -512,7 +487,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                 />
               </label>
 
-              <label className="relative flex items-center gap-2.5 px-3 py-2 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
+              <label className="relative flex items-center gap-2.5 px-3.5 py-2.5 rounded-[16px] bg-black/[0.035] dark:bg-white/[0.055] border border-black/[0.05] dark:border-white/[0.08]">
                 <MapPin className="w-4 h-4 text-[#6E6E73] dark:text-[#9CA3AF] shrink-0" />
                 <select
                   value={checkerState}
