@@ -40,6 +40,9 @@ import {
   Sun,
   Moon,
   Plus,
+  Pencil,
+  Banknote,
+  MapPin,
   ChevronLeft,
   ChevronRight,
   AlertTriangle,
@@ -330,9 +333,82 @@ function AnimatedStatNumber({ value }: { value: number }) {
   return <>{display}</>;
 }
 
+function MobileIntroSplash({ onFinish }: { onFinish: () => void }) {
+  const [stage, setStage] = React.useState<'orbit' | 'exit' | 'fade'>('orbit');
+
+  React.useEffect(() => {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      onFinish();
+      return;
+    }
+    const t1 = window.setTimeout(() => setStage('exit'), 1320);
+    const t2 = window.setTimeout(() => setStage('fade'), 1960);
+    const t3 = window.setTimeout(() => onFinish(), 2340);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, [onFinish]);
+
+  return (
+    <div
+      onClick={onFinish}
+      aria-hidden="true"
+      className={`lg:hidden fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none ${
+        stage === 'fade' ? 'takwim-intro-fadeout' : ''
+      }`}
+      style={{ background: 'var(--terra-bg-gradient)' }}
+    >
+      <div className="absolute inset-0 terra-grid-bg opacity-85" />
+      <div
+        className="w-72 h-72 rounded-full blur-3xl opacity-75 pointer-events-none"
+        style={{ background: 'radial-gradient(circle, var(--terra-glow) 0%, transparent 70%)' }}
+      />
+
+      <div className="relative flex items-center justify-center">
+        <div className="takwim-intro-wordmark relative px-4 py-2">
+          <span className="takwim-sf-display text-[44px] sm:text-[50px] font-extrabold leading-none tracking-[-0.045em]">
+            <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
+            <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
+          </span>
+
+          <span
+            className="takwim-intro-pin absolute -bottom-3.5 -left-2.5 w-8 h-8 rounded-full inline-flex items-center justify-center shadow-lg border"
+            style={{
+              backgroundColor: 'var(--terra-surface)',
+              borderColor: 'var(--terra-border-strong)',
+            }}
+          >
+            <MapPin className="w-4 h-4 text-[#B65148] dark:text-[#DF9B80]" />
+          </span>
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          {stage === 'orbit' ? (
+            <div className="takwim-plane-orbit">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center shadow-md bg-[#7C4A2D] dark:bg-[#DF9B80] text-white dark:text-[#16181D]">
+                <Plane className="w-4 h-4" />
+              </div>
+            </div>
+          ) : (
+            <div className="takwim-plane-zoom-out">
+              <div className="w-9 h-9 rounded-full flex items-center justify-center shadow-xl bg-[#7C4A2D] dark:bg-[#DF9B80] text-white dark:text-[#16181D]">
+                <Plane className="w-4 h-4" />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Phase1AppInner() {
   // Core Navigation & UI State
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [introDone, setIntroDone] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -854,6 +930,7 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
+      {!introDone && <MobileIntroSplash onFinish={() => setIntroDone(true)} />}
       <div className="min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
 
         {/* DESKTOP LEFT SIDEBAR */}
@@ -1096,8 +1173,8 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {activeTab === 'dashboard' && (
               <div className="space-y-4 sm:space-y-5 terra-animate-in">
-                {/* 1. Bar Ringkas Atas + Butang Tambah Pantas */}
-                <div className="flex items-center justify-end lg:justify-between gap-3">
+                {/* 1. Bar Ringkas Atas + Butang Rancang (Mobile Tengah Timbul + Bubble Menu) */}
+                <div className="flex items-center justify-center lg:justify-between gap-3">
                   <div className="hidden lg:block min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7C4A2D] dark:text-[#C98A55] truncate">
                       {currentState.name} • Kumpulan {currentState.group}
@@ -1107,16 +1184,25 @@ function Phase1AppInner() {
                     </h1>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="hidden sm:block">
+                  <div className="w-full lg:w-auto flex items-center justify-center lg:justify-end gap-2 shrink-0">
+                    <div className="hidden lg:block">
                       <TerraDigitalClock compact displayYear={selectedYear} />
                     </div>
 
-                    <div className="relative">
+                    <div className="relative flex flex-col items-center lg:block">
                       <button
                         type="button"
                         onClick={() => setQuickAddOpen(!quickAddOpen)}
-                        className="px-3.5 py-2 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+                        className="lg:hidden takwim-rancang-raised ring-2 ring-[#DF9B80]/45 dark:ring-[#DF9B80]/35 px-6 py-2.5 rounded-full text-white text-[13px] font-bold tracking-tight inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Rancang</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setQuickAddOpen(!quickAddOpen)}
+                        className="hidden lg:inline-flex px-3.5 py-2 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold items-center gap-1.5 shadow-sm transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah</span>
@@ -1125,8 +1211,68 @@ function Phase1AppInner() {
                       {quickAddOpen && (
                         <>
                           <div className="fixed inset-0 z-30" onClick={() => setQuickAddOpen(false)} />
+
+                          <div className="lg:hidden relative z-40 mt-3 flex flex-wrap items-center justify-center gap-2 max-w-[340px]">
+                            {[
+                              {
+                                label: 'Acara Baharu',
+                                icon: CalendarIcon,
+                                accent: '#7C4A2D',
+                                onClick: () => { setQuickAddOpen(false); setEventModal({ open: true, data: null }); },
+                              },
+                              {
+                                label: 'Penerbangan',
+                                icon: Plane,
+                                accent: '#CB8654',
+                                onClick: () => { setQuickAddOpen(false); setFlightModal({ open: true, data: null }); },
+                              },
+                              {
+                                label: 'Pelan Percutian',
+                                icon: Palmtree,
+                                accent: '#7E8E64',
+                                onClick: () => { setQuickAddOpen(false); setVacationModal({ open: true, data: null }); },
+                              },
+                              {
+                                label: 'Peringatan',
+                                icon: Bell,
+                                accent: '#B65148',
+                                onClick: () => { setQuickAddOpen(false); setReminderModal({ open: true }); },
+                              },
+                              {
+                                label: 'Semak Status Cuti',
+                                icon: Search,
+                                accent: '#CB8654',
+                                onClick: () => { setQuickAddOpen(false); setActiveTab('holidays'); setHolidaySubTab('checker'); },
+                              },
+                            ].map((item, idx) => {
+                              const BubbleIcon = item.icon;
+                              return (
+                                <button
+                                  key={item.label}
+                                  type="button"
+                                  onClick={item.onClick}
+                                  style={{
+                                    animationDelay: `${idx * 40}ms`,
+                                    backgroundColor: 'var(--terra-surface)',
+                                    borderColor: 'var(--terra-border-strong)',
+                                    color: 'var(--terra-text)',
+                                  }}
+                                  className="takwim-bubble-item inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold shadow-md active:scale-95 transition cursor-pointer"
+                                >
+                                  <span
+                                    className="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0"
+                                    style={{ backgroundColor: `${item.accent}1F`, color: item.accent }}
+                                  >
+                                    <BubbleIcon className="w-3 h-3" />
+                                  </span>
+                                  <span>{item.label}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
                           <div
-                            className="terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
+                            className="hidden lg:block terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
                             style={{ backgroundColor: 'var(--terra-surface)' }}
                           >
                             <button
@@ -1237,25 +1383,44 @@ function Phase1AppInner() {
                         key={stat.label}
                         type="button"
                         onClick={() => setActiveTab(stat.tab)}
-                        className="terra-card p-3.5 sm:p-4 text-left hover:border-[#7C4A2D]/50 transition group cursor-pointer"
+                        className="terra-card p-4 text-left hover:border-[#7C4A2D]/50 transition group cursor-pointer"
                       >
-                        <div className="flex items-center justify-between gap-2 mb-2.5">
-                          <span className="text-[11px] font-semibold truncate" style={{ color: 'var(--terra-muted)' }}>
+                        <div className="lg:hidden flex flex-col justify-between h-full">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="takwim-sf-display text-[38px] font-bold tracking-[-0.03em] terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
+                              <AnimatedStatNumber value={introDone ? (Number(stat.val) || 0) : 0} />
+                            </p>
+                            <span
+                              className="w-12 h-12 rounded-2xl inline-flex items-center justify-center shrink-0 transition-transform group-active:scale-95"
+                              style={{ backgroundColor: `${stat.accent}1A`, color: stat.accent }}
+                            >
+                              <Icon className="w-6 h-6" />
+                            </span>
+                          </div>
+                          <p className="text-[12px] font-semibold tracking-[-0.01em] mt-3 leading-snug" style={{ color: 'var(--terra-text-secondary)' }}>
                             {stat.label}
-                          </span>
-                          <span
-                            className="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: `${stat.accent}18`, color: stat.accent }}
-                          >
-                            <Icon className="w-4 h-4" />
-                          </span>
+                          </p>
                         </div>
-                        <p className="takwim-sf-display text-[40px] lg:text-3xl font-bold tracking-[-0.03em] terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
-                          <AnimatedStatNumber value={Number(stat.val) || 0} />
-                        </p>
-                        <p className="hidden lg:block text-[11px] mt-1.5 truncate" style={{ color: 'var(--terra-muted)' }}>
-                          {stat.sub}
-                        </p>
+
+                        <div className="hidden lg:block">
+                          <div className="flex items-center justify-between gap-2 mb-2.5">
+                            <span className="text-[11px] font-semibold truncate" style={{ color: 'var(--terra-muted)' }}>
+                              {stat.label}
+                            </span>
+                            <span
+                              className="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0"
+                              style={{ backgroundColor: `${stat.accent}18`, color: stat.accent }}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </span>
+                          </div>
+                          <p className="text-3xl font-extrabold tracking-tight terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
+                            {stat.val}
+                          </p>
+                          <p className="text-[11px] mt-1.5 truncate" style={{ color: 'var(--terra-muted)' }}>
+                            {stat.sub}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
@@ -1269,7 +1434,7 @@ function Phase1AppInner() {
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="w-8 h-8 rounded-xl bg-[#5B7C6A]/15 text-[#5B7C6A] inline-flex items-center justify-center shrink-0">
-                        <Wallet className="w-4 h-4" />
+                        <Banknote className="w-5 h-5 lg:hidden" /><Wallet className="w-4 h-4 hidden lg:block" />
                       </span>
                       <div className="min-w-0">
                         <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--terra-muted)' }}>

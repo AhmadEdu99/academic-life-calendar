@@ -558,3 +558,125 @@ body {
     box-shadow: var(--terra-shadow-md), 0 0 18px -4px var(--terra-glow);
   }
 }
+
+
+/* TAKWIMMY MOBILE UTAMA V2 ENHANCEMENTS */
+@keyframes takwim-intro-wordmark-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes takwim-intro-pin-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translate3d(-6px, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes takwim-plane-circle-once {
+  0% {
+    opacity: 0;
+    transform: rotate(135deg) translateX(80px) rotate(135deg) scale(0.75);
+  }
+  12% {
+    opacity: 1;
+    transform: rotate(135deg) translateX(80px) rotate(135deg) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(495deg) translateX(80px) rotate(135deg) scale(1);
+  }
+}
+
+@keyframes takwim-plane-zoom-exit {
+  0% {
+    opacity: 1;
+    transform: translate3d(-56px, 56px, 0) scale(1) rotate(0deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(-8px, 8px, 0) scale(1.45) rotate(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(62vw, -62vh, 0) scale(3.2) rotate(-8deg);
+  }
+}
+
+@keyframes takwim-intro-backdrop-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
+}
+
+@keyframes takwim-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.takwim-intro-wordmark {
+  animation: takwim-intro-wordmark-in 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  filter: drop-shadow(0 16px 30px rgba(140, 71, 48, 0.30)) drop-shadow(0 5px 12px rgba(29, 29, 31, 0.16));
+}
+
+.dark .takwim-intro-wordmark {
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 26px rgba(223, 155, 128, 0.28));
+}
+
+.takwim-intro-pin {
+  animation: takwim-intro-pin-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.takwim-plane-orbit {
+  animation: takwim-plane-circle-once 1050ms cubic-bezier(0.45, 0.05, 0.55, 0.95) 260ms forwards;
+  will-change: transform, opacity;
+}
+
+.takwim-plane-zoom-out {
+  animation: takwim-plane-zoom-exit 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.takwim-intro-fadeout {
+  animation: takwim-intro-backdrop-out 380ms ease forwards;
+}
+
+.takwim-rancang-raised {
+  background: linear-gradient(180deg, #9E5C38 0%, #7C4A2D 55%, #61371F 100%);
+  box-shadow:
+    0 12px 26px -6px rgba(124, 74, 45, 0.62),
+    0 4px 10px -2px rgba(29, 29, 31, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.dark .takwim-rancang-raised {
+  background: linear-gradient(180deg, #E7A98F 0%, #CB8654 58%, #B65148 100%);
+  color: #16181D;
+  box-shadow:
+    0 12px 28px -6px rgba(223, 155, 128, 0.48),
+    0 4px 12px -2px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+.takwim-bubble-item {
+  animation: takwim-bubble-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

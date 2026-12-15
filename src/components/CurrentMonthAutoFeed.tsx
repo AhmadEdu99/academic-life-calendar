@@ -94,6 +94,18 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
   const [isHovered, setIsHovered] = useState<boolean>(false);
   const [showAll, setShowAll] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef<boolean>(false);
+
+  const stepItemManual = (delta: number) => {
+    if (monthItems.length <= 1) return;
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    setPhase('exit');
+    timerRef.current = window.setTimeout(() => {
+      setActiveIndex((prev) => (prev + delta + monthItems.length) % monthItems.length);
+      setPhase('enter');
+    }, 320);
+  };
 
   useEffect(() => {
     setActiveYM(initialYM);
@@ -177,7 +189,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
         style={{ borderColor: 'var(--terra-border)' }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
+          <span className="hidden lg:flex relative h-2.5 w-2.5 shrink-0">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7C4A2D] opacity-60" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#7C4A2D]" />
           </span>
@@ -190,7 +202,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label="Bulan sebelumnya"
-                className="p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                className="hidden lg:inline-flex p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" style={{ color: 'var(--terra-muted)' }} />
               </button>
@@ -201,7 +213,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                 type="button"
                 onClick={() => shiftMonth(1)}
                 aria-label="Bulan seterusnya"
-                className="p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                className="hidden lg:inline-flex p-0.5 rounded-md hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               >
                 <ChevronRight className="w-3.5 h-3.5" style={{ color: 'var(--terra-muted)' }} />
               </button>
@@ -225,7 +237,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
                 aria-label={isPaused ? 'Mainkan automatik' : 'Jeda automatik'}
-                className="p-1.5 rounded-full border hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
+                className="hidden lg:inline-flex p-1.5 rounded-full border hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
                 style={{ borderColor: 'var(--terra-border)', color: 'var(--terra-text)' }}
               >
                 {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
@@ -248,8 +260,24 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
         className="p-4 sm:p-5"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        onTouchStart={() => setIsHovered(true)}
-        onTouchEnd={() => setIsHovered(false)}
+        onTouchStart={(e) => {
+          setIsHovered(true);
+          touchStartXRef.current = e.touches[0]?.clientX ?? null;
+          didSwipeRef.current = false;
+        }}
+        onTouchEnd={(e) => {
+          setIsHovered(false);
+          const startX = touchStartXRef.current;
+          const endX = e.changedTouches[0]?.clientX ?? null;
+          touchStartXRef.current = null;
+          if (startX !== null && endX !== null) {
+            const diffX = endX - startX;
+            if (Math.abs(diffX) > 36) {
+              didSwipeRef.current = true;
+              stepItemManual(diffX < 0 ? 1 : -1);
+            }
+          }
+        }}
       >
         {!currentItem ? (
           <div
@@ -287,7 +315,13 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                   <button
                     key={`${currentItem.id}-${activeIndex}`}
                     type="button"
-                    onClick={() => onSelectDate(currentItem.startDate)}
+                    onClick={() => {
+                      if (didSwipeRef.current) {
+                        didSwipeRef.current = false;
+                        return;
+                      }
+                      onSelectDate(currentItem.startDate);
+                    }}
                     className={`${animClass} w-full text-left relative overflow-hidden rounded-2xl border p-4 sm:p-4.5 shadow-sm hover:shadow-md transition-shadow cursor-pointer`}
                     style={{
                       backgroundColor: 'var(--terra-surface-2)',
@@ -357,7 +391,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
               })()}
             </div>
 
-            <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="hidden lg:flex items-center justify-between gap-2 pt-0.5">
               <div className="flex items-center gap-1.5 overflow-x-auto terra-no-scrollbar py-1">
                 {monthItems.slice(0, 10).map((it, idx) => (
                   <button
@@ -391,7 +425,7 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
 
             {showAll && (
               <div
-                className="rounded-2xl border divide-y overflow-hidden terra-animate-in"
+                className="hidden lg:block rounded-2xl border divide-y overflow-hidden terra-animate-in"
                 style={{ borderColor: 'var(--terra-border)' }}
               >
                 {monthItems.map((it, idx) => {
