@@ -343,9 +343,9 @@ function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
       onFinish();
       return;
     }
-    const t1 = window.setTimeout(() => setStage('whoosh'), 820);
-    const t2 = window.setTimeout(() => setStage('fade'), 1340);
-    const t3 = window.setTimeout(() => onFinish(), 1760);
+    const t1 = window.setTimeout(() => setStage('whoosh'), 950);
+    const t2 = window.setTimeout(() => setStage('fade'), 1480);
+    const t3 = window.setTimeout(() => onFinish(), 1900);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -376,31 +376,35 @@ function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
           className="w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] lg:w-[640px] lg:h-[640px] rounded-full blur-[72px] sm:blur-[96px] opacity-85"
           style={{
             background:
-              'radial-gradient(circle, rgba(203,134,84,0.42) 0%, rgba(182,81,72,0.24) 42%, rgba(140,71,48,0.08) 68%, transparent 100%)',
+              'radial-gradient(circle, rgba(203,134,84,0.40) 0%, rgba(182,81,72,0.22) 42%, rgba(140,71,48,0.08) 68%, transparent 100%)',
           }}
         />
         <div
           className="absolute w-[220px] h-[220px] sm:w-[340px] sm:h-[340px] rounded-full blur-[48px] opacity-90"
           style={{
             background:
-              'radial-gradient(circle, rgba(255,248,242,0.65) 0%, rgba(223,155,128,0.22) 55%, transparent 100%)',
+              'radial-gradient(circle, rgba(255,248,242,0.68) 0%, rgba(223,155,128,0.20) 55%, transparent 100%)',
           }}
         />
       </div>
 
-      {/* Vignette tepi lembut untuk kedalaman sinematik */}
+      {/* Vignette tepi lembut */}
       <div className="takwim-intro-vignette absolute inset-0 pointer-events-none" />
 
-      {/* Wordmark TakwimTV tepat di tengah skrin */}
+      {/* Pentas 3D Tengah: TakwimMY + Tinyspace Studio */}
       <div
-        className={`relative z-10 flex items-center justify-center px-6 takwim-intro-word-shadow ${
+        className={`takwim-intro-stage relative z-10 flex flex-col items-center justify-center text-center px-6 ${
           stage === 'enter' ? 'takwim-whoosh-enter' : 'takwim-whoosh-exit'
         }`}
       >
-        <span className="takwim-sf-display text-[54px] sm:text-[72px] lg:text-[88px] font-extrabold leading-none tracking-[-0.048em] inline-flex items-baseline">
-          <span className="takwim-intro-brand-primary">Takwim</span>
-          <span className="takwim-intro-brand-accent">TV</span>
-        </span>
+        <h1 className="takwim-montserrat-3d text-[40px] sm:text-[54px] lg:text-[66px] font-bold leading-none tracking-[-0.068em] inline-flex items-baseline">
+          <span className="takwim-3d-brand">Takwim</span>
+          <span className="takwim-3d-my">MY</span>
+        </h1>
+
+        <p className="takwim-studio-3d takwim-studio-enter mt-2.5 sm:mt-3 text-[13px] sm:text-[16px] lg:text-[18px] font-bold tracking-[0.04em] leading-none">
+          Tinyspace Studio
+        </p>
       </div>
     </div>
   );

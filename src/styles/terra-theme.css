@@ -559,12 +559,12 @@ body {
   }
 }
 
-/* TAKWIMTV APPLE-GRADE WHOOSH INTRO & MOBILE UTAMA V5 */
+/* TAKWIMMY APPLE-GRADE 3D MONTSERRAT INTRO & MOBILE UTAMA V6 */
 @keyframes takwim-whoosh-in {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.86);
-    filter: blur(14px);
+    transform: perspective(900px) translate3d(0, 14px, -40px) rotateX(8deg) scale(0.88);
+    filter: blur(10px);
   }
   65% {
     opacity: 1;
@@ -572,7 +572,7 @@ body {
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
     filter: blur(0px);
   }
 }
@@ -580,23 +580,34 @@ body {
 @keyframes takwim-whoosh-out {
   0% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(900px) translate3d(0, 0, 0) scale(1);
     filter: blur(0px);
   }
-  28% {
+  26% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.14);
+    transform: perspective(900px) translate3d(0, 0, 0) scale(1.12);
     filter: blur(0px);
   }
   68% {
     opacity: 0.72;
-    transform: translate3d(0, 0, 0) scale(4.8);
+    transform: perspective(900px) translate3d(0, 0, 0) scale(4.8);
     filter: blur(2.5px);
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) scale(14);
+    transform: perspective(900px) translate3d(0, 0, 0) scale(14);
     filter: blur(12px);
+  }
+}
+
+@keyframes takwim-studio-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -680,37 +691,98 @@ body {
   animation: takwim-aura-expand 880ms cubic-bezier(0.32, 0, 0.15, 1) forwards;
 }
 
-.takwim-intro-brand-primary {
-  background: linear-gradient(135deg, #7C3D28 0%, #A4573D 52%, #C97A57 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.takwim-intro-stage {
+  transform-style: preserve-3d;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
 }
 
-.dark .takwim-intro-brand-primary {
-  background: linear-gradient(135deg, #F3B69D 0%, #DF9B80 55%, #C87B5E 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Montserrat Bold 3D Jelas & Tajam — TakwimMY */
+.takwim-montserrat-3d {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 700 !important;
+  font-kerning: normal;
 }
 
-.takwim-intro-brand-accent {
-  background: linear-gradient(180deg, #1D1D1F 0%, #43454C 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.takwim-3d-brand {
+  color: #9A4D33;
+  text-shadow:
+    0 -1px 0 rgba(255, 232, 220, 0.65),
+    0 1px 0 #7E3B25,
+    0 2px 0 #6C301C,
+    0 3px 0 #5A2615,
+    0 4px 0 #491D0F,
+    0 8px 14px rgba(90, 38, 21, 0.28),
+    0 16px 28px rgba(29, 29, 31, 0.14);
 }
 
-.dark .takwim-intro-brand-accent {
-  background: linear-gradient(180deg, #FFFFFF 0%, #CBD0DA 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.dark .takwim-3d-brand {
+  color: #EAA98E;
+  text-shadow:
+    0 -1px 0 rgba(255, 245, 240, 0.55),
+    0 1px 0 #C78267,
+    0 2px 0 #AA684E,
+    0 3px 0 #8E513A,
+    0 4px 0 #723D2A,
+    0 9px 18px rgba(0, 0, 0, 0.65),
+    0 18px 34px rgba(0, 0, 0, 0.45);
+}
+
+.takwim-3d-my {
+  color: #1F2126;
+  text-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.72),
+    0 1px 0 #383B42,
+    0 2px 0 #262930,
+    0 3px 0 #17191E,
+    0 4px 0 #0D0E12,
+    0 8px 14px rgba(15, 23, 42, 0.24),
+    0 16px 28px rgba(15, 23, 42, 0.14);
+}
+
+.dark .takwim-3d-my {
+  color: #F7F8FA;
+  text-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 0 #D5D9E2,
+    0 2px 0 #B3B9C6,
+    0 3px 0 #8E95A5,
+    0 4px 0 #6B7282,
+    0 9px 18px rgba(0, 0, 0, 0.72),
+    0 18px 34px rgba(0, 0, 0, 0.50);
+}
+
+/* Sub-jenama Clear & 3D — Tinyspace Studio */
+.takwim-studio-3d {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-weight: 700 !important;
+  color: #3C3F47;
+  text-shadow:
+    0 -0.5px 0 rgba(255, 255, 255, 0.85),
+    0 1px 0 #C4C7CE,
+    0 2px 0 #9FA4AE,
+    0 5px 10px rgba(29, 29, 31, 0.16),
+    0 10px 18px rgba(140, 71, 48, 0.12);
+}
+
+.dark .takwim-studio-3d {
+  color: #E5E7EE;
+  text-shadow:
+    0 -0.5px 0 rgba(255, 255, 255, 0.75),
+    0 1px 0 #A5ACB9,
+    0 2px 0 #767E8E,
+    0 6px 14px rgba(0, 0, 0, 0.72),
+    0 12px 22px rgba(0, 0, 0, 0.45);
+}
+
+.takwim-studio-enter {
+  animation: takwim-studio-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
 }
 
 .takwim-whoosh-enter {
   transform-origin: center center;
-  animation: takwim-whoosh-in 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: takwim-whoosh-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity, filter;
 }
 
@@ -718,14 +790,6 @@ body {
   transform-origin: center center;
   animation: takwim-whoosh-out 860ms cubic-bezier(0.55, 0.02, 0.18, 1) forwards;
   will-change: transform, opacity, filter;
-}
-
-.takwim-intro-word-shadow {
-  filter: drop-shadow(0 20px 38px rgba(140, 71, 48, 0.26)) drop-shadow(0 6px 14px rgba(29, 29, 31, 0.12));
-}
-
-.dark .takwim-intro-word-shadow {
-  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 32px rgba(223, 155, 128, 0.28));
 }
 
 .takwim-intro-fadeout {
