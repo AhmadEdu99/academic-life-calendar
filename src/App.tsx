@@ -2107,74 +2107,89 @@ function Phase1AppInner() {
                   {/* PAPARAN TELEFON (< 1024px): Apple Clear Translucent Slide   */}
                   {/* Bubble (Januari 2027 di tengah) + Bubble "+ Acara" Tengah  */}
                   {/* ========================================================== */}
-                  <div className="lg:hidden flex flex-col items-center gap-3 pt-1">
-                    {/* 1. Slide Bubble Translucent Clear Apple UI/UX */}
-                    <div
-                      onTouchStart={handleCalBubbleTouchStart}
-                      onTouchMove={handleCalBubbleTouchMove}
-                      onTouchEnd={handleCalBubbleTouchEnd}
-                      style={{
-                        transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
-                      }}
-                      className="takwim-cal-slide-bubble w-full max-w-[360px] rounded-full px-2 py-1.5 flex items-center justify-between select-none touch-pan-y"
-                      aria-label="Leret kiri atau kanan untuk tukar bulan"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => stepCalendarCursor('prev')}
-                        aria-label="Bulan sebelumnya"
-                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                  <div className="lg:hidden flex flex-col items-center gap-2.5 pt-1">
+                    {/* Baris Atas: Slide Bubble Pemilihan Bulan + Ikon Bulat "+" di Atas Kanan */}
+                    <div className="w-full max-w-[390px] flex items-center gap-2">
+                      {/* 1. Slide Bubble Translucent Clear Apple UI/UX */}
+                      <div
+                        onTouchStart={handleCalBubbleTouchStart}
+                        onTouchMove={handleCalBubbleTouchMove}
+                        onTouchEnd={handleCalBubbleTouchEnd}
+                        style={{
+                          transform: `translate3d(${(calSwipeOffset * 0.34).toFixed(1)}px, 0, 0)`,
+                        }}
+                        className="takwim-cal-slide-bubble flex-1 min-w-0 rounded-full px-1.5 py-1.5 flex items-center justify-between select-none touch-pan-y"
+                        aria-label="Leret kiri atau kanan untuk tukar bulan"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5" />
-                        <span>{prevCalHint}</span>
-                      </button>
-
-                      <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setCalPickerYear(calCursor.getFullYear());
-                            setCalPickerOpen((prev) => !prev);
-                          }}
-                          aria-expanded={calPickerOpen}
-                          aria-label="Pilih bulan dan tahun"
-                          className="inline-flex items-center justify-center gap-1 max-w-full px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
+                          onClick={() => stepCalendarCursor('prev')}
+                          aria-label="Bulan sebelumnya"
+                          className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
                         >
-                          <h2
-                            key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
-                            className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
-                              calSlideDir === 'next'
-                                ? 'takwim-cal-slide-next'
-                                : calSlideDir === 'prev'
-                                ? 'takwim-cal-slide-prev'
-                                : ''
-                            }`}
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <span>{prevCalHint}</span>
+                        </button>
+
+                        <div className="flex-1 min-w-0 px-0.5 text-center overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setCalPickerYear(calCursor.getFullYear());
+                              setCalPickerOpen((prev) => !prev);
+                            }}
+                            aria-expanded={calPickerOpen}
+                            aria-label="Pilih bulan dan tahun"
+                            className="inline-flex items-center justify-center gap-1 max-w-full px-2 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
                           >
-                            {currentCalTitle}
-                          </h2>
-                          <ChevronDown
-                            className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
-                              calPickerOpen ? 'rotate-180' : ''
-                            }`}
-                          />
+                            <h2
+                              key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
+                              className={`takwim-sf-display text-[16px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
+                                calSlideDir === 'next'
+                                  ? 'takwim-cal-slide-next'
+                                  : calSlideDir === 'prev'
+                                  ? 'takwim-cal-slide-prev'
+                                  : ''
+                              }`}
+                            >
+                              {currentCalTitle}
+                            </h2>
+                            <ChevronDown
+                              className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
+                                calPickerOpen ? 'rotate-180' : ''
+                              }`}
+                            />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => stepCalendarCursor('next')}
+                          aria-label="Bulan seterusnya"
+                          className="inline-flex items-center gap-0.5 px-2 py-1.5 rounded-full text-[11px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                        >
+                          <span>{nextCalHint}</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
+                      {/* 2. Ikon Bulat "+" Kecil di Atas Kanan Pemilihan Bulan */}
                       <button
                         type="button"
-                        onClick={() => stepCalendarCursor('next')}
-                        aria-label="Bulan seterusnya"
-                        className="inline-flex items-center gap-0.5 px-2.5 py-1.5 rounded-full text-[11.5px] font-semibold text-[#6E6E73] dark:text-[#A1A1AA] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                        onClick={() => setEventModal({ open: true, data: null })}
+                        aria-label="Tambah Acara"
+                        title="Tambah Acara"
+                        style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                        className="w-10 h-10 shrink-0 rounded-full inline-flex items-center justify-center shadow-[0_10px_20px_-8px_rgba(182,81,72,0.65)] active:scale-92 transition cursor-pointer"
                       >
-                        <span>{nextCalHint}</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <Plus className="w-5 h-5 stroke-[2.5]" />
                       </button>
                     </div>
 
                     {/* Pemilih Tahun & Bulan Gaya Apple (buka apabila Januari 2027 ditekan) */}
                     {calPickerOpen && (
-                      <div className="takwim-cal-picker-card w-full max-w-[360px] rounded-[24px] p-3.5 space-y-3 terra-animate-in">
+                      <div className="takwim-cal-picker-card w-full max-w-[390px] rounded-[24px] p-3.5 space-y-3 terra-animate-in">
                         <div className="flex items-center justify-between gap-1.5">
                           <button
                             type="button"
@@ -2248,19 +2263,6 @@ function Phase1AppInner() {
                           {v.label}
                         </button>
                       ))}
-                    </div>
-
-                    {/* 2. Bubble "+ Acara" di Tengah dengan Warna Tetap */}
-                    <div className="w-full flex justify-center">
-                      <button
-                        type="button"
-                        onClick={() => setEventModal({ open: true, data: null })}
-                        style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                        className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-[13px] font-bold tracking-[-0.01em] shadow-[0_10px_22px_-8px_rgba(182,81,72,0.58)] active:scale-95 transition cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4 stroke-[2.5]" />
-                        <span>Acara</span>
-                      </button>
                     </div>
                   </div>
 
@@ -2528,9 +2530,20 @@ function Phase1AppInner() {
                               {formatDisplayDate(iso)}
                             </h3>
                           </div>
-                          <span className="takwim-agenda-summary px-3 py-1 rounded-full text-[11px] font-bold terra-tabular text-[#4B4F56] dark:text-[#D1D5DB]">
-                            <AnimatedStatNumber value={dayItems.length} /> aktiviti
-                          </span>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="takwim-agenda-summary px-3 py-1 rounded-full text-[11px] font-bold terra-tabular text-[#4B4F56] dark:text-[#D1D5DB]">
+                              <AnimatedStatNumber value={dayItems.length} /> aktiviti
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setEventModal({ open: true, data: { startDate: iso, endDate: iso } })}
+                              style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11.5px] font-bold shadow-sm active:scale-95 transition cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Acara</span>
+                            </button>
+                          </div>
                         </div>
 
                         {dayItems.length === 0 ? (
@@ -3747,29 +3760,45 @@ function Phase1AppInner() {
           return (
             <div className="fixed inset-0 z-50 flex justify-end">
               <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={() => setDayDrawerDate(null)} />
-              <div className="relative w-full max-w-md bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl h-full shadow-2xl p-5 sm:p-6 flex flex-col z-10 overflow-y-auto">
-                <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]/80 dark:border-[#2E323C]">
-                  <div>
+              <div className="relative w-full max-w-md bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl h-full shadow-2xl flex flex-col z-10 overflow-hidden">
+                {/* Header Tarikh */}
+                <div className="flex items-center justify-between gap-2 px-5 sm:px-6 pt-5 pb-4 border-b border-[#E5E7EB]/80 dark:border-[#2E323C] shrink-0">
+                  <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B65148] dark:text-[#DF9B80]">
                       {DAY_SHORT[getDayOfWeek(dayDrawerDate)]}
                     </p>
-                    <h3 className="takwim-sf-display text-[19px] font-bold tracking-[-0.02em]">
+                    <h3 className="takwim-sf-display text-[19px] font-bold tracking-[-0.02em] truncate">
                       {formatDisplayDate(dayDrawerDate)}
                     </h3>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setDayDrawerDate(null)}
-                    aria-label="Tutup"
-                    className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEventModal({ open: true, data: { startDate: dayDrawerDate, endDate: dayDrawerDate } });
+                        setDayDrawerDate(null);
+                      }}
+                      style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-[12px] font-bold shadow-[0_8px_18px_-6px_rgba(182,81,72,0.58)] active:scale-95 transition cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>Acara</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDayDrawerDate(null)}
+                      aria-label="Tutup"
+                      className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#363B47] cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex-1 py-4">
+                {/* Senarai Jadual Harian (Boleh Tatal) */}
+                <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4">
                   {sortedDrawerItems.length === 0 ? (
-                    <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2E323C] py-10 px-4 text-center">
+                    <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-[#2E323C] py-10 px-4 text-center space-y-3">
                       <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
                         Tiada jadual pada tarikh ini.
                       </p>
@@ -3779,6 +3808,7 @@ function Phase1AppInner() {
                       {sortedDrawerItems.map((it) => {
                         const meta = TAKWIM_CATEGORY_META[it.category] || TAKWIM_CATEGORY_META['Others'];
                         const timeMeta = parseItemTimeMeta(it.startTime);
+                        const rangeMeta = getEventTimeRange(it);
                         const cleanTitle =
                           it.category === 'Payday'
                             ? it.title.replace(/\s*\([^)]*\)\s*$/, '').trim()
@@ -3810,14 +3840,11 @@ function Phase1AppInner() {
                                 >
                                   {timeMeta.clock}
                                 </div>
-                                {timeMeta.isTimed && (() => {
-                                  const r = getEventTimeRange(it);
-                                  return r ? (
-                                    <div className="text-[9px] font-semibold terra-tabular text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
-                                      – {r.endClock}
-                                    </div>
-                                  ) : null;
-                                })()}
+                                {timeMeta.isTimed && rangeMeta && (
+                                  <div className="text-[9px] font-semibold terra-tabular text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
+                                    – {rangeMeta.endClock}
+                                  </div>
+                                )}
                               </div>
                             </div>
 
@@ -3875,7 +3902,8 @@ function Phase1AppInner() {
                   )}
                 </div>
 
-                <div className="pt-2 flex justify-center">
+                {/* Bar Bawah Sticky: Butang "+ Acara" Sentiasa Tersedia */}
+                <div className="px-5 sm:px-6 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E5E7EB]/80 dark:border-[#2E323C] bg-white/90 dark:bg-[#1E2026]/90 backdrop-blur-md flex justify-center shrink-0">
                   <button
                     type="button"
                     onClick={() => {
@@ -3883,7 +3911,7 @@ function Phase1AppInner() {
                       setDayDrawerDate(null);
                     }}
                     style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                    className="inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full text-[13px] font-bold shadow-[0_10px_22px_-8px_rgba(182,81,72,0.55)] active:scale-95 transition cursor-pointer"
+                    className="w-full max-w-[240px] inline-flex items-center justify-center gap-1.5 px-6 py-2.5 rounded-full text-[13px] font-bold shadow-[0_10px_22px_-8px_rgba(182,81,72,0.58)] active:scale-95 transition cursor-pointer"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>Acara</span>
