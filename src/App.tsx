@@ -9,6 +9,7 @@ import { TransferModalHost, openTransferModal } from './modules/calendar-transfe
 import { TravelPlannerPanel } from './modules/life-travel';
 import { CurrentMonthAutoFeed } from './components/CurrentMonthAutoFeed';
 import { MobileTakwimHeader } from './components/MobileTakwimHeader';
+import { TakwimAcademicView } from './components/TakwimAcademicView';
 import { readFullBackupPayload, restoreFullBackupPayload } from './modules/calendar-transfer/backupRestore';
 import { buildIcsCalendarContent, extractPersonalItemsFromAppState } from './modules/calendar-transfer/icsGenerator';
 import {
@@ -1312,7 +1313,7 @@ function Phase1AppInner() {
   const NAV_ITEMS = [
     { id: 'dashboard', label: 'Utama', icon: LayoutDashboard },
     { id: 'calendar', label: 'Kalendar', icon: CalendarIcon },
-    { id: 'academic', label: 'Takwim KPM', icon: GraduationCap },
+    { id: 'academic', label: 'Takwim', icon: GraduationCap },
     { id: 'holidays', label: 'Cuti Umum', icon: Flag },
     { id: 'flights', label: 'Penerbangan', icon: Plane },
     { id: 'vacations', label: 'Percutian', icon: Palmtree },
@@ -2948,115 +2949,30 @@ function Phase1AppInner() {
             })()}
 
             {/* ============================================================== */}
-            {/* MODULE 3: ACADEMIC CALENDAR (KPM 2027 OFFICIAL DATA)           */}
+            {/* MODULE 3: TAKWIM KPM 2027 (INTERAKTIF BUIH + KANTA ZOOM)         */}
             {/* ============================================================== */}
             {activeTab === 'academic' && (() => {
               const kpm = KPM_ACADEMIC_2027[currentState.group];
-              const kpmAddHols = OFFICIAL_HOLIDAYS.filter(h => h.year === 2027 && h.category === 'KPM Additional Holiday' && h.states.includes(selectedStateId));
+              const kpmAddHols = OFFICIAL_HOLIDAYS.filter(
+                (h) => h.year === 2027 && h.category === 'KPM Additional Holiday' && h.states.includes(selectedStateId)
+              );
               return (
-                <div className="space-y-6">
-                  <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#ECEEF2] text-[#B65148] dark:bg-[#B65148]/12 dark:text-[#DF9B80] text-xs font-bold">
-                          KPM 2027 Rasmi (Lampiran {currentState.group})
-                        </span>
-                        <a href="https://www.moe.gov.my/" target="_blank" rel="noreferrer" className="text-xs text-[#B65148] flex items-center gap-1 hover:underline">
-                          moe.gov.my <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                      <h2 className="text-xl font-bold mt-1">Kalendar Akademik {currentState.name} — Kumpulan {currentState.group}</h2>
-                      <p className="text-xs text-[#6E727A] mt-0.5">{kpm.groupName}</p>
-                    </div>
-                    <label className="flex items-center gap-2 text-xs font-semibold bg-[#F2F3F6] dark:bg-[#272A32] px-3 py-2 rounded-xl cursor-pointer">
-                      <input type="checkbox" checked={customInstitution} onChange={(e) => setCustomInstitution(e.target.checked)} className="rounded" />
-                      Mod Institusi Bukan-KPM (IPTA/Swasta)
-                    </label>
-                  </div>
-
-                  {customInstitution ? (
-                    <div className="bg-[#F7ECE0] dark:bg-[#CB8654]/14 border border-[#CB8654]/45 dark:border-[#CB8654]/40 rounded-2xl p-6 text-center">
-                      <GraduationCap className="w-10 h-10 text-[#CB8654] mx-auto mb-2" />
-                      <h3 className="font-bold text-base">Mod Kalendar Institusi Tersuai Aktif</h3>
-                      <p className="text-xs text-[#4B5563] dark:text-[#9BA1AE] max-w-lg mx-auto mt-1">
-                        Takwim KPM tidak dipaksa ke atas Master Calendar anda. Anda boleh menambah tarikh semester, peperiksaan dan cuti institusi anda secara manual melalui Master Calendar.
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      {/* Academic KPIs */}
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                          <p className="text-xs text-[#6E727A]">Jumlah Hari Persekolahan</p>
-                          <p className="text-2xl font-black text-[#B65148] mt-1">{kpm.totalSchoolDays} hari</p>
-                          <p className="text-[11px] text-[#868B94]">{kpm.totalSchoolWeeks} minggu rasmi</p>
-                        </div>
-                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                          <p className="text-xs text-[#6E727A]">Baki Hari Persekolahan</p>
-                          <p className="text-2xl font-black text-[#B65148] mt-1">{remainingSchoolDays2027} hari</p>
-                          <p className="text-[11px] text-[#868B94]">Dikira automatik</p>
-                        </div>
-                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                          <p className="text-xs text-[#6E727A]">Jumlah Cuti Penggal</p>
-                          <p className="text-2xl font-black text-[#7E8E64] mt-1">{kpm.totalBreakDays} hari</p>
-                          <p className="text-[11px] text-[#868B94]">{kpm.totalBreakWeeks} minggu cuti</p>
-                        </div>
-                        <div className="bg-white dark:bg-[#1E2026] p-4 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
-                          <p className="text-xs text-[#6E727A]">Cuti Tambahan KPM</p>
-                          <p className="text-2xl font-black text-teal-600 mt-1">{kpmAddHols.length} hari</p>
-                          <p className="text-[11px] text-[#868B94]">Lampiran C ({currentState.name})</p>
-                        </div>
-                      </div>
-
-                      {/* Terms Table */}
-                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden">
-                        <div className="p-4 border-b border-[#E5E7EB] dark:border-[#2E323C] font-bold text-sm">
-                          Jadual Penggal & Cuti Persekolahan 2027
-                        </div>
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left text-xs">
-                            <thead className="bg-[#F4F5F7] dark:bg-[#272A32]/85 text-[#6E727A] uppercase">
-                              <tr>
-                                <th className="p-3.5">Sesi / Cuti</th>
-                                <th className="p-3.5">Tarikh Mula</th>
-                                <th className="p-3.5">Tarikh Akhir</th>
-                                <th className="p-3.5">Hari</th>
-                                <th className="p-3.5">Minggu</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-[#E5E7EB] dark:divide-[#2E323C]">
-                              {kpm.terms.map(t => (
-                                <tr key={t.id} className={t.type === 'break' ? 'bg-[#EEF2E7]/60 dark:bg-emerald-950/20 font-semibold' : ''}>
-                                  <td className="p-3.5 flex items-center gap-2">
-                                    <span className={`w-2 h-2 rounded-full ${t.type === 'break' ? 'bg-[#7E8E64]' : 'bg-[#B65148]'}`} />
-                                    {t.name}
-                                  </td>
-                                  <td className="p-3.5">{formatDisplayDate(t.start)}</td>
-                                  <td className="p-3.5">{formatDisplayDate(t.end)}</td>
-                                  <td className="p-3.5">{t.days} hari</td>
-                                  <td className="p-3.5">{t.weeks} minggu</td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-
-                      {/* Cuti Tambahan KPM Lampiran C */}
-                      <div className="bg-white dark:bg-[#1E2026] rounded-2xl p-5 border border-[#E5E7EB] dark:border-[#2E323C]">
-                        <h3 className="font-bold text-sm mb-3">Cuti Tambahan Perayaan KPM 2027 — {currentState.name} (Lampiran C)</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                          {kpmAddHols.map(h => (
-                            <div key={h.id} className="p-3 rounded-xl bg-teal-50 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/50">
-                              <p className="text-xs font-bold text-teal-900 dark:text-teal-200">{h.name}</p>
-                              <p className="text-xs text-teal-700 dark:text-teal-400 mt-1">{formatDisplayDate(h.date)} ({DAY_SHORT[getDayOfWeek(h.date)]})</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
+                <TakwimAcademicView
+                  kpm={kpm}
+                  stateName={currentState.name}
+                  remainingSchoolDays={remainingSchoolDays2027}
+                  kpmAdditionalHolidays={kpmAddHols}
+                  customInstitution={customInstitution}
+                  onToggleCustomInstitution={setCustomInstitution}
+                  onSelectDate={(iso) => setDayDrawerDate(iso)}
+                  onJumpToMonth={(iso) => {
+                    const [y, m, d] = iso.split('-').map(Number);
+                    setCalCursor(new Date(y || 2027, (m || 1) - 1, d || 1));
+                    setCalView('monthly');
+                    setActiveTab('calendar');
+                  }}
+                  onAddEvent={() => setEventModal({ open: true, data: null })}
+                />
               );
             })()}
 

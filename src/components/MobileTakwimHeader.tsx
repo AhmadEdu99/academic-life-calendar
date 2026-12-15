@@ -34,7 +34,7 @@ interface MobileTakwimHeaderProps {
 const MOBILE_FUNCTION_BUBBLES = [
   { id: 'dashboard', label: 'Utama', icon: LayoutDashboard },
   { id: 'calendar', label: 'Kalendar', icon: CalendarIcon },
-  { id: 'academic', label: 'Akademik', icon: GraduationCap },
+  { id: 'academic', label: 'Takwim', icon: GraduationCap },
   { id: 'holidays', label: 'Cuti', icon: Flag },
   { id: 'flights', label: 'Penerbangan', icon: Plane },
   { id: 'vacations', label: 'Percutian', icon: Palmtree },

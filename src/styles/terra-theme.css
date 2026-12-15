@@ -1030,3 +1030,99 @@ body {
     0 4px 12px -4px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
+
+
+/* ============================================================================
+   TAKWIM — ARENA BUIH STATISTIK INTERAKTIF & PERKATAAN BERGERAK
+   ============================================================================ */
+.takwim-bubble-arena {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(182, 81, 72, 0.10), transparent 46%),
+    radial-gradient(circle at 82% 78%, rgba(13, 148, 136, 0.11), transparent 48%),
+    rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 14px 32px -16px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.dark .takwim-bubble-arena {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(182, 81, 72, 0.16), transparent 46%),
+    radial-gradient(circle at 82% 78%, rgba(13, 148, 136, 0.16), transparent 48%),
+    rgba(28, 30, 36, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 16px 34px -16px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.takwim-stat-bubble {
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 16px 28px -12px rgba(15, 23, 42, 0.22),
+    inset 0 6px 14px rgba(255, 255, 255, 0.75),
+    inset 0 -8px 14px rgba(15, 23, 42, 0.06);
+}
+
+.dark .takwim-stat-bubble {
+  border: 1.5px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 18px 30px -12px rgba(0, 0, 0, 0.70),
+    inset 0 5px 12px rgba(255, 255, 255, 0.14),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.35);
+}
+
+.takwim-stat-bubble-terracotta {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(247, 224, 220, 0.78));
+}
+.dark .takwim-stat-bubble-terracotta {
+  background: radial-gradient(circle at 30% 25%, rgba(182, 81, 72, 0.38), rgba(44, 30, 32, 0.82));
+}
+
+.takwim-stat-bubble-amber {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(251, 236, 214, 0.80));
+}
+.dark .takwim-stat-bubble-amber {
+  background: radial-gradient(circle at 30% 25%, rgba(203, 134, 84, 0.36), rgba(44, 35, 28, 0.82));
+}
+
+.takwim-stat-bubble-sage {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(223, 237, 227, 0.80));
+}
+.dark .takwim-stat-bubble-sage {
+  background: radial-gradient(circle at 30% 25%, rgba(91, 124, 106, 0.38), rgba(28, 39, 34, 0.82));
+}
+
+.takwim-stat-bubble-teal {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(212, 241, 238, 0.80));
+}
+.dark .takwim-stat-bubble-teal {
+  background: radial-gradient(circle at 30% 25%, rgba(13, 148, 136, 0.38), rgba(24, 38, 40, 0.82));
+}
+
+@keyframes takwimBubbleMarquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.takwim-bubble-marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: takwimBubbleMarquee 9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .takwim-bubble-marquee-track {
+    animation: none;
+  }
+}
