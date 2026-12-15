@@ -331,80 +331,246 @@ function AnimatedStatNumber({ value }: { value: number }) {
   return <>{display}</>;
 }
 
-function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
-  const [stage, setStage] = React.useState<'enter' | 'whoosh' | 'fade'>('enter');
+function TakwimIntroSplash({
+  onFinish,
+  darkMode,
+  onToggleDarkMode,
+}: {
+  onFinish: (targetTab?: string) => void;
+  darkMode?: boolean;
+  onToggleDarkMode?: () => void;
+}) {
+  const [exiting, setExiting] = React.useState(false);
+  const [mounted, setMounted] = React.useState(false);
+  const featuresRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      onFinish();
-      return;
-    }
-    const t1 = window.setTimeout(() => setStage('whoosh'), 950);
-    const t2 = window.setTimeout(() => setStage('fade'), 1480);
-    const t3 = window.setTimeout(() => onFinish(), 1900);
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-    };
-  }, [onFinish]);
+    const raf = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const handleEnterApp = React.useCallback(
+    (targetTab?: string) => {
+      if (exiting) return;
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        onFinish(targetTab);
+        return;
+      }
+      setExiting(true);
+      window.setTimeout(() => {
+        onFinish(targetTab);
+      }, 420);
+    },
+    [exiting, onFinish]
+  );
+
+  const scrollToFeatures = () => {
+    featuresRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const highlights = [
+    {
+      id: 'calendar',
+      eyebrow: 'Kalendar Bersepadu',
+      title: 'Cuti Umum, Negeri & Sekolah',
+      desc: 'Paparan bulanan bersih dengan penandaan automatik mengikut negeri pilihan anda.',
+      tag: '16 Negeri & WP',
+    },
+    {
+      id: 'academic',
+      eyebrow: 'Takwim Pendidikan',
+      title: 'Sesi Persekolahan KPM 2027',
+      desc: 'Susunan penggal dan cuti penggal lengkap untuk Kumpulan A dan Kumpulan B.',
+      tag: 'Lampiran A & B',
+    },
+    {
+      id: 'vacations',
+      eyebrow: 'Perancangan Pintar',
+      title: 'Jadual Gaji & Cuti Panjang',
+      desc: 'Semak tarikh gaji SPANM dan rancang hujung minggu panjang tanpa bertindih.',
+      tag: 'SPANM & Travel',
+    },
+  ];
 
   return (
     <div
-      onClick={onFinish}
-      aria-hidden="true"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none ${
-        stage === 'fade' ? 'takwim-intro-fadeout' : ''
+      role="dialog"
+      aria-modal="true"
+      aria-label="Selamat datang ke TakwimMY"
+      className={`takwim-apple-landing fixed inset-0 z-[9999] overflow-y-auto overflow-x-hidden scroll-smooth select-none ${
+        exiting ? 'takwim-landing-exit' : ''
       }`}
-      style={{ background: 'var(--terra-bg-gradient)' }}
     >
-      {/* Lapisan grid halus & frosted glass Apple */}
-      <div className="absolute inset-0 terra-grid-bg opacity-65 pointer-events-none" />
-      <div className="takwim-intro-glass-veil absolute inset-0 pointer-events-none" />
+      {/* Latar Ambient Halus Gaya Apple */}
+      <div className="takwim-landing-backdrop fixed inset-0 pointer-events-none" aria-hidden="true" />
+      <div className="takwim-landing-orb fixed top-[-14%] left-1/2 -translate-x-1/2 pointer-events-none" aria-hidden="true" />
 
-      {/* Blur Gradient Sekeliling (Multi-layer Apple Ambient Aura) */}
-      <div
-        className={`takwim-intro-aura absolute inset-0 flex items-center justify-center pointer-events-none ${
-          stage !== 'enter' ? 'takwim-intro-aura-expand' : ''
-        }`}
-      >
-        <div
-          className="w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] lg:w-[640px] lg:h-[640px] rounded-full blur-[72px] sm:blur-[96px] opacity-85"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(203,134,84,0.40) 0%, rgba(182,81,72,0.22) 42%, rgba(140,71,48,0.08) 68%, transparent 100%)',
-          }}
-        />
-        <div
-          className="absolute w-[220px] h-[220px] sm:w-[340px] sm:h-[340px] rounded-full blur-[48px] opacity-90"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255,248,242,0.68) 0%, rgba(223,155,128,0.20) 55%, transparent 100%)',
-          }}
-        />
-      </div>
+      <div className="relative z-10 min-h-full flex flex-col justify-between">
+        {/* Bar Navigasi Minimalis */}
+        <header
+          className={`takwim-landing-nav sticky top-0 z-20 transition-all duration-500 ${
+            mounted ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+          }`}
+        >
+          <div className="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => handleEnterApp('dashboard')}
+              className="inline-flex items-center gap-2.5 group cursor-pointer focus:outline-none"
+            >
+              <span className="takwim-apple-wordmark text-[19px] sm:text-[20px] font-semibold tracking-[-0.03em]">
+                <span className="text-[#9A4D33] dark:text-[#DF9B80]">Takwim</span>
+                <span className="text-[#1D1D1F] dark:text-[#F5F5F7]">MY</span>
+              </span>
+              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-black/[0.04] dark:bg-white/[0.07] text-[#6E6E73] dark:text-[#98989D]">
+                2027
+              </span>
+            </button>
 
-      {/* Vignette tepi lembut */}
-      <div className="takwim-intro-vignette absolute inset-0 pointer-events-none" />
+            <div className="flex items-center gap-2 sm:gap-3">
+              {onToggleDarkMode && (
+                <button
+                  type="button"
+                  onClick={onToggleDarkMode}
+                  aria-label={darkMode ? 'Tukar ke Mod Cerah' : 'Tukar ke Mod Gelap'}
+                  className="takwim-micro-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer"
+                >
+                  {darkMode ? (
+                    <Sun className="w-4 h-4 text-[#DF9B80]" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-[#4B4F56]" />
+                  )}
+                </button>
+              )}
 
-      {/* Pentas 3D Tengah: TakwimMY + Tinyspace Studio */}
-      <div
-        className={`takwim-intro-stage relative z-10 flex flex-col items-center justify-center text-center px-6 ${
-          stage === 'enter' ? 'takwim-whoosh-enter' : 'takwim-whoosh-exit'
-        }`}
-      >
-        <h1 className="takwim-montserrat-3d text-[40px] sm:text-[54px] lg:text-[66px] font-bold leading-none tracking-[-0.068em] inline-flex items-baseline">
-          <span className="takwim-3d-brand">Takwim</span>
-          <span className="takwim-3d-my">MY</span>
-        </h1>
+              <button
+                type="button"
+                onClick={() => handleEnterApp('dashboard')}
+                className="takwim-quiet-link group px-3.5 py-1.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>Masuk</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </div>
+        </header>
 
-        <p className="takwim-studio-3d takwim-studio-enter mt-2.5 sm:mt-3 text-[13px] sm:text-[16px] lg:text-[18px] font-bold tracking-[0.04em] leading-none">
-          Tinyspace Studio
-        </p>
+        {/* Kandungan Utama Hero */}
+        <main className="flex-1 flex flex-col items-center justify-center px-5 sm:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20">
+          <div className="max-w-3xl mx-auto text-center">
+            {/* Eyebrow Badge */}
+            <div
+              className={`takwim-stagger-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[12px] font-medium tracking-[-0.01em] mb-6 sm:mb-7 ${
+                mounted ? 'is-visible' : ''
+              }`}
+              style={{
+                backgroundColor: 'var(--takwim-pill-bg)',
+                borderColor: 'var(--takwim-hairline)',
+                color: 'var(--takwim-secondary)',
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#B65148] dark:bg-[#DF9B80]" />
+              <span>Takwim Rasmi Malaysia • KPM &amp; SPANM</span>
+            </div>
+
+            {/* Tajuk Utama Gaya Apple */}
+            <h1
+              className={`takwim-stagger-2 takwim-apple-display text-[36px] sm:text-[54px] lg:text-[64px] font-semibold tracking-[-0.036em] leading-[1.07] text-[#1D1D1F] dark:text-[#F5F5F7] ${
+                mounted ? 'is-visible' : ''
+              }`}
+            >
+              Rancang tahun anda
+              <span className="block mt-1 sm:mt-1.5 takwim-apple-accent-text">
+                dengan tenang dan jelas.
+              </span>
+            </h1>
+
+            {/* Penerangan Ringkas & Seimbang */}
+            <p
+              className={`takwim-stagger-3 mt-5 sm:mt-6 max-w-xl mx-auto text-[15px] sm:text-[18px] font-normal leading-[1.6] tracking-[-0.012em] text-[#6E6E73] dark:text-[#98989D] ${
+                mounted ? 'is-visible' : ''
+              }`}
+            >
+              Cuti umum, takwim persekolahan KPM, jadual gaji bulanan dan perancangan perjalanan—disusun kemas dalam satu pengalaman digital yang pantas.
+            </p>
+
+            {/* Kumpulan Butang CTA dengan Micro-Interactions */}
+            <div
+              className={`takwim-stagger-4 mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 ${
+                mounted ? 'is-visible' : ''
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => handleEnterApp('dashboard')}
+                className="takwim-cta-primary group w-full sm:w-auto px-7 py-3.5 rounded-full text-[15px] font-medium tracking-[-0.01em] inline-flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <span className="takwim-cta-sheen" aria-hidden="true" />
+                <span className="relative z-10">Buka TakwimMY</span>
+                <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToFeatures}
+                className="takwim-cta-secondary w-full sm:w-auto px-6 py-3.5 rounded-full text-[15px] font-medium tracking-[-0.01em] inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Lihat Keupayaan</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3 Kad Pratonton Minimalis (Interactive Hover + Direct Entry) */}
+          <section
+            ref={featuresRef}
+            aria-label="Ringkasan Modul TakwimMY"
+            className={`takwim-stagger-5 w-full max-w-4xl mx-auto mt-14 sm:mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 ${
+              mounted ? 'is-visible' : ''
+            }`}
+          >
+            {highlights.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleEnterApp(item.id)}
+                className="takwim-preview-card group text-left p-5 sm:p-6 rounded-[22px] cursor-pointer focus:outline-none"
+              >
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="text-[11px] font-medium tracking-[0.01em] text-[#9A4D33] dark:text-[#DF9B80]">
+                    {item.eyebrow}
+                  </span>
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[#6E6E73] dark:text-[#98989D]">
+                    {item.tag}
+                  </span>
+                </div>
+
+                <h2 className="text-[16px] sm:text-[17px] font-semibold tracking-[-0.02em] leading-[1.3] text-[#1D1D1F] dark:text-[#F5F5F7] group-hover:text-[#9A4D33] dark:group-hover:text-[#DF9B80] transition-colors duration-300">
+                  {item.title}
+                </h2>
+
+                <p className="mt-2 text-[13px] leading-[1.55] text-[#6E6E73] dark:text-[#98989D]">
+                  {item.desc}
+                </p>
+
+                <div className="mt-5 pt-3.5 border-t border-black/[0.05] dark:border-white/[0.07] flex items-center justify-between text-[12.5px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <span>Buka paparan</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#98989D] transition-transform duration-300 group-hover:translate-x-1 group-hover:text-[#9A4D33] dark:group-hover:text-[#DF9B80]" />
+                </div>
+              </button>
+            ))}
+          </section>
+        </main>
+
+        {/* Footer Minimalis */}
+        <footer className="py-6 px-5 text-center">
+          <p className="text-[12px] font-normal tracking-[-0.01em] text-[#86868B] dark:text-[#6E6E73]">
+            Direka untuk produktiviti harian Malaysia • Tinyspace Studio
+          </p>
+        </footer>
       </div>
     </div>
   );
@@ -937,7 +1103,16 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
-      {!introDone && <TakwimIntroSplash onFinish={() => setIntroDone(true)} />}
+      {!introDone && (
+        <TakwimIntroSplash
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((d) => !d)}
+          onFinish={(targetTab) => {
+            if (targetTab) setActiveTab(targetTab);
+            setIntroDone(true);
+          }}
+        />
+      )}
       <div className={`${introDone ? 'takwim-app-reveal' : 'opacity-0'} min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200`}>
 
         {/* DESKTOP LEFT SIDEBAR */}
