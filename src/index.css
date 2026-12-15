@@ -2,84 +2,58 @@
 
 /* === AIRLINE BRAND THEME (Centralized via src/config/airlineBrands.ts) === */
 .airline-themed-card {
-  border-color: var(--ab-border) !important;
-  background-image: linear-gradient(180deg, var(--ab-wash) 0%, transparent 108px);
+  border-color: var(--ab-border);
 }
 
 .dark .airline-themed-card {
-  border-color: var(--ab-border-dark) !important;
-  background-image: linear-gradient(180deg, var(--ab-wash-dark) 0%, transparent 108px);
+  border-color: var(--ab-border-dark);
 }
 
-.airline-themed-card [class*="border-dashed"],
-.airline-themed-card hr {
-  border-color: var(--ab-border) !important;
+.airline-themed-card .airline-bp-header {
+  background: linear-gradient(180deg, var(--ab-wash) 0%, transparent 100%);
+  border-color: var(--ab-border);
 }
 
-.dark .airline-themed-card [class*="border-dashed"],
-.dark .airline-themed-card hr {
-  border-color: var(--ab-border-dark) !important;
+.dark .airline-themed-card .airline-bp-header {
+  background: linear-gradient(180deg, var(--ab-wash-dark) 0%, transparent 100%);
+  border-color: var(--ab-border-dark);
 }
 
-.airline-themed-card svg:not(button svg):not([data-airline-identity] svg) {
+.airline-themed-card .airline-ink {
   color: var(--ab-ink);
 }
 
-.dark .airline-themed-card svg:not(button svg):not([data-airline-identity] svg) {
+.dark .airline-themed-card .airline-ink {
   color: var(--ab-ink-dark);
 }
 
-.airline-themed-card :is(
-  [class*="text-blue-"],
-  [class*="text-sky-"],
-  [class*="text-indigo-"],
-  [class*="text-cyan-"],
-  [class*="text-teal-"],
-  [class*="text-emerald-"]
-):not(button):not(button *):not([data-airline-identity]):not([data-airline-identity] *) {
-  color: var(--ab-ink) !important;
+.airline-themed-card .airline-pill {
+  background-color: var(--ab-surface);
+  color: var(--ab-ink);
+  border-color: var(--ab-border);
 }
 
-.dark .airline-themed-card :is(
-  [class*="text-blue-"],
-  [class*="text-sky-"],
-  [class*="text-indigo-"],
-  [class*="text-cyan-"],
-  [class*="text-teal-"],
-  [class*="text-emerald-"]
-):not(button):not(button *):not([data-airline-identity]):not([data-airline-identity] *) {
-  color: var(--ab-ink-dark) !important;
+.dark .airline-themed-card .airline-pill {
+  background-color: var(--ab-surface-dark);
+  color: var(--ab-ink-dark);
+  border-color: var(--ab-border-dark);
 }
 
-.airline-themed-card :is(
-  [class*="bg-blue-"],
-  [class*="bg-sky-"],
-  [class*="bg-indigo-"],
-  [class*="bg-cyan-"],
-  [class*="bg-teal-"],
-  [class*="bg-emerald-"],
-  [class*="bg-slate-50"],
-  [class*="bg-gray-50"],
-  [class*="bg-zinc-50"],
-  [class*="bg-neutral-50"]
-):not(button):not(button *):not(input):not(select):not([data-airline-identity]):not([data-airline-identity] *) {
-  background-color: var(--ab-surface) !important;
-  border-color: var(--ab-border) !important;
+.airline-themed-card .airline-meta-box {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: var(--ab-border);
 }
 
-.dark .airline-themed-card :is(
-  [class*="bg-blue-"],
-  [class*="bg-sky-"],
-  [class*="bg-indigo-"],
-  [class*="bg-cyan-"],
-  [class*="bg-teal-"],
-  [class*="bg-emerald-"],
-  [class*="bg-slate-800"],
-  [class*="bg-gray-800"],
-  [class*="bg-zinc-800"],
-  [class*="bg-white/"]
-):not(button):not(button *):not(input):not(select):not([data-airline-identity]):not([data-airline-identity] *) {
-  background-color: var(--ab-surface-dark) !important;
-  border-color: var(--ab-border-dark) !important;
+.dark .airline-themed-card .airline-meta-box {
+  background-color: rgba(255, 255, 255, 0.035);
+  border-color: var(--ab-border-dark);
+}
+
+.airline-themed-card .airline-divider {
+  border-color: var(--ab-border);
+}
+
+.dark .airline-themed-card .airline-divider {
+  border-color: var(--ab-border-dark);
 }
 /* === END AIRLINE BRAND THEME === */
