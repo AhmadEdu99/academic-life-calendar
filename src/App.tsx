@@ -7,6 +7,8 @@ import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-stat
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
 import { TransferModalHost, openTransferModal } from './modules/calendar-transfer/TransferModal';
 import { TravelPlannerPanel } from './modules/life-travel';
+import { CurrentMonthAutoFeed } from './components/CurrentMonthAutoFeed';
+import { MobileTakwimHeader } from './components/MobileTakwimHeader';
 import { readFullBackupPayload, restoreFullBackupPayload } from './modules/calendar-transfer/backupRestore';
 import { buildIcsCalendarContent, extractPersonalItemsFromAppState } from './modules/calendar-transfer/icsGenerator';
 import {
@@ -920,7 +922,19 @@ function Phase1AppInner() {
         <div className="flex-1 flex flex-col min-w-0">
 
           {/* TOP GLOBAL HEADER */}
-          <header className="sticky top-0 z-20 border-b px-4 lg:px-6 pt-3 pb-0 lg:pb-3 print:hidden terra-glass">
+          {/* PAPARAN TELEFON: TakwimMY (Coklat+Hitam) + Bubble Fungsi Sticky */}
+        <MobileTakwimHeader
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          states={MALAYSIA_STATES}
+          selectedStateId={selectedStateId}
+          onSelectState={setSelectedStateId}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode(!darkMode)}
+          unreadReminders={reminders.filter(r => !r.read).length}
+        />
+
+        <header className="takwim-desktop-only sticky top-0 z-20 border-b px-4 lg:px-6 pt-3 pb-0 lg:pb-3 print:hidden terra-glass">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
@@ -1048,292 +1062,209 @@ function Phase1AppInner() {
           <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-8 relative z-10">
 
             {/* ============================================================== */}
-            {/* MODULE 1: PAPARAN RINGKAS JADUAL TERKINI                       */}
+            {/* MODULE 1: STATISTIK UTAMA + JADUAL BULAN SEMASA AUTO-SLIDE     */}
             {/* ============================================================== */}
-            {activeTab === 'dashboard' && (() => {
-              const yearItems = masterItems
-                .filter(it => it.startDate.startsWith(String(selectedYear)))
-                .sort((a, b) => a.startDate.localeCompare(b.startDate));
-              const futureItems = yearItems.filter(it => (it.endDate || it.startDate) >= todayISO);
-              const baseSchedule = futureItems.length > 0 ? futureItems : yearItems;
+            {activeTab === 'dashboard' && (
+              <div className="space-y-4 sm:space-y-5 terra-animate-in">
+                {/* 1. Bar Ringkas Atas + Butang Tambah Pantas */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7C4A2D] dark:text-[#C98A55] truncate">
+                      {currentState.name} • Kumpulan {currentState.group}
+                    </p>
+                    <h1 className="text-lg sm:text-xl font-extrabold tracking-tight truncate" style={{ color: 'var(--terra-text)' }}>
+                      Ringkasan & Jadual
+                    </h1>
+                  </div>
 
-              const filteredSchedule = baseSchedule.filter(it => {
-                if (dashFilter === 'all') return true;
-                if (dashFilter === 'events') return it.sourceType === 'event';
-                if (dashFilter === 'holidays') return it.sourceType === 'holiday' || it.sourceType === 'school_break';
-                if (dashFilter === 'travel') return it.sourceType === 'flight' || it.sourceType === 'vacation';
-                if (dashFilter === 'payday') return it.sourceType === 'payday';
-                return true;
-              });
-
-              const visibleSchedule = filteredSchedule.slice(0, 10);
-
-              return (
-                <div className="space-y-4 terra-animate-in">
-                  {/* 1. Header Kompak + Jam + Butang Tambah */}
-                  <div className="terra-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium" style={{ color: 'var(--terra-muted)' }}>
-                        <span className="font-semibold" style={{ color: 'var(--terra-primary)' }}>
-                          {currentState.name} • Kump. {currentState.group}
-                        </span>
-                        <span>•</span>
-                        <span className="terra-tabular">Sesi {selectedYear}</span>
-                      </div>
-                      <h1 className="text-lg sm:text-xl font-bold tracking-tight truncate" style={{ color: 'var(--terra-text)' }}>
-                        Jadual Terkini
-                      </h1>
-                    </div>
-
-                    <div className="flex items-center gap-2 self-start sm:self-center">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <div className="hidden sm:block">
                       <TerraDigitalClock compact displayYear={selectedYear} />
-
-                      <div className="relative">
-                        <button
-                          type="button"
-                          onClick={() => setQuickAddOpen(!quickAddOpen)}
-                          className="terra-btn-primary px-3.5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Tambah</span>
-                        </button>
-
-                        {quickAddOpen && (
-                          <>
-                            <div className="fixed inset-0 z-30" onClick={() => setQuickAddOpen(false)} />
-                            <div
-                              className="terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
-                              style={{ backgroundColor: 'var(--terra-surface)' }}
-                            >
-                              <button
-                                type="button"
-                                onClick={() => { setQuickAddOpen(false); setEventModal({ open: true, data: null }); }}
-                                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
-                              >
-                                <CalendarIcon className="w-3.5 h-3.5 text-[#B65148]" /> Acara Baharu
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => { setQuickAddOpen(false); setFlightModal({ open: true, data: null }); }}
-                                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
-                              >
-                                <Plane className="w-3.5 h-3.5 text-[#CB8654]" /> Penerbangan
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => { setQuickAddOpen(false); setVacationModal({ open: true, data: null }); }}
-                                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
-                              >
-                                <Palmtree className="w-3.5 h-3.5 text-[#7E8E64]" /> Pelan Percutian
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => { setQuickAddOpen(false); setReminderModal({ open: true }); }}
-                                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
-                              >
-                                <Bell className="w-3.5 h-3.5 text-[#B65148]" /> Peringatan
-                              </button>
-                              <div className="my-1 border-t" style={{ borderColor: 'var(--terra-border)' }} />
-                              <button
-                                type="button"
-                                onClick={() => { setQuickAddOpen(false); setActiveTab('holidays'); setHolidaySubTab('checker'); }}
-                                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
-                              >
-                                <Search className="w-3.5 h-3.5 text-[#CB8654]" /> Semak Status Cuti
-                              </button>
-                            </div>
-                          </>
-                        )}
-                      </div>
                     </div>
-                  </div>
 
-                  {/* Amaran Pertindihan (1 baris jika wujud) */}
-                  {conflicts.length > 0 && (
-                    <div className="terra-card px-4 py-2.5 flex items-center justify-between gap-3 border-l-4" style={{ borderLeftColor: '#CB8654' }}>
-                      <div className="flex items-center gap-2 min-w-0">
-                        <AlertTriangle className="w-4 h-4 text-[#CB8654] shrink-0" />
-                        <p className="text-xs font-semibold truncate">
-                          {conflicts.length} pertindihan jadual — {conflicts[0].suggestion}
-                        </p>
-                      </div>
+                    <div className="relative">
                       <button
                         type="button"
-                        onClick={() => setActiveTab('reminders')}
-                        className="text-xs font-bold text-[#B65148] dark:text-[#DF9B80] shrink-0 cursor-pointer"
+                        onClick={() => setQuickAddOpen(!quickAddOpen)}
+                        className="px-3.5 py-2 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
                       >
-                        Semak
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Tambah</span>
                       </button>
-                    </div>
-                  )}
 
-                  {/* 2. Jalur Ringkasan Pantas (Kompak, Skrol Melintang di Telefon) */}
-                  <div className="flex items-center gap-2 overflow-x-auto terra-no-scrollbar pb-0.5">
-                    {[
-                      { label: 'Hari Sekolah', val: remainingSchoolDays2027, icon: GraduationCap, tab: 'academic', color: '#B65148' },
-                      { label: 'Cuti Negeri', val: stateHolidaysForYear.length, icon: Flag, tab: 'holidays', color: '#CB8654' },
-                      { label: 'Penerbangan', val: flights.length, icon: Plane, tab: 'flights', color: '#7E8E64' },
-                      { label: 'Peringatan', val: reminders.filter(r => !r.read).length, icon: Bell, tab: 'reminders', color: '#B65148' },
-                    ].map((stat) => {
-                      const Icon = stat.icon;
-                      return (
-                        <button
-                          key={stat.label}
-                          type="button"
-                          onClick={() => setActiveTab(stat.tab)}
-                          className="terra-card px-3 py-2 shrink-0 inline-flex items-center gap-2 text-xs font-semibold cursor-pointer hover:border-[#B65148]/50"
-                        >
-                          <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: stat.color }} />
-                          <span style={{ color: 'var(--terra-muted)' }}>{stat.label}</span>
-                          <span className="font-bold terra-tabular" style={{ color: 'var(--terra-text)' }}>{stat.val}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* 3. Kad Utama: Senarai Ringkas Jadual Terkini */}
-                  <div className="terra-card overflow-hidden">
-                    <div
-                      className="p-4 border-b flex flex-wrap items-center justify-between gap-2.5"
-                      style={{ borderColor: 'var(--terra-border)' }}
-                    >
-                      <div className="flex items-center gap-1.5 overflow-x-auto terra-no-scrollbar">
-                        {[
-                          { id: 'all', label: 'Semua' },
-                          { id: 'events', label: 'Acara' },
-                          { id: 'holidays', label: 'Cuti' },
-                          { id: 'travel', label: 'Perjalanan' },
-                          ...(showPaydays ? [{ id: 'payday', label: 'Gaji' }] : []),
-                        ].map((tab) => (
-                          <button
-                            key={tab.id}
-                            type="button"
-                            onClick={() => setDashFilter(tab.id)}
-                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 ${
-                              dashFilter === tab.id
-                                ? 'bg-[#B65148] text-white shadow-xs'
-                                : 'bg-[#F2F3F6] dark:bg-[#272A32] text-[#4B5563] dark:text-[#D1D5DB]'
-                            }`}
+                      {quickAddOpen && (
+                        <>
+                          <div className="fixed inset-0 z-30" onClick={() => setQuickAddOpen(false)} />
+                          <div
+                            className="terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
+                            style={{ backgroundColor: 'var(--terra-surface)' }}
                           >
-                            {tab.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('calendar')}
-                        className="text-xs font-semibold text-[#B65148] dark:text-[#DF9B80] inline-flex items-center gap-1 cursor-pointer shrink-0"
-                      >
-                        <span>Kalendar Penuh</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    {visibleSchedule.length === 0 ? (
-                      <div className="p-8 text-center space-y-2">
-                        <p className="text-xs font-semibold" style={{ color: 'var(--terra-muted)' }}>
-                          Tiada rekod jadual bagi penapis ini.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setEventModal({ open: true, data: null })}
-                          className="text-xs font-bold text-[#B65148] dark:text-[#DF9B80] cursor-pointer"
-                        >
-                          + Tambah Acara Baharu
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="divide-y" style={{ borderColor: 'var(--terra-border)' }}>
-                        {visibleSchedule.map((it) => {
-                          const parts = it.startDate.split('-').map(Number);
-                          const monthShort = (MONTH_NAMES[(parts[1] || 1) - 1] || '').slice(0, 3);
-                          const dayNum = String(parts[2] || '').padStart(2, '0');
-                          const dayLeft = daysBetween(todayISO, it.startDate);
-                          const badgeTime =
-                            dayLeft === 0
-                              ? 'Hari ini'
-                              : dayLeft === 1
-                              ? 'Esok'
-                              : dayLeft > 1
-                              ? `${dayLeft} hari lagi`
-                              : (it.endDate || it.startDate) >= todayISO
-                              ? 'Berlangsung'
-                              : '';
-
-                          return (
                             <button
-                              key={it.id}
                               type="button"
-                              onClick={() => setDayDrawerDate(it.startDate)}
-                              className="w-full text-left px-4 py-3 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] flex items-center gap-3.5 transition cursor-pointer"
+                              onClick={() => { setQuickAddOpen(false); setEventModal({ open: true, data: null }); }}
+                              className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
                             >
-                              {/* Lencana Tarikh Kompak */}
-                              <div
-                                className="w-12 h-12 rounded-2xl flex flex-col items-center justify-center shrink-0 border terra-tabular"
-                                style={{
-                                  backgroundColor: 'var(--terra-surface-2)',
-                                  borderColor: 'var(--terra-border)',
-                                }}
-                              >
-                                <span className="text-[10px] font-bold uppercase leading-none" style={{ color: 'var(--terra-primary)' }}>
-                                  {monthShort}
-                                </span>
-                                <span className="text-base font-extrabold leading-tight mt-0.5" style={{ color: 'var(--terra-text)' }}>
-                                  {dayNum}
-                                </span>
-                              </div>
-
-                              {/* Butiran Jadual */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <p className="text-xs sm:text-sm font-bold truncate" style={{ color: 'var(--terra-text)' }}>
-                                    {it.title}
-                                  </p>
-                                </div>
-                                <p className="text-[11px] truncate mt-0.5 terra-tabular" style={{ color: 'var(--terra-muted)' }}>
-                                  {DAY_SHORT[getDayOfWeek(it.startDate)]}
-                                  {it.endDate && it.endDate !== it.startDate ? ` – ${formatDisplayDate(it.endDate)}` : ''}
-                                  {it.startTime ? ` • ${it.startTime}` : ''}
-                                  {it.location ? ` • ${it.location}` : ''}
-                                </p>
-                              </div>
-
-                              {/* Kategori & Kiraan Hari */}
-                              <div className="flex flex-col items-end gap-1 shrink-0">
-                                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${CATEGORIES[it.category]?.bg || ''}`}>
-                                  {it.category}
-                                </span>
-                                {badgeTime && (
-                                  <span className="text-[10px] font-medium terra-tabular" style={{ color: 'var(--terra-muted)' }}>
-                                    {badgeTime}
-                                  </span>
-                                )}
-                              </div>
+                              <CalendarIcon className="w-3.5 h-3.5 text-[#7C4A2D]" /> Acara Baharu
                             </button>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    {filteredSchedule.length > visibleSchedule.length && (
-                      <div
-                        className="px-4 py-2.5 border-t text-center"
-                        style={{ borderColor: 'var(--terra-border)', backgroundColor: 'var(--terra-surface-2)' }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => { setActiveTab('calendar'); setCalView('agenda'); }}
-                          className="text-xs font-semibold text-[#B65148] dark:text-[#DF9B80] cursor-pointer"
-                        >
-                          Lihat kesemua {filteredSchedule.length} jadual dalam Paparan Agenda →
-                        </button>
-                      </div>
-                    )}
+                            <button
+                              type="button"
+                              onClick={() => { setQuickAddOpen(false); setFlightModal({ open: true, data: null }); }}
+                              className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Plane className="w-3.5 h-3.5 text-[#CB8654]" /> Penerbangan
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { setQuickAddOpen(false); setVacationModal({ open: true, data: null }); }}
+                              className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Palmtree className="w-3.5 h-3.5 text-[#7E8E64]" /> Pelan Percutian
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { setQuickAddOpen(false); setReminderModal({ open: true }); }}
+                              className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Bell className="w-3.5 h-3.5 text-[#B65148]" /> Peringatan
+                            </button>
+                            <div className="my-1 border-t" style={{ borderColor: 'var(--terra-border)' }} />
+                            <button
+                              type="button"
+                              onClick={() => { setQuickAddOpen(false); setActiveTab('holidays'); setHolidaySubTab('checker'); }}
+                              className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2.5 cursor-pointer"
+                            >
+                              <Search className="w-3.5 h-3.5 text-[#CB8654]" /> Semak Status Cuti
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
-              );
-            })()}
+
+                {/* Amaran Pertindihan (jika wujud) */}
+                {conflicts.length > 0 && (
+                  <div className="terra-card px-4 py-2.5 flex items-center justify-between gap-3 border-l-4" style={{ borderLeftColor: '#CB8654' }}>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <AlertTriangle className="w-4 h-4 text-[#CB8654] shrink-0" />
+                      <p className="text-xs font-semibold truncate">
+                        {conflicts.length} pertindihan jadual — {conflicts[0].suggestion}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('reminders')}
+                      className="text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
+                    >
+                      Semak
+                    </button>
+                  </div>
+                )}
+
+                {/* 2. KEKALKAN 4 KAD STATISTIK DI HADAPAN */}
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    {
+                      label: 'Hari Persekolahan',
+                      val: remainingSchoolDays2027,
+                      sub: `Kumpulan ${currentState.group} • KPM`,
+                      icon: GraduationCap,
+                      accent: '#7C4A2D',
+                      tab: 'academic',
+                    },
+                    {
+                      label: 'Cuti Negeri',
+                      val: stateHolidaysForYear.length,
+                      sub: currentState.name,
+                      icon: Flag,
+                      accent: '#CB8654',
+                      tab: 'holidays',
+                    },
+                    {
+                      label: 'Penerbangan',
+                      val: flights.length,
+                      sub: `${vacations.length} pelan percutian`,
+                      icon: Plane,
+                      accent: '#7E8E64',
+                      tab: 'flights',
+                    },
+                    {
+                      label: 'Peringatan Aktif',
+                      val: reminders.filter(r => !r.read).length,
+                      sub: 'Belum diselesaikan',
+                      icon: Bell,
+                      accent: '#B65148',
+                      tab: 'reminders',
+                    },
+                  ].map((stat) => {
+                    const Icon = stat.icon;
+                    return (
+                      <button
+                        key={stat.label}
+                        type="button"
+                        onClick={() => setActiveTab(stat.tab)}
+                        className="terra-card p-3.5 sm:p-4 text-left hover:border-[#7C4A2D]/50 transition group cursor-pointer"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <span className="text-[11px] font-semibold truncate" style={{ color: 'var(--terra-muted)' }}>
+                            {stat.label}
+                          </span>
+                          <span
+                            className="w-8 h-8 rounded-xl inline-flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: `${stat.accent}18`, color: stat.accent }}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </span>
+                        </div>
+                        <p className="text-2xl sm:text-3xl font-extrabold tracking-tight terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
+                          {stat.val}
+                        </p>
+                        <p className="text-[11px] mt-1.5 truncate" style={{ color: 'var(--terra-muted)' }}>
+                          {stat.sub}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Jalur Ringkas Tarikh Gaji Seterusnya (SPANM) */}
+                {showPaydays && nextPayday && (
+                  <div className="terra-card px-4 py-3 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-[#5B7C6A]/15 text-[#5B7C6A] inline-flex items-center justify-center shrink-0">
+                        <Wallet className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--terra-muted)' }}>
+                          Tarikh Gaji Seterusnya (SPANM)
+                        </p>
+                        <p className="text-xs sm:text-sm font-bold truncate terra-tabular" style={{ color: 'var(--terra-text)' }}>
+                          {formatDisplayDate(nextPayday.date)} ({nextPayday.month})
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDayDrawerDate(nextPayday.date)}
+                      className="text-xs font-bold text-[#7C4A2D] dark:text-[#DF9B80] shrink-0 cursor-pointer"
+                    >
+                      Lihat
+                    </button>
+                  </div>
+                )}
+
+                {/* 3. JADUAL BULAN SEMASA — AUTO SLIDE DOWN POPUP */}
+                <CurrentMonthAutoFeed
+                  items={masterItems}
+                  todayISO={todayISO}
+                  selectedYear={selectedYear}
+                  categories={CATEGORIES}
+                  onSelectDate={(iso) => setDayDrawerDate(iso)}
+                  onOpenCalendar={() => setActiveTab('calendar')}
+                  onAddEvent={() => setEventModal({ open: true, data: null })}
+                />
+              </div>
+            )}
 
             {/* MODULE 2: INTERACTIVE MASTER CALENDAR                          */}
             {/* ============================================================== */}
@@ -2305,6 +2236,27 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {activeTab === 'settings' && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                  {/* Pusat Sandaran & Eksport (.ICS / JSON) */}
+                  <div className="terra-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 border-l-4" style={{ borderLeftColor: '#7C4A2D' }}>
+                    <div className="space-y-1 min-w-0">
+                      <h3 className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--terra-text)' }}>
+                        <Download className="w-4 h-4 text-[#7C4A2D] dark:text-[#C98A55]" />
+                        <span>Pusat Sandaran & Eksport Kalendar</span>
+                      </h3>
+                      <p className="text-xs" style={{ color: 'var(--terra-muted)' }}>
+                        Eksport jadual ke Apple/Google Calendar (.ICS) atau simpan & pulihkan sandaran penuh JSON.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleExportICS()}
+                      className="px-4 py-2.5 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold inline-flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Buka Sandaran / .ICS</span>
+                    </button>
+                  </div>
+
                 <div className="bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] space-y-4">
                   <h3 className="font-bold text-base">Tetapan Aplikasi</h3>
                   <div className="space-y-3 text-sm">
