@@ -3,7 +3,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
 import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
-import { TransferModal } from './modules/calendar-transfer/TransferModal';
+import { TransferModalHost, openTransferModal } from './modules/calendar-transfer/TransferModal';
 import {
   KPM_ACADEMIC_2027,
   PAYDAYS_2027,
@@ -266,7 +266,6 @@ function Phase1AppInner() {
   const [customInstitution, setCustomInstitution] = useState(false);
 
   const malaysiaState = useMalaysiaState();
-  const [isTransferOpen, setIsTransferOpen] = React.useState(false);
   React.useEffect(() => {
     if (malaysiaState.isReady && malaysiaState.settings.stateCode) {
       setSelectedStateId(malaysiaState.settings.stateCode);
@@ -864,7 +863,7 @@ function Phase1AppInner() {
                 <StateSelector onChangedToast={showToast} />
               <button
                 type="button"
-                onClick={() => setIsTransferOpen(true)}
+                onClick={openTransferModal}
                 title="Sandaran Data JSON & Eksport Kalendar (.ICS)"
                 className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700 text-xs font-semibold transition cursor-pointer"
               >
@@ -2421,7 +2420,6 @@ function ReminderModalForm({ onClose, onSave }) {
         </button>
       </div>
     
-      <TransferModal isOpen={isTransferOpen} onClose={() => setIsTransferOpen(false)} onToast={showToast} />
     </div>
   );
 }
@@ -2437,6 +2435,7 @@ export default function App() {
     <MalaysiaStateProvider phase1DbReady={phase1DbReady}>
       <Phase1AppInner />
       <FirstTimeStateModal />
+      <TransferModalHost />
     </MalaysiaStateProvider>
   );
 }
