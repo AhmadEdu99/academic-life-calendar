@@ -76,7 +76,6 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
 
   return (
     <>
-      {/* 1. Bar Jenama Paling Atas: Takwim (Coklat) + MY (Hitam) dirapatkan */}
       <div
         className="lg:hidden px-4 pt-3.5 pb-2 flex items-center justify-between gap-2"
         style={{ backgroundColor: 'var(--terra-bg)' }}
@@ -93,7 +92,6 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
           </span>
         </button>
 
-        {/* Kawalan Ringkas (Tiada 2027, Tiada Sandaran) */}
         <div className="flex items-center gap-1.5">
           <label
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border text-[11px] font-semibold max-w-[138px]"
@@ -134,7 +132,6 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
         </div>
       </div>
 
-      {/* 2. Bar Fungsi Bubble Boleh Slide — Kekal Melekat di Atas Bila Scroll Bawah */}
       <nav
         aria-label="Navigasi Fungsi TakwimMY"
         className={`lg:hidden sticky top-0 z-30 transition-all duration-200 ${

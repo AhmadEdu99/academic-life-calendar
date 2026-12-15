@@ -73,7 +73,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
   onOpenCalendar,
   onAddEvent,
 }) => {
-  // Kenal pasti bulan semasa (utamakan bulan hari ini; jika tiada rekod, pilih bulan terdekat yang aktif)
   const initialYM = useMemo(() => {
     const nowYM = todayISO.slice(0, 7);
     if (items.some((it) => it.startDate.startsWith(nowYM))) return nowYM;
@@ -133,7 +132,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
     }, 420);
   };
 
-  // Kitaran automatik: Slide Down Masuk -> Papar -> Slide Down Hilang -> Popup Baharu
   useEffect(() => {
     if (timerRef.current) window.clearTimeout(timerRef.current);
     if (monthItems.length === 0) return;
@@ -174,7 +172,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
 
   return (
     <section className="terra-card overflow-hidden">
-      {/* Header Kad Jadual Bulan Semasa */}
       <div
         className="px-4 py-3.5 border-b flex items-center justify-between gap-2"
         style={{ borderColor: 'var(--terra-border)' }}
@@ -247,7 +244,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
         </div>
       </div>
 
-      {/* Pentas Motion Automatik Slide-Down Popup */}
       <div
         className="p-4 sm:p-5"
         onMouseEnter={() => setIsHovered(true)}
@@ -298,14 +294,12 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                       borderColor: 'var(--terra-border)',
                     }}
                   >
-                    {/* Jalur warna kategori di kiri */}
                     <span
                       className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full"
                       style={{ backgroundColor: accent }}
                     />
 
                     <div className="flex items-center gap-3.5 pl-2">
-                      {/* Lencana Tarikh */}
                       <div
                         className="w-14 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 border shadow-xs terra-tabular"
                         style={{
@@ -321,7 +315,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                         </span>
                       </div>
 
-                      {/* Maklumat Utama */}
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
@@ -351,7 +344,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
                       </div>
                     </div>
 
-                    {/* Garis Progres Halus Semasa Paparan Aktif */}
                     {monthItems.length > 1 && phase === 'visible' && !isPaused && !isHovered && (
                       <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-black/5 dark:bg-white/10 overflow-hidden">
                         <div
@@ -365,7 +357,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
               })()}
             </div>
 
-            {/* Penunjuk Titik Interaktif + Butang Senarai Penuh */}
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <div className="flex items-center gap-1.5 overflow-x-auto terra-no-scrollbar py-1">
                 {monthItems.slice(0, 10).map((it, idx) => (
@@ -398,7 +389,6 @@ export const CurrentMonthAutoFeed: React.FC<CurrentMonthAutoFeedProps> = ({
               </button>
             </div>
 
-            {/* Senarai Penuh Bulan Semasa (Boleh Buka/Tutup) */}
             {showAll && (
               <div
                 className="rounded-2xl border divide-y overflow-hidden terra-animate-in"

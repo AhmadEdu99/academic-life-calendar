@@ -313,7 +313,6 @@ function Phase1AppInner() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [vacSubMode, setVacSubMode] = useState<'core' | 'planner'>('core');
-  const [dashFilter, setDashFilter] = useState('all');
 
   // Global Malaysia Context State
   const [selectedStateId, setSelectedStateId] = useState('PRK'); // Perak default
