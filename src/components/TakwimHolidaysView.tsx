@@ -406,16 +406,39 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               }`}
             >
               <div className="flex flex-col items-center gap-2.5">
-                <div
-                  role="img"
-                  aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
-                  className={`w-16 h-16 rounded-[22px] flex items-center justify-center text-[34px] leading-none border shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_22px_-12px_rgba(15,23,42,0.22)] select-none ${
-                    checkerIsOff
-                      ? 'bg-white/90 dark:bg-[#1C3D31] border-[#34D399]/30'
-                      : 'bg-white/90 dark:bg-[#232836] border-black/[0.07] dark:border-white/[0.12]'
-                  }`}
-                >
-                  {checkerIsOff ? '😄' : '😔'}
+                <div className="flex items-center justify-center gap-3">
+                  <div
+                    role="img"
+                    aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
+                    className={`w-16 h-16 rounded-[22px] flex items-center justify-center text-[34px] leading-none border shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_22px_-12px_rgba(15,23,42,0.22)] select-none shrink-0 ${
+                      checkerIsOff
+                        ? 'bg-white/90 dark:bg-[#1C3D31] border-[#34D399]/30'
+                        : 'bg-white/90 dark:bg-[#232836] border-black/[0.07] dark:border-white/[0.12]'
+                    }`}
+                  >
+                    {checkerIsOff ? '😄' : '😔'}
+                  </div>
+
+                  {/* Ruang Cakap Emoji */}
+                  <div
+                    className={`relative px-3.5 py-2 rounded-[18px] rounded-bl-[6px] border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_8px_20px_-12px_rgba(15,23,42,0.22)] text-left ${
+                      checkerIsOff
+                        ? 'bg-white/92 dark:bg-[#1C3D31]/95 border-[#34D399]/35 text-[#1B4D36] dark:text-[#D1FAE5]'
+                        : 'bg-white/92 dark:bg-[#232836]/95 border-black/[0.08] dark:border-white/[0.12] text-[#1D1D1F] dark:text-[#E5E7EB]'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -left-[5px] bottom-2.5 w-2.5 h-2.5 rotate-45 border-l border-b ${
+                        checkerIsOff
+                          ? 'bg-white/92 dark:bg-[#1C3D31] border-[#34D399]/35'
+                          : 'bg-white/92 dark:bg-[#232836] border-black/[0.08] dark:border-white/[0.12]'
+                      }`}
+                    />
+                    <p className="relative z-10 text-[12.5px] sm:text-[13px] font-bold tracking-[-0.015em] leading-snug whitespace-nowrap">
+                      {checkerIsOff ? 'Okay jom zus!' : 'Buat-buat tak nampak.'}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="inline-flex items-center gap-1.5">
