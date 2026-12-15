@@ -1,5 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, GraduationCap, Plus } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronRight,
+  Clock,
+  GraduationCap,
+  Plus,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react';
 
 export interface TakwimTermItem {
   id: string;
@@ -40,6 +50,7 @@ interface TakwimAcademicViewProps {
 }
 
 type TakwimFilterTab = 'all' | 'school' | 'break' | 'additional';
+type KpiKey = 'school' | 'remaining' | 'break' | 'additional';
 
 interface UnifiedTakwimItem {
   id: string;
@@ -113,7 +124,7 @@ function CountUpNumber({ value }: { value: number }) {
     }
 
     const from = prevRef.current;
-    const duration = 680;
+    const duration = 520;
     const start = performance.now();
     let rafId = 0;
 
@@ -135,319 +146,464 @@ function CountUpNumber({ value }: { value: number }) {
   return <>{display}</>;
 }
 
-interface BubbleItemConfig {
-  id: string;
+interface KpiCardMeta {
+  id: KpiKey;
+  label: string;
   value: number;
   unit: string;
-  marqueeText: string;
-  accentClass: string;
-  tintClass: string;
-  anchorX: number;
-  anchorY: number;
-  phase: number;
+  indicator: string;
+  dotColor: string;
+  progressPct?: number;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
-interface BubblePhysicsBody {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  scale: number;
-}
-
-const TakwimBubbleStats: React.FC<{
-  totalSchoolDays: number;
-  totalSchoolWeeks: number;
+interface TakwimKpiCardsProps {
+  kpm: TakwimKpmSchedule;
+  stateName: string;
   remainingSchoolDays: number;
-  totalBreakDays: number;
-  totalBreakWeeks: number;
-  additionalCount: number;
-}> = ({
-  totalSchoolDays,
-  totalSchoolWeeks,
-  remainingSchoolDays,
-  totalBreakDays,
-  totalBreakWeeks,
-  additionalCount,
-}) => {
-  const arenaRef = useRef<HTMLDivElement | null>(null);
-  const bubbleRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: -999, y: -999, active: false });
-  const sizeRef = useRef<{ w: number; h: number; r: number }>({ w: 360, h: 276, r: 58 });
-  const bodiesRef = useRef<BubblePhysicsBody[]>([]);
-  const [bubbleDiameter, setBubbleDiameter] = useState(116);
+  kpmAdditionalHolidays: TakwimAdditionalHoliday[];
+  onApplyFilter: (tab: TakwimFilterTab) => void;
+  onSelectDate: (iso: string) => void;
+  onJumpToMonth: (iso: string) => void;
+}
 
-  const bubbles: BubbleItemConfig[] = useMemo(
+const TakwimKpiCards: React.FC<TakwimKpiCardsProps> = ({
+  kpm,
+  stateName,
+  remainingSchoolDays,
+  kpmAdditionalHolidays,
+  onApplyFilter,
+  onSelectDate,
+  onJumpToMonth,
+}) => {
+  const [selectedKpi, setSelectedKpi] = useState<KpiKey | null>(null);
+
+  const schoolTerms = useMemo(
+    () => kpm.terms.filter((t) => t.type === 'school'),
+    [kpm.terms]
+  );
+
+  const breakTerms = useMemo(
+    () => kpm.terms.filter((t) => t.type === 'break'),
+    [kpm.terms]
+  );
+
+  const totalTakwimDays = kpm.totalSchoolDays + kpm.totalBreakDays;
+  const schoolSharePct =
+    totalTakwimDays > 0 ? Math.round((kpm.totalSchoolDays / totalTakwimDays) * 100) : 0;
+  const breakSharePct =
+    totalTakwimDays > 0 ? Math.round((kpm.totalBreakDays / totalTakwimDays) * 100) : 0;
+
+  const safeRemaining = Math.max(0, Math.min(kpm.totalSchoolDays, remainingSchoolDays));
+  const completedSchoolDays = Math.max(0, kpm.totalSchoolDays - safeRemaining);
+  const remainingPct =
+    kpm.totalSchoolDays > 0 ? Math.round((safeRemaining / kpm.totalSchoolDays) * 100) : 0;
+  const completedPct =
+    kpm.totalSchoolDays > 0 ? Math.round((completedSchoolDays / kpm.totalSchoolDays) * 100) : 0;
+
+  const longestBreak = useMemo(() => {
+    if (breakTerms.length === 0) return null;
+    return breakTerms.reduce((best, cur) => (cur.days > best.days ? cur : best), breakTerms[0]);
+  }, [breakTerms]);
+
+  const cards: KpiCardMeta[] = useMemo(
     () => [
       {
         id: 'school',
-        value: totalSchoolDays,
+        label: 'Persekolahan',
+        value: kpm.totalSchoolDays,
         unit: 'hari',
-        marqueeText: `PERSEKOLAHAN · ${totalSchoolWeeks} MINGGU · `,
-        accentClass: 'text-[#B65148] dark:text-[#F4B8B0]',
-        tintClass: 'takwim-stat-bubble-terracotta',
-        anchorX: 0.27,
-        anchorY: 0.30,
-        phase: 0.4,
+        indicator: `${kpm.totalSchoolWeeks} minggu · ${schoolSharePct}%`,
+        dotColor: 'bg-[#B65148]',
+        icon: BookOpen,
       },
       {
         id: 'remaining',
-        value: remainingSchoolDays,
+        label: 'Baki Sekolah',
+        value: safeRemaining,
         unit: 'hari',
-        marqueeText: 'BAKI SEKOLAH · SESI 2027 · ',
-        accentClass: 'text-[#B45309] dark:text-[#FCD34D]',
-        tintClass: 'takwim-stat-bubble-amber',
-        anchorX: 0.73,
-        anchorY: 0.30,
-        phase: 1.9,
+        indicator:
+          completedSchoolDays === 0
+            ? `${remainingPct}% berbaki`
+            : `${completedPct}% selesai`,
+        dotColor: 'bg-[#B45309]',
+        progressPct: completedPct,
+        icon: Clock,
       },
       {
-        id: 'breaks',
-        value: totalBreakDays,
+        id: 'break',
+        label: 'Cuti Penggal',
+        value: kpm.totalBreakDays,
         unit: 'hari',
-        marqueeText: `CUTI PENGGAL · ${totalBreakWeeks} MINGGU · `,
-        accentClass: 'text-[#3D6147] dark:text-[#A9CEB1]',
-        tintClass: 'takwim-stat-bubble-sage',
-        anchorX: 0.27,
-        anchorY: 0.72,
-        phase: 3.4,
+        indicator: `${kpm.totalBreakWeeks} minggu · ${breakTerms.length} tempoh`,
+        dotColor: 'bg-[#5B7C6A]',
+        icon: Sun,
       },
       {
         id: 'additional',
-        value: additionalCount,
+        label: 'Tambahan KPM',
+        value: kpmAdditionalHolidays.length,
         unit: 'hari',
-        marqueeText: 'CUTI TAMBAHAN KPM · ',
-        accentClass: 'text-[#0F766E] dark:text-[#99F6E4]',
-        tintClass: 'takwim-stat-bubble-teal',
-        anchorX: 0.73,
-        anchorY: 0.72,
-        phase: 4.9,
+        indicator: `Kumpulan ${kpm.group}`,
+        dotColor: 'bg-[#0D9488]',
+        icon: Sparkles,
       },
     ],
-    [totalSchoolDays, totalSchoolWeeks, remainingSchoolDays, totalBreakDays, totalBreakWeeks, additionalCount]
+    [
+      kpm.totalSchoolDays,
+      kpm.totalSchoolWeeks,
+      kpm.totalBreakDays,
+      kpm.totalBreakWeeks,
+      kpm.group,
+      schoolSharePct,
+      safeRemaining,
+      completedSchoolDays,
+      remainingPct,
+      completedPct,
+      breakTerms.length,
+      kpmAdditionalHolidays.length,
+    ]
   );
 
-  useEffect(() => {
-    const arena = arenaRef.current;
-    if (!arena) return;
+  const selectedCard = useMemo(
+    () => cards.find((c) => c.id === selectedKpi) || null,
+    [cards, selectedKpi]
+  );
 
-    const updateBounds = () => {
-      const rect = arena.getBoundingClientRect();
-      const w = Math.max(260, rect.width);
-      const h = Math.max(250, rect.height);
-      const diameter = Math.round(Math.max(112, Math.min(134, Math.min(w * 0.38, h * 0.45))));
-      const r = diameter / 2;
-      sizeRef.current = { w, h, r };
-      setBubbleDiameter(diameter);
-
-      if (bodiesRef.current.length !== bubbles.length) {
-        bodiesRef.current = bubbles.map((b) => ({
-          x: b.anchorX * w,
-          y: b.anchorY * h,
-          vx: 0,
-          vy: 0,
-          scale: 1,
-        }));
-      }
-    };
-
-    updateBounds();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateBounds) : null;
-    if (ro) ro.observe(arena);
-
-    let rafId = 0;
-    const step = (now: number) => {
-      const { w, h, r } = sizeRef.current;
-      const bodies = bodiesRef.current;
-      const pad = 10;
-      const t = now * 0.0014;
-      const ptr = pointerRef.current;
-
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i];
-        const cfg = bubbles[i];
-        if (!cfg) continue;
-
-        const targetX = cfg.anchorX * w + Math.cos(t + cfg.phase) * 9;
-        const targetY = cfg.anchorY * h + Math.sin(t * 1.15 + cfg.phase) * 8;
-
-        b.vx += (targetX - b.x) * 0.011;
-        b.vy += (targetY - b.y) * 0.011;
-
-        if (ptr.active) {
-          const dx = b.x - ptr.x;
-          const dy = b.y - ptr.y;
-          const dist = Math.hypot(dx, dy);
-          const triggerDist = r * 2.05;
-          if (dist < triggerDist) {
-            const safeDist = Math.max(dist, 1);
-            const force = ((triggerDist - dist) / triggerDist) * 4.4;
-            const nx = dist < 4 ? Math.cos(cfg.phase + t * 4) : dx / safeDist;
-            const ny = dist < 4 ? Math.sin(cfg.phase + t * 4) : dy / safeDist;
-            b.vx += nx * force;
-            b.vy += ny * force;
-            b.scale = Math.min(1.09, b.scale + 0.035);
-          }
-        }
-      }
-
-      for (let i = 0; i < bodies.length; i++) {
-        for (let j = i + 1; j < bodies.length; j++) {
-          const a = bodies[i];
-          const b = bodies[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 0.01;
-          const minDist = r * 2 + 8;
-          if (dist < minDist) {
-            const overlap = (minDist - dist) * 0.5;
-            const nx = dx / dist;
-            const ny = dy / dist;
-            a.x -= nx * overlap;
-            a.y -= ny * overlap;
-            b.x += nx * overlap;
-            b.y += ny * overlap;
-            a.vx -= nx * 0.65;
-            a.vy -= ny * 0.65;
-            b.vx += nx * 0.65;
-            b.vy += ny * 0.65;
-          }
-        }
-      }
-
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i];
-        b.vx *= 0.89;
-        b.vy *= 0.89;
-        b.x += b.vx;
-        b.y += b.vy;
-        b.scale += (1 - b.scale) * 0.14;
-
-        if (b.x < r + pad) {
-          b.x = r + pad;
-          b.vx = Math.abs(b.vx) * 0.72;
-        } else if (b.x > w - r - pad) {
-          b.x = w - r - pad;
-          b.vx = -Math.abs(b.vx) * 0.72;
-        }
-
-        if (b.y < r + pad) {
-          b.y = r + pad;
-          b.vy = Math.abs(b.vy) * 0.72;
-        } else if (b.y > h - r - pad) {
-          b.y = h - r - pad;
-          b.vy = -Math.abs(b.vy) * 0.72;
-        }
-
-        const el = bubbleRefs.current[i];
-        if (el) {
-          const tx = (b.x - r).toFixed(1);
-          const ty = (b.y - r).toFixed(1);
-          const sc = b.scale.toFixed(3);
-          el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sc})`;
-        }
-      }
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (ro) ro.disconnect();
-    };
-  }, [bubbles]);
-
-  const impulseFlee = (clientX: number, clientY: number, burst = false) => {
-    const arena = arenaRef.current;
-    if (!arena) return;
-    const rect = arena.getBoundingClientRect();
-    const px = clientX - rect.left;
-    const py = clientY - rect.top;
-    pointerRef.current = { x: px, y: py, active: true };
-
-    if (burst) {
-      const bodies = bodiesRef.current;
-      const { r } = sizeRef.current;
-      for (let i = 0; i < bodies.length; i++) {
-        const b = bodies[i];
-        const dx = b.x - px;
-        const dy = b.y - py;
-        const dist = Math.hypot(dx, dy);
-        if (dist < r * 2.1) {
-          const angle = dist < 8 ? Math.random() * Math.PI * 2 : Math.atan2(dy, dx);
-          const strength = 15 + Math.random() * 5;
-          b.vx += Math.cos(angle) * strength;
-          b.vy += Math.sin(angle) * strength;
-          b.scale = 1.11;
-        }
-      }
-    }
-  };
-
-  const fleeBubbleIndex = (idx: number, e: React.PointerEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    const arena = arenaRef.current;
-    const b = bodiesRef.current[idx];
-    if (!arena || !b) return;
-    const rect = arena.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
-    const dx = b.x - px;
-    const dy = b.y - py;
-    const dist = Math.hypot(dx, dy);
-    const angle = dist < 10 ? Math.random() * Math.PI * 2 : Math.atan2(dy, dx);
-    b.vx += Math.cos(angle) * 18;
-    b.vy += Math.sin(angle) * 18;
-    b.scale = 1.12;
+  const handleCardToggle = (id: KpiKey) => {
+    setSelectedKpi((prev) => (prev === id ? null : id));
   };
 
   return (
-    <div
-      ref={arenaRef}
-      onPointerMove={(e) => impulseFlee(e.clientX, e.clientY, false)}
-      onPointerDown={(e) => impulseFlee(e.clientX, e.clientY, true)}
-      onPointerUp={() => {
-        pointerRef.current.active = false;
-      }}
-      onPointerLeave={() => {
-        pointerRef.current.active = false;
-      }}
-      className="takwim-bubble-arena relative w-full h-[278px] sm:h-[300px] rounded-[28px] overflow-hidden select-none touch-pan-y"
-    >
-      {bubbles.map((b, idx) => (
-        <button
-          key={b.id}
-          ref={(el) => {
-            bubbleRefs.current[idx] = el;
-          }}
-          type="button"
-          onPointerDown={(e) => fleeBubbleIndex(idx, e)}
-          style={{
-            width: `${bubbleDiameter}px`,
-            height: `${bubbleDiameter}px`,
-          }}
-          className={`takwim-stat-bubble ${b.tintClass} absolute top-0 left-0 rounded-full flex flex-col items-center justify-center p-2 cursor-pointer will-change-transform focus:outline-none`}
-        >
-          {/* Nombor Besar Disatukan Dengan Unit Hari */}
-          <div className={`inline-flex items-baseline justify-center gap-0.5 leading-none ${b.accentClass}`}>
-            <span className="takwim-sf-display text-[32px] sm:text-[38px] font-black tracking-[-0.04em] terra-tabular">
-              <CountUpNumber value={b.value} />
-            </span>
-            <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[-0.01em] opacity-90">
-              {b.unit}
-            </span>
+    <section aria-label="Ringkasan Statistik Takwim" className="space-y-3">
+      {/* 4 Columns pada skrin besar, 2x2 Grid pada mobile */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          const isSelected = selectedKpi === card.id;
+
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => handleCardToggle(card.id)}
+              aria-expanded={isSelected}
+              className={`group relative text-left flex flex-col justify-between rounded-[20px] p-3.5 sm:p-4 min-h-[128px] sm:min-h-[138px] border transition-all duration-200 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]/25 dark:focus-visible:ring-white/30 active:scale-[0.985] ${
+                isSelected
+                  ? 'bg-white dark:bg-[#22242C] border-[#1D1D1F]/20 dark:border-white/25 shadow-[0_10px_26px_-14px_rgba(0,0,0,0.18)] dark:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] -translate-y-[1px]'
+                  : 'bg-[#FAFAFC]/95 dark:bg-[#1B1D23]/95 border-black/[0.06] dark:border-white/[0.07] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-white dark:hover:bg-[#20222A] hover:border-black/[0.11] dark:hover:border-white/[0.14] hover:-translate-y-[2px] hover:shadow-[0_12px_26px_-16px_rgba(0,0,0,0.16)] dark:hover:shadow-[0_14px_28px_-16px_rgba(0,0,0,0.5)]'
+              }`}
+            >
+              {/* Baris Atas: Ikon Minimal & Penunjuk Interaksi */}
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-[10px] bg-black/[0.04] dark:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] transition-colors duration-200 group-hover:bg-black/[0.065] dark:group-hover:bg-white/[0.1]">
+                  <Icon className="w-[15px] h-[15px] stroke-[1.9]" />
+                </span>
+                <ArrowUpRight
+                  className={`w-3.5 h-3.5 transition-all duration-200 ${
+                    isSelected
+                      ? 'text-[#1D1D1F] dark:text-[#F5F5F7] opacity-90 translate-x-[1px] -translate-y-[1px]'
+                      : 'text-[#86868B] dark:text-[#8E93A0] opacity-45 group-hover:opacity-90 group-hover:translate-x-[1.5px] group-hover:-translate-y-[1.5px]'
+                  }`}
+                />
+              </div>
+
+              {/* Bahagian Tengah: Angka Statistik Besar + Unit & Label */}
+              <div className="mt-3">
+                <div className="flex items-baseline gap-1 leading-none">
+                  <span className="takwim-sf-display text-[26px] sm:text-[30px] font-bold tracking-[-0.035em] terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    <CountUpNumber value={card.value} />
+                  </span>
+                  <span className="text-[11px] sm:text-[11.5px] font-semibold text-[#6E6E73] dark:text-[#98989D]">
+                    {card.unit}
+                  </span>
+                </div>
+                <p className="mt-1 text-[12px] sm:text-[12.5px] font-semibold tracking-[-0.01em] text-[#424245] dark:text-[#D1D5DB] truncate">
+                  {card.label}
+                </p>
+              </div>
+
+              {/* Baris Bawah: Indikator Ringkas & Bar Progres Halus (jika tersedia) */}
+              <div className="mt-2.5 pt-2 border-t border-black/[0.045] dark:border-white/[0.06] space-y-1.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${card.dotColor}`} />
+                  <span className="text-[10.5px] sm:text-[11px] font-medium terra-tabular text-[#6E6E73] dark:text-[#98989D] truncate">
+                    {card.indicator}
+                  </span>
+                </div>
+                {typeof card.progressPct === 'number' && (
+                  <div className="h-[3px] w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                    <div
+                      style={{ width: `${Math.max(card.progressPct, 4)}%` }}
+                      className="h-full rounded-full bg-[#1D1D1F]/70 dark:bg-[#F5F5F7]/75 transition-all duration-300"
+                    />
+                  </div>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Panel Butiran Statistik Apabila Kad Diklik */}
+      {selectedCard && (
+        <div className="rounded-[22px] border border-black/[0.07] dark:border-white/[0.09] bg-white/95 dark:bg-[#1C1E25]/95 shadow-[0_12px_32px_-20px_rgba(0,0,0,0.18)] dark:shadow-[0_16px_36px_-20px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-200">
+          {/* Header Panel Butiran */}
+          <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-black/[0.05] dark:border-white/[0.07]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className={`w-2 h-2 rounded-full shrink-0 ${selectedCard.dotColor}`} />
+              <div className="min-w-0">
+                <h3 className="takwim-sf-display text-[14.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                  Butiran {selectedCard.label} · {kpm.year}
+                </h3>
+                <p className="text-[11px] font-medium text-[#6E6E73] dark:text-[#98989D] truncate">
+                  Kumpulan {kpm.group} · {stateName}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedKpi(null)}
+              aria-label="Tutup butiran statistik"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/[0.045] dark:bg-white/[0.07] text-[#6E6E73] dark:text-[#A1A1AA] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] hover:text-[#1D1D1F] dark:hover:text-white transition cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <div className="mt-2 w-[84%] overflow-hidden rounded-full bg-white/55 dark:bg-black/25 px-1 py-0.5">
-            <div className="takwim-bubble-marquee-track text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-[#4B4F56] dark:text-[#E5E7EB]">
-              <span>{b.marqueeText}</span>
-              <span aria-hidden="true">{b.marqueeText}</span>
-            </div>
+          {/* Kandungan Butiran Mengikut Kad */}
+          <div className="p-4 space-y-3.5">
+            {selectedKpi === 'school' && (
+              <>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Jumlah Hari</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {kpm.totalSchoolDays} hari
+                    </p>
+                  </div>
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Jumlah Minggu</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {kpm.totalSchoolWeeks} minggu
+                    </p>
+                  </div>
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Nisbah Takwim</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {schoolSharePct}%
+                    </p>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] rounded-[16px] border border-black/[0.05] dark:border-white/[0.06] overflow-hidden">
+                  {schoolTerms.map((term) => (
+                    <button
+                      key={term.id}
+                      type="button"
+                      onClick={() => onJumpToMonth(term.start)}
+                      className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F5F5F7]/80 dark:hover:bg-white/[0.04] transition cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                          {cleanTermTitle(term.name)}
+                        </p>
+                        <p className="text-[11px] terra-tabular text-[#6E6E73] dark:text-[#98989D]">
+                          {formatShortDayMonth(term.start)} – {formatShortDayMonth(term.end)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11.5px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#E5E7EB]">
+                          {term.days}h · {term.weeks}m
+                        </span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#86868B]" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onApplyFilter('school');
+                      setSelectedKpi(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] px-3 py-1.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.13] transition cursor-pointer"
+                  >
+                    <span>Tapis Senarai Sekolah</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </>
+            )}
+
+            {selectedKpi === 'remaining' && (
+              <>
+                <div className="rounded-[16px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] p-3.5 space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      Progres Sesi Persekolahan {kpm.year}
+                    </span>
+                    <span className="text-[12px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {completedPct}% selesai
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-black/[0.07] dark:bg-white/[0.09] overflow-hidden">
+                    <div
+                      style={{ width: `${completedPct}%` }}
+                      className="h-full rounded-full bg-[#1D1D1F] dark:bg-[#F5F5F7] transition-all duration-300"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] terra-tabular text-[#6E6E73] dark:text-[#98989D]">
+                    <span>{completedSchoolDays} hari telah berlalu</span>
+                    <span>{safeRemaining} hari berbaki ({remainingPct}%)</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-[14px] border border-black/[0.05] dark:border-white/[0.06] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Mula Sesi</p>
+                    <p className="text-[13px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {schoolTerms[0] ? formatFullDate(schoolTerms[0].start) : '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-[14px] border border-black/[0.05] dark:border-white/[0.06] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Tamat Sesi</p>
+                    <p className="text-[13px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {schoolTerms.length > 0
+                        ? formatFullDate(schoolTerms[schoolTerms.length - 1].end)
+                        : '—'}
+                    </p>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {selectedKpi === 'break' && (
+              <>
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Jumlah Cuti</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {kpm.totalBreakDays} hari
+                    </p>
+                  </div>
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Tempoh</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {kpm.totalBreakWeeks} minggu
+                    </p>
+                  </div>
+                  <div className="rounded-[14px] bg-[#F5F5F7]/85 dark:bg-white/[0.04] px-3 py-2.5">
+                    <p className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#98989D]">Nisbah</p>
+                    <p className="takwim-sf-display text-[16px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      {breakSharePct}%
+                    </p>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] rounded-[16px] border border-black/[0.05] dark:border-white/[0.06] overflow-hidden">
+                  {breakTerms.map((term) => (
+                    <button
+                      key={term.id}
+                      type="button"
+                      onClick={() => onJumpToMonth(term.start)}
+                      className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F5F5F7]/80 dark:hover:bg-white/[0.04] transition cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                            {cleanTermTitle(term.name)}
+                          </p>
+                          {longestBreak && longestBreak.id === term.id && (
+                            <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-black/[0.06] dark:bg-white/[0.1] text-[#424245] dark:text-[#D1D5DB] shrink-0">
+                              Terpanjang
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] terra-tabular text-[#6E6E73] dark:text-[#98989D]">
+                          {formatShortDayMonth(term.start)} – {formatShortDayMonth(term.end)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[11.5px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#E5E7EB]">
+                          {term.days}h · {term.weeks}m
+                        </span>
+                        <ChevronRight className="w-3.5 h-3.5 text-[#86868B]" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onApplyFilter('break');
+                      setSelectedKpi(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] px-3 py-1.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.13] transition cursor-pointer"
+                  >
+                    <span>Tapis Senarai Cuti</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </>
+            )}
+
+            {selectedKpi === 'additional' && (
+              <>
+                {kpmAdditionalHolidays.length === 0 ? (
+                  <p className="text-[12.5px] text-[#6E6E73] dark:text-[#98989D] py-2">
+                    Tiada rekod Cuti Tambahan KPM untuk negeri ini.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] rounded-[16px] border border-black/[0.05] dark:border-white/[0.06] overflow-hidden max-h-[240px] overflow-y-auto">
+                    {kpmAdditionalHolidays.map((hol) => {
+                      const p = parseIsoParts(hol.date);
+                      return (
+                        <button
+                          key={hol.id}
+                          type="button"
+                          onClick={() => onSelectDate(hol.date)}
+                          className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F5F5F7]/80 dark:hover:bg-white/[0.04] transition cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                              {cleanFestivalTitle(hol.name)}
+                            </p>
+                            <p className="text-[11px] terra-tabular text-[#6E6E73] dark:text-[#98989D]">
+                              {p.weekday}, {formatFullDate(hol.date)}
+                            </p>
+                          </div>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onApplyFilter('additional');
+                      setSelectedKpi(null);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] px-3 py-1.5 rounded-full bg-black/[0.045] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.13] transition cursor-pointer"
+                  >
+                    <span>Tapis Cuti Tambahan KPM</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-        </button>
-      ))}
-    </div>
+        </div>
+      )}
+    </section>
   );
 };
 
@@ -587,14 +743,15 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
         </div>
       ) : (
         <>
-          {/* 1. STATISTIK INTERAKTIF BERBENTUK BUIH (NOMBOR + HARI DISATUKAN) */}
-          <TakwimBubbleStats
-            totalSchoolDays={kpm.totalSchoolDays}
-            totalSchoolWeeks={kpm.totalSchoolWeeks}
+          {/* 1. INTERACTIVE KPI CARDS (4 LAJUR DESKTOP · 2x2 MOBILE) */}
+          <TakwimKpiCards
+            kpm={kpm}
+            stateName={stateName}
             remainingSchoolDays={remainingSchoolDays}
-            totalBreakDays={kpm.totalBreakDays}
-            totalBreakWeeks={kpm.totalBreakWeeks}
-            additionalCount={kpmAdditionalHolidays.length}
+            kpmAdditionalHolidays={kpmAdditionalHolidays}
+            onApplyFilter={setActiveFilter}
+            onSelectDate={onSelectDate}
+            onJumpToMonth={onJumpToMonth}
           />
 
           {/* 2. SENARAI BERSEPADU: SEMUA · SEKOLAH · CUTI · CUTI TAMBAHAN KPM */}
