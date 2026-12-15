@@ -66,6 +66,7 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
 
   return (
     <>
+      {/* Header Atas Mobile: Tajuk TakwimMY di tengah + Lokasi tanpa bubble */}
       <div className="lg:hidden px-4 pt-6 pb-2 relative z-20 text-center">
         <button
           type="button"
@@ -100,11 +101,28 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
         </div>
       </div>
 
+      {/* Butang Dark/Light Mode terapung atas sedikit daripada bar fungsi bawah */}
+      <button
+        type="button"
+        onClick={onToggleDarkMode}
+        aria-label={darkMode ? 'Tukar ke Mod Cerah' : 'Tukar ke Mod Gelap'}
+        className="lg:hidden fixed right-4 z-40 w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer takwim-fab-theme print:hidden"
+        style={{ bottom: 'calc(4.75rem + env(safe-area-inset-bottom))' }}
+      >
+        {darkMode ? (
+          <Sun className="w-5 h-5 text-[#DF9B80]" />
+        ) : (
+          <Moon className="w-5 h-5 text-[#8C4730]" />
+        )}
+      </button>
+
+      {/* Fungsi turun ke bawah & kekal tetap di tempatnya bila scroll */}
       <nav
         aria-label="Navigasi Fungsi TakwimMY"
-        className="lg:hidden sticky top-0 z-30 takwim-float-nav pt-1 pb-1"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 takwim-bottom-dock print:hidden"
+        style={{ paddingBottom: 'max(0.45rem, env(safe-area-inset-bottom))' }}
       >
-        <div className="flex items-center gap-6 overflow-x-auto terra-no-scrollbar px-5 py-2 snap-x snap-mandatory touch-pan-x">
+        <div className="flex items-center gap-5 overflow-x-auto terra-no-scrollbar px-5 pt-2 pb-1.5 snap-x snap-mandatory touch-pan-x">
           {MOBILE_FUNCTION_BUBBLES.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -118,11 +136,11 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
                 data-active={isActive}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className="takwim-float-item snap-center shrink-0 flex flex-col items-center gap-1 pb-2 text-[12px] font-semibold bg-transparent border-0 cursor-pointer"
+                className="takwim-float-item snap-center shrink-0 flex flex-col items-center gap-1 pb-1.5 text-[11px] font-semibold bg-transparent border-0 cursor-pointer"
               >
                 <span className="relative">
                   <Icon
-                    className={`w-[18px] h-[18px] transition-transform ${
+                    className={`w-[19px] h-[19px] transition-transform ${
                       isActive ? 'scale-110' : ''
                     }`}
                   />
@@ -137,20 +155,6 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
           })}
         </div>
       </nav>
-
-      <button
-        type="button"
-        onClick={onToggleDarkMode}
-        aria-label={darkMode ? 'Tukar ke Mod Cerah' : 'Tukar ke Mod Gelap'}
-        className="lg:hidden fixed right-4 z-40 w-12 h-12 rounded-full inline-flex items-center justify-center cursor-pointer takwim-fab-theme print:hidden"
-        style={{ bottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
-      >
-        {darkMode ? (
-          <Sun className="w-5 h-5 text-[#DF9B80]" />
-        ) : (
-          <Moon className="w-5 h-5 text-[#8C4730]" />
-        )}
-      </button>
     </>
   );
 };

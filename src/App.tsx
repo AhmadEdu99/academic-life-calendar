@@ -333,8 +333,8 @@ function AnimatedStatNumber({ value }: { value: number }) {
   return <>{display}</>;
 }
 
-function MobileIntroSplash({ onFinish }: { onFinish: () => void }) {
-  const [stage, setStage] = React.useState<'orbit' | 'exit' | 'fade'>('orbit');
+function TakwimIntroSplash({ onFinish }: { onFinish: () => void }) {
+  const [stage, setStage] = React.useState<'enter' | 'exit' | 'fade'>('enter');
 
   React.useEffect(() => {
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -342,9 +342,9 @@ function MobileIntroSplash({ onFinish }: { onFinish: () => void }) {
       onFinish();
       return;
     }
-    const t1 = window.setTimeout(() => setStage('exit'), 1320);
-    const t2 = window.setTimeout(() => setStage('fade'), 1960);
-    const t3 = window.setTimeout(() => onFinish(), 2340);
+    const t1 = window.setTimeout(() => setStage('exit'), 920);
+    const t2 = window.setTimeout(() => setStage('fade'), 1540);
+    const t3 = window.setTimeout(() => onFinish(), 1940);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -356,50 +356,70 @@ function MobileIntroSplash({ onFinish }: { onFinish: () => void }) {
     <div
       onClick={onFinish}
       aria-hidden="true"
-      className={`lg:hidden fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none ${
+      className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none ${
         stage === 'fade' ? 'takwim-intro-fadeout' : ''
       }`}
       style={{ background: 'var(--terra-bg-gradient)' }}
     >
       <div className="absolute inset-0 terra-grid-bg opacity-85" />
       <div
-        className="w-72 h-72 rounded-full blur-3xl opacity-75 pointer-events-none"
+        className="w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full blur-3xl opacity-75 pointer-events-none"
         style={{ background: 'radial-gradient(circle, var(--terra-glow) 0%, transparent 70%)' }}
       />
 
-      <div className="relative flex items-center justify-center">
-        <div className="takwim-intro-wordmark relative px-4 py-2">
-          <span className="takwim-sf-display text-[44px] sm:text-[50px] font-extrabold leading-none tracking-[-0.045em]">
+      <div className="relative inline-flex items-center justify-center">
+        {/* Ikon Location besar tanpa bubble (pop hilang semasa exit) */}
+        <span
+          className={`pointer-events-none absolute -bottom-2 -left-10 sm:-left-14 lg:-left-16 ${
+            stage === 'enter' ? 'takwim-intro-enter' : 'takwim-intro-location-exit'
+          }`}
+          style={{ filter: 'drop-shadow(0 8px 16px rgba(182, 81, 72, 0.28))' }}
+        >
+          <MapPin className="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 text-[#B65148] dark:text-[#DF9B80]" strokeWidth={2.2} />
+        </span>
+
+        {/* Wordmark TakwimMY di tengah screen (membesar terus ke hadapan keluar screen) */}
+        <div
+          className={`takwim-intro-word-shadow px-2 ${
+            stage === 'enter' ? 'takwim-intro-enter' : 'takwim-intro-word-exit'
+          }`}
+        >
+          <span className="takwim-sf-display text-[50px] sm:text-[66px] lg:text-[78px] font-extrabold leading-none tracking-[-0.045em]">
             <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
             <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
           </span>
+        </div>
 
-          <span
-            className="takwim-intro-pin absolute -bottom-3.5 -left-2.5 w-8 h-8 rounded-full inline-flex items-center justify-center shadow-lg border"
-            style={{
-              backgroundColor: 'var(--terra-surface)',
-              borderColor: 'var(--terra-border-strong)',
-            }}
+        {/* Ikon Kapal Terbang Kertas besar (kecil sikit dari perkataan), tiada bubble, bawah kanan -> terbang ke kanan keluar screen */}
+        <span
+          className={`pointer-events-none absolute -bottom-3 -right-11 sm:-right-14 lg:-right-16 ${
+            stage === 'enter' ? 'takwim-intro-enter' : 'takwim-intro-plane-exit'
+          }`}
+          style={{ filter: 'drop-shadow(0 10px 18px rgba(124, 74, 45, 0.28))' }}
+        >
+          <svg
+            viewBox="0 0 48 48"
+            fill="none"
+            className="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 text-[#7C4A2D] dark:text-[#DF9B80]"
           >
-            <MapPin className="w-4 h-4 text-[#B65148] dark:text-[#DF9B80]" />
-          </span>
-        </div>
-
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          {stage === 'orbit' ? (
-            <div className="takwim-plane-orbit">
-              <div className="w-9 h-9 rounded-full flex items-center justify-center shadow-md bg-[#7C4A2D] dark:bg-[#DF9B80] text-white dark:text-[#16181D]">
-                <Plane className="w-4 h-4" />
-              </div>
-            </div>
-          ) : (
-            <div className="takwim-plane-zoom-out">
-              <div className="w-9 h-9 rounded-full flex items-center justify-center shadow-xl bg-[#7C4A2D] dark:bg-[#DF9B80] text-white dark:text-[#16181D]">
-                <Plane className="w-4 h-4" />
-              </div>
-            </div>
-          )}
-        </div>
+            <path
+              d="M43 7L5 22.5L19.5 27.8L36.5 13.5L23.5 29.5L35.5 39L43 7Z"
+              fill="currentColor"
+              fillOpacity="0.18"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M19.5 27.8V39.5L25.8 31.8"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
       </div>
     </div>
   );
@@ -440,6 +460,7 @@ function Phase1AppInner() {
     }
   }, [malaysiaState.isReady, malaysiaState.settings.institutionType]);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   // App Data State
   const [events, setEvents] = useState(INITIAL_EVENTS);
@@ -930,8 +951,8 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
-      {!introDone && <MobileIntroSplash onFinish={() => setIntroDone(true)} />}
-      <div className="min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
+      {!introDone && <TakwimIntroSplash onFinish={() => setIntroDone(true)} />}
+      <div className={`${introDone ? 'takwim-app-reveal' : 'opacity-0'} min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200`}>
 
         {/* DESKTOP LEFT SIDEBAR */}
         <aside className={`hidden lg:flex flex-col border-r border-[#E5E7EB]/80 dark:border-[#2E323C] bg-white/85 dark:bg-[#1E2026]/85 backdrop-blur-xl transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-20'} sticky top-0 h-screen z-30 print:hidden`}>
@@ -1166,15 +1187,15 @@ function Phase1AppInner() {
           </header>
 
           {/* DYNAMIC MODULE CONTENT */}
-          <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 lg:pb-8 relative z-10">
+          <main key={activeTab} className="terra-animate-in flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 lg:pb-32 lg:pb-8 relative z-10">
 
             {/* ============================================================== */}
             {/* MODULE 1: STATISTIK UTAMA + JADUAL BULAN SEMASA AUTO-SLIDE     */}
             {/* ============================================================== */}
             {activeTab === 'dashboard' && (
               <div className="space-y-4 sm:space-y-5 terra-animate-in">
-                {/* 1. Bar Ringkas Atas + Butang Rancang (Mobile Tengah Timbul + Bubble Menu) */}
-                <div className="flex items-center justify-center lg:justify-between gap-3">
+                {/* 1. Bar Ringkas Atas + Rancang Bubble Lutsinar & Search Apple-Style (Mobile) */}
+                <div className="flex flex-col items-center lg:flex-row lg:items-center lg:justify-between gap-3">
                   <div className="hidden lg:block min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[#7C4A2D] dark:text-[#C98A55] truncate">
                       {currentState.name} • Kumpulan {currentState.group}
@@ -1184,25 +1205,202 @@ function Phase1AppInner() {
                     </h1>
                   </div>
 
-                  <div className="w-full lg:w-auto flex items-center justify-center lg:justify-end gap-2 shrink-0">
-                    <div className="hidden lg:block">
-                      <TerraDigitalClock compact displayYear={selectedYear} />
-                    </div>
-
-                    <div className="relative flex flex-col items-center lg:block">
+                  {/* Mobile: Satu bubble lutsinar Rancang + icon Search di sebelah kanan */}
+                  <div className="lg:hidden w-full flex flex-col items-center">
+                    <div className="flex items-center justify-center gap-2.5">
                       <button
                         type="button"
-                        onClick={() => setQuickAddOpen(!quickAddOpen)}
-                        className="lg:hidden takwim-rancang-raised ring-2 ring-[#DF9B80]/45 dark:ring-[#DF9B80]/35 px-6 py-2.5 rounded-full text-white text-[13px] font-bold tracking-tight inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer"
+                        onClick={() => {
+                          setMobileSearchOpen(false);
+                          setQuickAddOpen(!quickAddOpen);
+                        }}
+                        className="takwim-apple-glass px-6 py-2.5 rounded-full text-[13px] font-bold tracking-tight inline-flex items-center gap-2 transition-transform active:scale-95 cursor-pointer"
+                        style={{ color: 'var(--terra-text)' }}
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-3.5 h-3.5 text-[#8C4730] dark:text-[#DF9B80]" />
                         <span>Rancang</span>
                       </button>
 
                       <button
                         type="button"
+                        onClick={() => {
+                          setQuickAddOpen(false);
+                          setMobileSearchOpen((prev) => !prev);
+                        }}
+                        aria-label="Cari jadual, cuti atau penerbangan"
+                        className="takwim-apple-glass w-10 h-10 rounded-full inline-flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+                        style={{ color: 'var(--terra-text)' }}
+                      >
+                        {mobileSearchOpen ? (
+                          <X className="w-4 h-4 text-[#B65148] dark:text-[#DF9B80]" />
+                        ) : (
+                          <Search className="w-4 h-4 text-[#8C4730] dark:text-[#DF9B80]" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Bar Carian Apple-style apabila ikon Search ditekan */}
+                    {mobileSearchOpen && (
+                      <div className="w-full max-w-sm mt-3 z-30 terra-animate-in">
+                        <div className="takwim-apple-glass rounded-2xl px-3.5 py-2 flex items-center gap-2">
+                          <Search className="w-4 h-4 text-[#8C4730] dark:text-[#DF9B80] shrink-0" />
+                          <input
+                            type="text"
+                            autoFocus
+                            value={globalSearch}
+                            onChange={(e) => setGlobalSearch(e.target.value)}
+                            placeholder="Cari cuti, acara, flight..."
+                            className="w-full bg-transparent border-0 p-0 text-xs font-medium focus:outline-none focus:ring-0"
+                            style={{ backgroundColor: 'transparent', boxShadow: 'none' }}
+                          />
+                          {globalSearch && (
+                            <button
+                              type="button"
+                              onClick={() => setGlobalSearch('')}
+                              className="text-[11px] font-semibold opacity-70 cursor-pointer"
+                            >
+                              Padam
+                            </button>
+                          )}
+                        </div>
+
+                        {searchResults.length > 0 && (
+                          <div className="takwim-apple-glass mt-2 rounded-2xl p-1.5 divide-y divide-black/5 dark:divide-white/10">
+                            {searchResults.map((res) => (
+                              <button
+                                key={res.id}
+                                type="button"
+                                onClick={() => {
+                                  setDayDrawerDate(res.startDate);
+                                  setGlobalSearch('');
+                                  setMobileSearchOpen(false);
+                                }}
+                                className="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 active:bg-black/5 dark:active:bg-white/5 cursor-pointer"
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold truncate" style={{ color: 'var(--terra-text)' }}>
+                                    {res.title}
+                                  </p>
+                                  <p className="text-[10px]" style={{ color: 'var(--terra-muted)' }}>
+                                    {formatDisplayDate(res.startDate)} • {res.category}
+                                  </p>
+                                </div>
+                                <ArrowRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Pecahan Menu Mengelilingi Seperti UI/UX Apple Watch */}
+                    {quickAddOpen && (
+                      <div className="fixed inset-0 z-50 lg:hidden flex items-center justify-center">
+                        <div
+                          className="fixed inset-0 bg-black/25 dark:bg-black/55 backdrop-blur-md terra-fade-in"
+                          onClick={() => setQuickAddOpen(false)}
+                        />
+
+                        <div className="relative z-10 w-[300px] h-[300px] flex items-center justify-center">
+                          {/* Hab Tengah (Tutup) */}
+                          <button
+                            type="button"
+                            onClick={() => setQuickAddOpen(false)}
+                            aria-label="Tutup menu Rancang"
+                            className="takwim-apple-glass w-16 h-16 rounded-full flex flex-col items-center justify-center gap-0.5 shadow-xl active:scale-90 transition cursor-pointer z-20"
+                            style={{ color: 'var(--terra-text)' }}
+                          >
+                            <X className="w-5 h-5 text-[#B65148] dark:text-[#DF9B80]" />
+                            <span className="text-[9px] font-bold tracking-wide uppercase opacity-75">Tutup</span>
+                          </button>
+
+                          {/* 5 Bubble Mengelilingi Pusat (Sudut 72° setiap satu) */}
+                          {[
+                            {
+                              label: 'Acara',
+                              icon: CalendarIcon,
+                              accent: '#7C4A2D',
+                              tx: '0px',
+                              ty: '-112px',
+                              onClick: () => { setQuickAddOpen(false); setEventModal({ open: true, data: null }); },
+                            },
+                            {
+                              label: 'Flight',
+                              icon: Plane,
+                              accent: '#CB8654',
+                              tx: '107px',
+                              ty: '-35px',
+                              onClick: () => { setQuickAddOpen(false); setFlightModal({ open: true, data: null }); },
+                            },
+                            {
+                              label: 'Percutian',
+                              icon: Palmtree,
+                              accent: '#7E8E64',
+                              tx: '66px',
+                              ty: '91px',
+                              onClick: () => { setQuickAddOpen(false); setVacationModal({ open: true, data: null }); },
+                            },
+                            {
+                              label: 'Peringatan',
+                              icon: Bell,
+                              accent: '#B65148',
+                              tx: '-66px',
+                              ty: '91px',
+                              onClick: () => { setQuickAddOpen(false); setReminderModal({ open: true }); },
+                            },
+                            {
+                              label: 'Semak Cuti',
+                              icon: Search,
+                              accent: '#CB8654',
+                              tx: '-107px',
+                              ty: '-35px',
+                              onClick: () => { setQuickAddOpen(false); setActiveTab('holidays'); setHolidaySubTab('checker'); },
+                            },
+                          ].map((item, idx) => {
+                            const WatchIcon = item.icon;
+                            return (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={item.onClick}
+                                style={
+                                  {
+                                    '--tx': item.tx,
+                                    '--ty': item.ty,
+                                    animationDelay: `${idx * 45}ms`,
+                                  } as React.CSSProperties
+                                }
+                                className="takwim-watch-bubble takwim-apple-glass absolute w-[74px] h-[74px] rounded-full flex flex-col items-center justify-center gap-1 p-1.5 active:scale-90 transition cursor-pointer"
+                              >
+                                <span
+                                  className="w-8 h-8 rounded-full inline-flex items-center justify-center shrink-0"
+                                  style={{ backgroundColor: `${item.accent}22`, color: item.accent }}
+                                >
+                                  <WatchIcon className="w-4 h-4" />
+                                </span>
+                                <span
+                                  className="text-[10px] font-bold leading-none tracking-tight"
+                                  style={{ color: 'var(--terra-text)' }}
+                                >
+                                  {item.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Desktop: kekal butang Tambah asal */}
+                  <div className="hidden lg:flex items-center gap-2 shrink-0">
+                    <TerraDigitalClock compact displayYear={selectedYear} />
+
+                    <div className="relative">
+                      <button
+                        type="button"
                         onClick={() => setQuickAddOpen(!quickAddOpen)}
-                        className="hidden lg:inline-flex px-3.5 py-2 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold items-center gap-1.5 shadow-sm transition cursor-pointer"
+                        className="px-3.5 py-2 rounded-full bg-[#7C4A2D] hover:bg-[#683C23] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer"
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>Tambah</span>
@@ -1211,68 +1409,8 @@ function Phase1AppInner() {
                       {quickAddOpen && (
                         <>
                           <div className="fixed inset-0 z-30" onClick={() => setQuickAddOpen(false)} />
-
-                          <div className="lg:hidden relative z-40 mt-3 flex flex-wrap items-center justify-center gap-2 max-w-[340px]">
-                            {[
-                              {
-                                label: 'Acara Baharu',
-                                icon: CalendarIcon,
-                                accent: '#7C4A2D',
-                                onClick: () => { setQuickAddOpen(false); setEventModal({ open: true, data: null }); },
-                              },
-                              {
-                                label: 'Penerbangan',
-                                icon: Plane,
-                                accent: '#CB8654',
-                                onClick: () => { setQuickAddOpen(false); setFlightModal({ open: true, data: null }); },
-                              },
-                              {
-                                label: 'Pelan Percutian',
-                                icon: Palmtree,
-                                accent: '#7E8E64',
-                                onClick: () => { setQuickAddOpen(false); setVacationModal({ open: true, data: null }); },
-                              },
-                              {
-                                label: 'Peringatan',
-                                icon: Bell,
-                                accent: '#B65148',
-                                onClick: () => { setQuickAddOpen(false); setReminderModal({ open: true }); },
-                              },
-                              {
-                                label: 'Semak Status Cuti',
-                                icon: Search,
-                                accent: '#CB8654',
-                                onClick: () => { setQuickAddOpen(false); setActiveTab('holidays'); setHolidaySubTab('checker'); },
-                              },
-                            ].map((item, idx) => {
-                              const BubbleIcon = item.icon;
-                              return (
-                                <button
-                                  key={item.label}
-                                  type="button"
-                                  onClick={item.onClick}
-                                  style={{
-                                    animationDelay: `${idx * 40}ms`,
-                                    backgroundColor: 'var(--terra-surface)',
-                                    borderColor: 'var(--terra-border-strong)',
-                                    color: 'var(--terra-text)',
-                                  }}
-                                  className="takwim-bubble-item inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold shadow-md active:scale-95 transition cursor-pointer"
-                                >
-                                  <span
-                                    className="w-5 h-5 rounded-full inline-flex items-center justify-center shrink-0"
-                                    style={{ backgroundColor: `${item.accent}1F`, color: item.accent }}
-                                  >
-                                    <BubbleIcon className="w-3 h-3" />
-                                  </span>
-                                  <span>{item.label}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-
                           <div
-                            className="hidden lg:block terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
+                            className="terra-card terra-modal-in absolute right-0 mt-2 w-52 p-1.5 z-40 shadow-xl"
                             style={{ backgroundColor: 'var(--terra-surface)' }}
                           >
                             <button
@@ -1383,25 +1521,27 @@ function Phase1AppInner() {
                         key={stat.label}
                         type="button"
                         onClick={() => setActiveTab(stat.tab)}
-                        className="terra-card p-4 text-left hover:border-[#7C4A2D]/50 transition group cursor-pointer"
+                        className="terra-card p-3.5 sm:p-4 text-left hover:border-[#7C4A2D]/50 transition group cursor-pointer"
                       >
-                        <div className="lg:hidden flex flex-col justify-between h-full">
-                          <div className="flex items-start justify-between gap-2">
-                            <p className="takwim-sf-display text-[38px] font-bold tracking-[-0.03em] terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
+                        {/* Mobile: Nombor & Word dirapatkan, Logo besar */}
+                        <div className="lg:hidden flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="takwim-sf-display text-[36px] font-bold tracking-[-0.035em] terra-tabular leading-none" style={{ color: 'var(--terra-text)' }}>
                               <AnimatedStatNumber value={introDone ? (Number(stat.val) || 0) : 0} />
                             </p>
-                            <span
-                              className="w-12 h-12 rounded-2xl inline-flex items-center justify-center shrink-0 transition-transform group-active:scale-95"
-                              style={{ backgroundColor: `${stat.accent}1A`, color: stat.accent }}
-                            >
-                              <Icon className="w-6 h-6" />
-                            </span>
+                            <p className="text-[12px] font-semibold tracking-[-0.01em] mt-1 leading-tight truncate" style={{ color: 'var(--terra-text-secondary)' }}>
+                              {stat.label}
+                            </p>
                           </div>
-                          <p className="text-[12px] font-semibold tracking-[-0.01em] mt-3 leading-snug" style={{ color: 'var(--terra-text-secondary)' }}>
-                            {stat.label}
-                          </p>
+                          <span
+                            className="w-12 h-12 rounded-2xl inline-flex items-center justify-center shrink-0 transition-transform group-active:scale-95"
+                            style={{ backgroundColor: `${stat.accent}1A`, color: stat.accent }}
+                          >
+                            <Icon className="w-6 h-6" />
+                          </span>
                         </div>
 
+                        {/* Desktop: Susunan asal dikekalkan */}
                         <div className="hidden lg:block">
                           <div className="flex items-center justify-between gap-2 mb-2.5">
                             <span className="text-[11px] font-semibold truncate" style={{ color: 'var(--terra-muted)' }}>
