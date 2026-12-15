@@ -28,6 +28,7 @@ interface MobileTakwimHeaderProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   unreadReminders: number;
+  introStage?: 'loading' | 'docking' | 'revealing' | 'settled';
 }
 
 const MOBILE_FUNCTION_BUBBLES = [
@@ -51,8 +52,11 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
   darkMode,
   onToggleDarkMode,
   unreadReminders,
+  introStage = 'settled',
 }) => {
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const isPreReveal = introStage === 'loading' || introStage === 'docking';
+  const isRevealing = introStage === 'revealing';
 
   useEffect(() => {
     if (activeBtnRef.current) {
@@ -74,13 +78,26 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
           className="inline-flex items-baseline justify-center select-none cursor-pointer"
           aria-label="TakwimMY Utama"
         >
-          <span className="takwim-sf-display text-[34px] font-bold leading-none tracking-[-0.04em]">
+          <span
+            data-takwim-brand-anchor="mobile"
+            className={`takwim-sf-display text-[34px] font-bold leading-none tracking-[-0.04em] ${
+              isPreReveal ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
             <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
             <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
           </span>
         </button>
 
-        <div className="mt-2 flex items-center justify-center gap-1.5">
+        <div
+          className={`mt-2 flex items-center justify-center gap-1.5 ${
+            isPreReveal
+              ? 'takwim-post-hidden'
+              : isRevealing
+              ? 'takwim-post-reveal takwim-post-delay-0'
+              : ''
+          }`}
+        >
           <MapPin className="w-3.5 h-3.5 shrink-0 text-[#B65148] dark:text-[#DF9B80]" />
           <select
             value={selectedStateId}
@@ -106,10 +123,15 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
         type="button"
         onClick={onToggleDarkMode}
         aria-label={darkMode ? 'Tukar ke Mod Cerah' : 'Tukar ke Mod Gelap'}
-        className="lg:hidden fixed right-4 z-[70] w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer takwim-fab-theme print:hidden"
+        className={`lg:hidden fixed right-4 z-[70] w-11 h-11 rounded-full inline-flex items-center justify-center cursor-pointer takwim-fab-theme print:hidden ${
+          isPreReveal
+            ? 'takwim-fab-pre'
+            : isRevealing
+            ? 'takwim-fab-popup'
+            : 'takwim-fixed-ready'
+        }`}
         style={{
           bottom: 'calc(5.35rem + env(safe-area-inset-bottom))',
-          transform: 'translate3d(0, 0, 0)',
         }}
       >
         {darkMode ? (
@@ -119,13 +141,18 @@ export const MobileTakwimHeader: React.FC<MobileTakwimHeaderProps> = ({
         )}
       </button>
 
-      {/* Bar FUNGSI bawah: dibesarkan sedikit & kekal tetap semasa scroll up/down */}
+      {/* Bar FUNGSI bawah: popup lancar ke atas selepas intro & kekal tetap semasa scroll */}
       <nav
         aria-label="Navigasi Fungsi TakwimMY"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-[70] takwim-bottom-dock print:hidden"
+        className={`lg:hidden fixed bottom-0 left-0 right-0 z-[70] takwim-bottom-dock print:hidden ${
+          isPreReveal
+            ? 'takwim-dock-pre'
+            : isRevealing
+            ? 'takwim-dock-popup'
+            : 'takwim-fixed-ready'
+        }`}
         style={{
           paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))',
-          transform: 'translate3d(0, 0, 0)',
         }}
       >
         <div className="flex items-center gap-5 overflow-x-auto terra-no-scrollbar px-5 pt-2.5 pb-1.5 snap-x snap-mandatory touch-pan-x">

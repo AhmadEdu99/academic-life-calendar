@@ -334,20 +334,29 @@ function AnimatedStatNumber({ value }: { value: number }) {
 let takwimSplashCompleted = false;
 
 const TakwimIntroSplash = React.memo(function TakwimIntroSplash({
+  onDockStart,
   onFinish,
 }: {
+  onDockStart: () => void;
   onFinish: () => void;
 }) {
+  const [phase, setPhase] = React.useState<'loading' | 'dotsOut' | 'docking'>('loading');
+  const [glideTransform, setGlideTransform] = React.useState<string>('translate3d(0, 0, 0) scale(1)');
+  const [dockDesktopFade, setDockDesktopFade] = React.useState(false);
+
+  const wordmarkRef = React.useRef<HTMLSpanElement | null>(null);
+  const onDockStartRef = React.useRef(onDockStart);
   const onFinishRef = React.useRef(onFinish);
-  const doneRef = React.useRef(false);
+  const finishedRef = React.useRef(false);
 
   React.useEffect(() => {
+    onDockStartRef.current = onDockStart;
     onFinishRef.current = onFinish;
-  }, [onFinish]);
+  }, [onDockStart, onFinish]);
 
-  const complete = React.useCallback(() => {
-    if (doneRef.current) return;
-    doneRef.current = true;
+  const finishNow = React.useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
     takwimSplashCompleted = true;
     onFinishRef.current();
   }, []);
@@ -358,32 +367,101 @@ const TakwimIntroSplash = React.memo(function TakwimIntroSplash({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const totalMs = reduced ? 450 : 1780;
-    const timer = window.setTimeout(complete, totalMs);
-    return () => window.clearTimeout(timer);
-  }, [complete]);
+    if (reduced) {
+      const tQuick = window.setTimeout(finishNow, 380);
+      return () => window.clearTimeout(tQuick);
+    }
+
+    // 1.82s: pudarkan 3 titik loading sebelum TakwimMY mula meluncur naik pada 2.0s
+    const tDotsOut = window.setTimeout(() => {
+      setPhase('dotsOut');
+    }, 1820);
+
+    // 2.0s: ukur kedudukan tepat TakwimMY di paparan UTAMA dan luncurkan ke atas (FLIP)
+    const tDock = window.setTimeout(() => {
+      const sourceEl = wordmarkRef.current;
+      const anchorEl = document.querySelector('[data-takwim-brand-anchor="mobile"]') as HTMLElement | null;
+
+      if (sourceEl && anchorEl) {
+        const sRect = sourceEl.getBoundingClientRect();
+        const aRect = anchorEl.getBoundingClientRect();
+
+        if (aRect.width > 0 && aRect.height > 0 && sRect.width > 0 && sRect.height > 0) {
+          const dx = aRect.left + aRect.width / 2 - (sRect.left + sRect.width / 2);
+          const dy = aRect.top + aRect.height / 2 - (sRect.top + sRect.height / 2);
+          const scale = aRect.height / sRect.height;
+          setGlideTransform(`translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`);
+          setDockDesktopFade(false);
+        } else {
+          // Paparan Desktop (>= 1024px): luncur halus ke atas sebelum crossfade ke papan pemuka
+          const liftY = -Math.round(window.innerHeight * 0.34);
+          setGlideTransform(`translate3d(0, ${liftY}px, 0) scale(0.84)`);
+          setDockDesktopFade(true);
+        }
+      }
+
+      setPhase('docking');
+      onDockStartRef.current();
+    }, 2000);
+
+    // 2.68s: TakwimMY tiba di kedudukan UTAMA -> serah lancar & cetuskan popup FUNGSI + elemen lain
+    const tFinish = window.setTimeout(() => {
+      finishNow();
+    }, 2680);
+
+    return () => {
+      window.clearTimeout(tDotsOut);
+      window.clearTimeout(tDock);
+      window.clearTimeout(tFinish);
+    };
+  }, [finishNow]);
+
+  const isDocking = phase === 'docking';
 
   return (
     <div
       role="presentation"
       aria-hidden="true"
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) {
-          complete();
-        }
-      }}
-      className="takwim-splash-overlay fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none"
+      className="takwim-splash-root fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden select-none"
     >
-      <img
-        src="/icon-512.png"
-        alt="TakwimMY"
-        width={512}
-        height={512}
-        loading="eager"
-        decoding="sync"
-        draggable={false}
-        className="takwim-splash-logo"
+      {/* Latar bersih yang melarut lembut semasa TakwimMY meluncur ke atas */}
+      <div
+        className={`takwim-splash-bg absolute inset-0 ${
+          isDocking ? 'takwim-splash-bg-fadeout' : ''
+        }`}
       />
+
+      {/* Tulisan TakwimMY + 3 Titik Loading */}
+      <div className="relative z-10 flex flex-col items-center justify-center">
+        <div
+          className={`takwim-splash-brand-mover ${
+            isDocking && dockDesktopFade ? 'takwim-splash-desktop-fade' : ''
+          }`}
+          style={{
+            transform: isDocking ? glideTransform : 'translate3d(0, 0, 0) scale(1)',
+          }}
+        >
+          <span
+            ref={wordmarkRef}
+            className="takwim-sf-display takwim-splash-wordmark-enter inline-flex items-baseline text-[44px] sm:text-[52px] font-bold leading-none tracking-[-0.04em]"
+          >
+            <span className="text-[#8C4730] dark:text-[#DF9B80]">Takwim</span>
+            <span className="text-[#1D1D1F] dark:text-[#F4F5F7]">MY</span>
+          </span>
+        </div>
+
+        {/* 3 Titik Loading di bawah TakwimMY selama 2 saat */}
+        <div
+          className={`takwim-loading-dots mt-5 flex items-center justify-center gap-2 ${
+            phase !== 'loading' ? 'takwim-loading-dots-out' : ''
+          }`}
+          aria-label="Memuatkan"
+        >
+          <span className="takwim-loading-dot" />
+          <span className="takwim-loading-dot" />
+          <span className="takwim-loading-dot" />
+        </div>
+      </div>
     </div>
   );
 });
@@ -391,8 +469,21 @@ const TakwimIntroSplash = React.memo(function TakwimIntroSplash({
 function Phase1AppInner() {
   // Core Navigation & UI State
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [introDone, setIntroDone] = useState(() => takwimSplashCompleted);
-  const handleIntroFinish = React.useCallback(() => setIntroDone(true), []);
+  const [introStage, setIntroStage] = useState<'loading' | 'docking' | 'revealing' | 'settled'>(() =>
+    takwimSplashCompleted ? 'settled' : 'loading'
+  );
+  const introDone = introStage === 'revealing' || introStage === 'settled';
+  const handleIntroDockStart = React.useCallback(() => {
+    setIntroStage((prev) => (prev === 'loading' ? 'docking' : prev));
+  }, []);
+  const handleIntroFinish = React.useCallback(() => {
+    setIntroStage('revealing');
+  }, []);
+  useEffect(() => {
+    if (introStage !== 'revealing') return;
+    const t = window.setTimeout(() => setIntroStage('settled'), 980);
+    return () => window.clearTimeout(t);
+  }, [introStage]);
   const [darkMode, setDarkMode] = useState(false);
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -916,7 +1007,7 @@ function Phase1AppInner() {
 
   return (
     <div className={`terra-shell ${darkMode ? 'dark' : ''} min-h-screen font-sans antialiased`}>
-      {!introDone && <TakwimIntroSplash onFinish={handleIntroFinish} />}
+      {!introDone && <TakwimIntroSplash onDockStart={handleIntroDockStart} onFinish={handleIntroFinish} />}
       <div className="min-h-screen flex text-[#1D1D1F] dark:text-[#F4F5F7] transition-colors duration-200">
 
         {/* DESKTOP LEFT SIDEBAR */}
@@ -1025,9 +1116,10 @@ function Phase1AppInner() {
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
           unreadReminders={reminders.filter(r => !r.read).length}
+          introStage={introStage}
         />
 
-        <header className="takwim-desktop-only sticky top-0 z-20 border-b px-4 lg:px-6 pt-3 pb-0 lg:pb-3 print:hidden terra-glass">
+        <header className={`takwim-desktop-only sticky top-0 z-20 border-b px-4 lg:px-6 pt-3 pb-0 lg:pb-3 print:hidden terra-glass ${introStage === 'loading' || introStage === 'docking' ? 'takwim-post-hidden' : introStage === 'revealing' ? 'takwim-post-reveal takwim-post-delay-0' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <button onClick={() => setMobileMenuOpen(true)} className="lg:hidden p-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
@@ -1158,7 +1250,13 @@ function Phase1AppInner() {
             {/* MODULE 1: STATISTIK UTAMA + JADUAL BULAN SEMASA AUTO-SLIDE     */}
             {/* ============================================================== */}
             {activeTab === 'dashboard' && (
-              <div className="takwim-dashboard-mobile space-y-4 sm:space-y-5 terra-animate-in">
+              <div className={`takwim-dashboard-mobile space-y-4 sm:space-y-5 ${
+                introStage === 'loading' || introStage === 'docking'
+                  ? 'takwim-utama-pre'
+                  : introStage === 'revealing'
+                  ? 'takwim-utama-reveal'
+                  : 'terra-animate-in'
+              }`}>
                 {/* 1. Bar Ringkas Atas + Rancang Transparent Bersepadu Search & Menu Sekeliling (Mobile Utama) */}
                 <div className="flex flex-col items-center lg:flex-row lg:items-center lg:justify-between gap-3">
                   <div className="hidden lg:block min-w-0">
