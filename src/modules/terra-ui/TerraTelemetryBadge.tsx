@@ -40,7 +40,7 @@ export const TerraTelemetryBadge: React.FC<TerraTelemetryBadgeProps> = ({
       style={styles[tone]}
     >
       <span
-        className={'w-1.5 h-1.5 rounded-full ' + (pulse ? 'animate-pulse' : '')}
+        className={'w-1.5 h-1.5 rounded-full ' + (pulse ? '' : '')}
         style={{
           backgroundColor:
             tone === 'light'

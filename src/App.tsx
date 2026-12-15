@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { TerraAmbientBackdrop, TerraDashboardHero, TerraDigitalClock } from './modules/terra-ui';
+import React, { useState, useEffect, useMemo } from 'react';
+import { TerraAmbientBackdrop, TerraDashboardHero } from './modules/terra-ui';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
 import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
@@ -22,12 +22,44 @@ import {
   calculateDateRangeStats,
 } from './modules/malaysia-calendar';
 import {
-  LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree,
-  Bell, BarChart3, Settings, Search, Sun, Moon, Plus, ChevronLeft, ChevronRight,
-  MapPin, Clock, AlertTriangle, CheckCircle2, Info, Trash2, Edit3, Download,
-  Upload, FileText, Check, X, Sparkles, Compass, Calculator, ShieldCheck,
-  Briefcase, Wallet, Luggage, ListChecks, RefreshCw, Menu, ExternalLink,
-  CalendarDays, Filter, ArrowRight, Eye, BellRing, History, Database
+  LayoutDashboard,
+  Calendar as CalendarIcon,
+  GraduationCap,
+  Flag,
+  Plane,
+  Palmtree,
+  Bell,
+  BarChart3,
+  Settings,
+  Search,
+  Sun,
+  Moon,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  AlertTriangle,
+  CheckCircle2,
+  Trash2,
+  Edit3,
+  Download,
+  Upload,
+  FileText,
+  Check,
+  X,
+  Sparkles,
+  Compass,
+  Calculator,
+  ShieldCheck,
+  Wallet,
+  RefreshCw,
+  Menu,
+  ExternalLink,
+  CalendarDays,
+  Filter,
+  ArrowRight,
+  BellRing,
+  History,
+  Database,
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer,
@@ -57,7 +89,6 @@ const MALAYSIA_STATES = [
   { id: 'PJY', name: 'WP Putrajaya', group: 'B', weekend: [0, 6] },
 ];
 
-
 const CATEGORIES = {
   'Academic': { color: '#B65148', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-[#272A32] dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
   'School Events': { color: '#4F46E5', bg: 'bg-[#ECEEF2] text-[#B65148] dark:bg-indigo-900/40 dark:text-[#DF9B80]', dot: 'bg-[#B65148]' },
@@ -68,7 +99,7 @@ const CATEGORIES = {
   'KPM Additional Holiday': { color: '#0D9488', bg: 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300', dot: 'bg-teal-600' },
   'Payday': { color: '#16A34A', bg: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300', dot: 'bg-green-600' },
   'Meeting': { color: '#7C3AED', bg: 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/40 dark:text-[#DF9B80]', dot: 'bg-[#CB8654]' },
-  'Personal': { color: '#475569', bg: 'bg-[#ECEEF2] text-[#374151] dark:bg-[#272A32] dark:text-[#D1D5DB]', dot: 'bg-slate-500' },
+  'Personal': { color: '#475569', bg: 'bg-[#ECEEF2] text-[#374151] dark:bg-[#272A32] dark:text-[#D1D5DB]', dot: 'bg-[#F2F3F6]' },
   'Flight': { color: '#0284C7', bg: 'bg-[#ECEEF2] text-[#8F5531] dark:bg-sky-900/40 dark:text-sky-300', dot: 'bg-sky-600' },
   'Vacation': { color: '#9333EA', bg: 'bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/40 dark:text-fuchsia-300', dot: 'bg-fuchsia-600' },
   'Others': { color: '#64748B', bg: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300', dot: 'bg-gray-500' },
@@ -192,11 +223,6 @@ const INITIAL_REMINDERS = [
 // ============================================================================
 // 2. UTILITY & DATE HELPERS
 // ============================================================================
-
-
-
-
-
 
 const MONTH_NAMES = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const DAY_SHORT = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
@@ -801,7 +827,7 @@ function Phase1AppInner() {
           </nav>
 
           {sidebarOpen && (
-            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/40 dark:to-purple-950/40 border border-blue-100 dark:border-[#2E323C]/40">
+            <div className="p-3 m-3 rounded-2xl bg-gradient-to-br from-[#B65148] to-purple-50 dark:from-[#B65148]/40 dark:to-purple-950/40 border border-[#DF9B80] dark:border-[#2E323C]/40">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#B65148] dark:text-[#DF9B80]">
                 <ShieldCheck className="w-4 h-4" />
                 <span>KPM 2027 Verified</span>
@@ -887,7 +913,7 @@ function Phase1AppInner() {
                       onClick={() => setSelectedYear(yr)}
                       className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
                         selectedYear === yr
-                          ? 'bg-white dark:bg-slate-700 text-[#B65148] dark:text-[#DF9B80] shadow-sm'
+                          ? 'bg-white dark:bg-[#F2F3F6] text-[#B65148] dark:text-[#DF9B80] shadow-sm'
                           : 'text-[#6E727A] hover:text-[#374151] dark:text-[#9BA1AE]'
                       }`}
                     >
@@ -975,7 +1001,7 @@ function Phase1AppInner() {
                 <div className="rounded-3xl bg-gradient-to-r from-[#B65148] via-[#B65148] to-[#7C3AED] p-6 text-white shadow-lg shadow-blue-500/15">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-blue-100">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#B65148]">
                         One Calendar. Every State. Every Plan.
                       </p>
                       <h2 className="text-2xl sm:text-3xl font-bold mt-1">
@@ -1036,7 +1062,7 @@ function Phase1AppInner() {
                 {/* KPI Stat Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
                   {[
-                    { label: 'Baki Hari Sekolah', value: `${remainingSchoolDays2027} hari`, sub: `Kump. ${currentState.group} (2027)`, icon: GraduationCap, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-blue-950/50' },
+                    { label: 'Baki Hari Sekolah', value: `${remainingSchoolDays2027} hari`, sub: `Kump. ${currentState.group} (2027)`, icon: GraduationCap, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-[#B65148]/12' },
                     { label: `Cuti ${selectedYear}`, value: stateHolidaysForYear.length, sub: currentState.name, icon: Flag, color: 'text-[#B65148] bg-[#F9EAE8] dark:bg-rose-950/50' },
                     { label: 'Acara Peribadi', value: events.length, sub: 'Master Calendar', icon: CalendarIcon, color: 'text-[#B65148] bg-[#F2F3F6] dark:bg-indigo-950/50' },
                     { label: 'Penerbangan', value: flights.length, sub: flights[0] ? `${flights[0].depAirport}→${flights[0].arrAirport}` : 'Tiada', icon: Plane, color: 'text-sky-600 bg-sky-50 dark:bg-sky-950/50' },
@@ -1144,7 +1170,7 @@ function Phase1AppInner() {
                         <Plane className="w-4 h-4 text-sky-500" /> Penerbangan & Percutian
                       </h3>
                       {flights[0] && (
-                        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white mb-3">
+                        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-[#CB8654] text-white mb-3">
                           <div className="flex justify-between text-[11px] opacity-90">
                             <span>{flights[0].airline}</span>
                             <span className="font-mono font-bold">{flights[0].flightNumber}</span>
@@ -1202,7 +1228,7 @@ function Phase1AppInner() {
                         key={v}
                         onClick={() => setCalView(v)}
                         className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
-                          calView === v ? 'bg-white dark:bg-slate-700 text-[#B65148] shadow-sm' : 'text-[#6E727A]'
+                          calView === v ? 'bg-white dark:bg-[#F2F3F6] text-[#B65148] shadow-sm' : 'text-[#6E727A]'
                         }`}
                       >
                         {v}
@@ -1266,7 +1292,7 @@ function Phase1AppInner() {
                               onClick={() => setDayDrawerDate(iso)}
                               onDragOver={(e) => e.preventDefault()}
                               onDrop={() => handleDropOnDate(iso)}
-                              className={`min-h-[100px] p-1.5 border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 cursor-pointer hover:bg-[#F2F3F6]/40 dark:hover:bg-blue-950/20 transition ${
+                              className={`min-h-[100px] p-1.5 border-b border-r border-[#E5E7EB] dark:border-[#2E323C]/60 cursor-pointer hover:bg-[#F2F3F6]/40 dark:hover:bg-[#B65148]/12 transition ${
                                 isWknd ? 'bg-[#F4F5F7]/70 dark:bg-[#272A32]/20' : ''
                               }`}
                             >
@@ -1396,7 +1422,7 @@ function Phase1AppInner() {
                       .map(it => (
                         <div key={it.id} onClick={() => setDayDrawerDate(it.startDate)} className="flex items-center justify-between p-3 rounded-xl hover:bg-[#F4F5F7] dark:hover:bg-[#2E323C]/60 border border-[#E5E7EB] dark:border-[#2E323C] cursor-pointer">
                           <div className="flex items-center gap-3">
-                            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-slate-400'}`} />
+                            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${CATEGORIES[it.category]?.dot || 'bg-[#F2F3F6]'}`} />
                             <div>
                               <p className="text-sm font-bold">{it.title}</p>
                               <p className="text-xs text-[#6E727A]">{formatDisplayDate(it.startDate)} {it.endDate !== it.startDate ? `– ${formatDisplayDate(it.endDate)}` : ''} • {it.location}</p>
@@ -1421,7 +1447,7 @@ function Phase1AppInner() {
                   <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#1E2026] p-5 rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C]">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#ECEEF2] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80] text-xs font-bold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#ECEEF2] text-[#B65148] dark:bg-[#B65148]/12 dark:text-[#DF9B80] text-xs font-bold">
                           KPM 2027 Rasmi (Lampiran {currentState.group})
                         </span>
                         <a href="https://www.moe.gov.my/" target="_blank" rel="noreferrer" className="text-xs text-[#B65148] flex items-center gap-1 hover:underline">
@@ -1862,7 +1888,7 @@ function Phase1AppInner() {
                             <span>Bajet vs Perbelanjaan</span>
                             <span>RM {totalSpent} / RM {activeVac.budget}</span>
                           </div>
-                          <div className="w-full h-2.5 bg-[#ECEEF2] dark:bg-slate-700 rounded-full overflow-hidden">
+                          <div className="w-full h-2.5 bg-[#ECEEF2] dark:bg-[#F2F3F6] rounded-full overflow-hidden">
                             <div className={`h-full rounded-full ${totalSpent > activeVac.budget ? 'bg-[#B65148]' : 'bg-[#CB8654]'}`} style={{ width: `${Math.min(100, (totalSpent / Math.max(1, activeVac.budget)) * 100)}%` }} />
                           </div>
                         </div>
@@ -2059,7 +2085,7 @@ function Phase1AppInner() {
                       <button onClick={handleExportICS} className="px-3.5 py-2 rounded-xl bg-[#B65148] text-white text-xs font-semibold flex items-center gap-1.5">
                         <CalendarIcon className="w-3.5 h-3.5" /> Export ICS
                       </button>
-                      <button onClick={() => window.print()} className="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
+                      <button onClick={() => window.print()} className="px-3.5 py-2 rounded-xl bg-[#F2F3F6] text-white text-xs font-semibold flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5" /> Cetak / PDF
                       </button>
                     </div>

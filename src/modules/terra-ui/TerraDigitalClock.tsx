@@ -39,7 +39,7 @@ export const TerraDigitalClock: React.FC<TerraDigitalClockProps> = ({
         }}
       >
         <span
-          className="w-1.5 h-1.5 rounded-full animate-pulse"
+          className="w-1.5 h-1.5 rounded-full"
           style={{ backgroundColor: 'var(--terra-primary)' }}
         />
         <span className="terra-digital-font font-bold">
@@ -63,7 +63,7 @@ export const TerraDigitalClock: React.FC<TerraDigitalClockProps> = ({
           style={{ color: 'var(--terra-muted)' }}
         >
           <span
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
+            className="w-1.5 h-1.5 rounded-full"
             style={{ backgroundColor: 'var(--terra-primary)' }}
           />
           MYT • UTC+8

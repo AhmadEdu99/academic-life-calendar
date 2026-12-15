@@ -1,24 +1,22 @@
 /* ============================================================================
-   TERRA – APPLE MINIMALIST & RETRO-FUTURISTIC DESIGN SYSTEM (REFINED)
-   Light Mode: Clean White-to-Gray Canvas + Warm TERRA Accents
-   Night Mode: Deep Charcoal Canvas + Crisp Contrast + Warm TERRA Accents
+   TERRA DESIGN SYSTEM — CENTRALIZED TOKENS & MOTION PRESETS
+   Light Mode: White-to-Gray Apple Canvas + Warm TERRA Accents
+   Night Mode: Clean Deep Charcoal Canvas + Crisp Contrast + Warm TERRA Accents
    ============================================================================ */
 
 :root {
   color-scheme: light;
 
-  /* TERRA Signature Accents */
   --terra-brick: #B65148;
   --terra-coral: #DF9B80;
   --terra-terracotta: #CB8654;
   --terra-olive: #7E8E64;
 
-  /* Light Mode — Crisp White to Soft Gray */
   --terra-bg: #F4F5F7;
   --terra-bg-gradient: linear-gradient(180deg, #FFFFFF 0%, #F5F6F8 52%, #ECEEF1 100%);
   --terra-surface: #FFFFFF;
   --terra-surface-2: #F2F3F6;
-  --terra-surface-glass: rgba(255, 255, 255, 0.82);
+  --terra-surface-glass: rgba(255, 255, 255, 0.86);
   --terra-primary: #B65148;
   --terra-primary-soft: rgba(182, 81, 72, 0.10);
   --terra-accent: #CB8654;
@@ -30,24 +28,29 @@
   --terra-muted: #6E727A;
   --terra-border: #E5E7EB;
   --terra-border-strong: #D1D5DB;
-  --terra-grid: rgba(29, 29, 31, 0.038);
-  --terra-glow: rgba(203, 134, 84, 0.16);
-  --terra-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
-  --terra-shadow-md: 0 12px 30px -10px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --terra-shadow-lg: 0 24px 48px -14px rgba(15, 23, 42, 0.16);
+  --terra-grid: rgba(29, 29, 31, 0.035);
+  --terra-glow: rgba(203, 134, 84, 0.15);
   --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 100%);
+
+  --terra-radius-sm: 0.75rem;
+  --terra-radius-md: 1rem;
+  --terra-radius-lg: 1.5rem;
+  --terra-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+  --terra-shadow-md: 0 12px 28px -10px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --terra-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --terra-dur-fast: 160ms;
+  --terra-dur-base: 220ms;
 }
 
 :root.dark,
 .dark {
   color-scheme: dark;
 
-  /* Night Mode — Deep Refined Charcoal */
   --terra-bg: #121316;
   --terra-bg-gradient: linear-gradient(180deg, #101114 0%, #16181D 55%, #1B1E24 100%);
   --terra-surface: #1E2026;
   --terra-surface-2: #272A32;
-  --terra-surface-glass: rgba(24, 26, 31, 0.84);
+  --terra-surface-glass: rgba(24, 26, 31, 0.86);
   --terra-primary: #DF9B80;
   --terra-primary-soft: rgba(223, 155, 128, 0.15);
   --terra-accent: #CB8654;
@@ -59,12 +62,11 @@
   --terra-muted: #9BA1AE;
   --terra-border: #2E323C;
   --terra-border-strong: #3E4451;
-  --terra-grid: rgba(244, 245, 247, 0.035);
+  --terra-grid: rgba(244, 245, 247, 0.032);
   --terra-glow: rgba(223, 155, 128, 0.14);
-  --terra-shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
-  --terra-shadow-md: 0 14px 32px -10px rgba(0, 0, 0, 0.50);
-  --terra-shadow-lg: 0 26px 54px -14px rgba(0, 0, 0, 0.65);
   --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 58%, #DF9B80 100%);
+  --terra-shadow-sm: 0 2px 10px -2px rgba(0, 0, 0, 0.34);
+  --terra-shadow-md: 0 14px 30px -10px rgba(0, 0, 0, 0.48);
 }
 
 html,
@@ -78,10 +80,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   overflow-x: hidden;
-  transition: background-color 240ms ease, color 240ms ease;
+  transition: background-color var(--terra-dur-base) ease, color var(--terra-dur-base) ease;
 }
 
-/* Shell & Surface Hierarchy */
 .terra-shell {
   min-height: 100vh;
   background: var(--terra-bg-gradient);
@@ -90,20 +91,20 @@ body {
 }
 
 .terra-glass {
-  background-color: var(--terra-surface-glass) !important;
-  backdrop-filter: blur(20px) saturate(165%);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  border-color: var(--terra-border) !important;
+  background-color: var(--terra-surface-glass);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border-color: var(--terra-border);
 }
 
 .terra-card {
   background-color: var(--terra-surface);
   border: 1px solid var(--terra-border);
+  border-radius: var(--terra-radius-lg);
   box-shadow: var(--terra-shadow-sm);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 180ms ease,
-              background-color 220ms ease;
+  transition: transform var(--terra-dur-base) var(--terra-ease),
+              box-shadow var(--terra-dur-base) var(--terra-ease),
+              border-color var(--terra-dur-fast) ease;
 }
 
 .terra-card-lift:hover {
@@ -114,23 +115,20 @@ body {
 
 .terra-btn-primary {
   background: var(--terra-grad-primary);
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 18px -6px rgba(182, 81, 72, 0.55);
-  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
-              filter 170ms ease,
-              box-shadow 170ms ease;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px -6px rgba(182, 81, 72, 0.52);
+  transition: transform var(--terra-dur-fast) var(--terra-ease),
+              opacity var(--terra-dur-fast) ease;
 }
 
-.terra-btn-primary:hover {
-  filter: brightness(1.05);
-  box-shadow: 0 10px 22px -6px rgba(182, 81, 72, 0.65);
+.terra-btn-primary:hover:not(:disabled) {
+  opacity: 0.94;
 }
 
-.terra-btn-primary:active {
-  transform: scale(0.97);
+.terra-btn-primary:active:not(:disabled) {
+  transform: scale(0.975);
 }
 
-/* Typography & Telemetry */
 .terra-tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -164,17 +162,16 @@ body {
   background-size: 28px 28px;
 }
 
-/* Form Controls & Micro-Interactions */
 .terra-shell button {
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 180ms ease,
-              border-color 180ms ease,
-              color 180ms ease,
-              box-shadow 180ms ease;
+  transition: transform var(--terra-dur-fast) var(--terra-ease),
+              background-color var(--terra-dur-fast) ease,
+              border-color var(--terra-dur-fast) ease,
+              color var(--terra-dur-fast) ease,
+              opacity var(--terra-dur-fast) ease;
 }
 
 .terra-shell button:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.98);
 }
 
 .terra-shell input:not([type="checkbox"]):not([type="radio"]),
@@ -183,34 +180,41 @@ body {
   background-color: var(--terra-surface-2);
   color: var(--terra-text);
   border-color: var(--terra-border);
-  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  transition: border-color var(--terra-dur-fast) ease, box-shadow var(--terra-dur-fast) ease;
 }
 
 .terra-shell input:focus,
 .terra-shell select:focus,
 .terra-shell textarea:focus {
   outline: none;
-  border-color: var(--terra-primary) !important;
+  border-color: var(--terra-primary);
   box-shadow: 0 0 0 3px var(--terra-glow);
 }
 
-/* Modal Backdrop & Entrance */
 @keyframes terraFadeSlide {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.terra-animate-in {
-  animation: terraFadeSlide 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes terraModalIn {
+  from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* Recharts Clean Light & Night Mode Support */
+.terra-animate-in {
+  animation: terraFadeSlide var(--terra-dur-base) var(--terra-ease) both;
+}
+
+.terra-modal-in {
+  animation: terraModalIn var(--terra-dur-base) var(--terra-ease) both;
+}
+
 .terra-shell .recharts-cartesian-grid line {
   stroke: var(--terra-border);
 }
 .terra-shell .recharts-text,
 .terra-shell .recharts-cartesian-axis-tick-value {
-  fill: var(--terra-muted) !important;
+  fill: var(--terra-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -222,7 +226,14 @@ body {
   color: var(--terra-text) !important;
 }
 
-/* Safe-Area Helpers for iPhone */
+.terra-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.terra-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .alc-safe-bottom {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
@@ -230,7 +241,6 @@ body {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
-/* Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -241,9 +251,6 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--terra-border-strong);
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--terra-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
