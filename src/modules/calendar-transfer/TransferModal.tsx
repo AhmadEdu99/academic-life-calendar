@@ -360,7 +360,6 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               }
               className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold"
             >
-              <option value={2026}>Tahun 2026</option>
               <option value={2027}>Tahun 2027</option>
             </select>
           </div>

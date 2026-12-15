@@ -34,7 +34,7 @@ import {
 } from 'recharts';
 
 // ============================================================================
-// 1. CONSTANTS & OFFICIAL MALAYSIA DATA (KPM 2027, SPANM 2027, 2026/2027)
+// 1. CONSTANTS & OFFICIAL MALAYSIA DATA (KPM 2027, SPANM 2027, 2027)
 // ============================================================================
 
 const MALAYSIA_STATES = [
@@ -340,7 +340,7 @@ function Phase1AppInner() {
         if (saved.vacations) setVacations(saved.vacations);
         if (saved.reminders) setReminders(saved.reminders);
         if (saved.selectedStateId) setSelectedStateId(saved.selectedStateId);
-        if (saved.selectedYear) setSelectedYear(saved.selectedYear);
+        setSelectedYear(2027);
         if (typeof saved.darkMode === 'boolean') setDarkMode(saved.darkMode);
         if (typeof saved.showPaydays === 'boolean') setShowPaydays(saved.showPaydays);
       }
@@ -874,7 +874,7 @@ function Phase1AppInner() {
 
                 {/* Year Selector Pill */}
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-                  {[2026, 2027].map(yr => (
+                  {[2027].map(yr => (
                     <button
                       key={yr}
                       onClick={() => setSelectedYear(yr)}
