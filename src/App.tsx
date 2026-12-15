@@ -1,5 +1,8 @@
 // @ts-nocheck
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
+import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
+import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
 import {
   LayoutDashboard, Calendar as CalendarIcon, GraduationCap, Flag, Plane, Palmtree,
   Bell, BarChart3, Settings, Search, Sun, Moon, Plus, ChevronLeft, ChevronRight,
@@ -341,10 +344,10 @@ const IDB_STORE = 'appState';
 const saveToIDB = async (key, value) => {
   try {
     if (!window.indexedDB) return false;
-    const req = indexedDB.open(IDB_NAME, 1);
+    const req = indexedDB.open(IDB_NAME, ALC_IDB_VERSION);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      runSafeSchemaMigration(db);
     };
     return await new Promise((resolve) => {
       req.onsuccess = (e) => {
@@ -364,10 +367,10 @@ const saveToIDB = async (key, value) => {
 const loadFromIDB = async (key) => {
   try {
     if (!window.indexedDB) return null;
-    const req = indexedDB.open(IDB_NAME, 1);
+    const req = indexedDB.open(IDB_NAME, ALC_IDB_VERSION);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      runSafeSchemaMigration(db);
     };
     return await new Promise((resolve) => {
       req.onsuccess = (e) => {
@@ -388,7 +391,7 @@ const loadFromIDB = async (key) => {
 // 3. MAIN APPLICATION COMPONENT
 // ============================================================================
 
-export default function App() {
+function Phase1AppInner() {
   // Core Navigation & UI State
   const [activeTab, setActiveTab] = useState('dashboard');
   const [darkMode, setDarkMode] = useState(false);
@@ -400,6 +403,19 @@ export default function App() {
   const [selectedYear, setSelectedYear] = useState(2027);
   const [showPaydays, setShowPaydays] = useState(true);
   const [customInstitution, setCustomInstitution] = useState(false);
+
+  const malaysiaState = useMalaysiaState();
+  React.useEffect(() => {
+    if (malaysiaState.isReady && malaysiaState.settings.stateCode) {
+      setSelectedStateId(malaysiaState.settings.stateCode);
+    }
+  }, [malaysiaState.isReady, malaysiaState.settings.stateCode]);
+
+  React.useEffect(() => {
+    if (malaysiaState.isReady) {
+      setCustomInstitution(malaysiaState.settings.institutionType !== 'KPM_SCHOOL');
+    }
+  }, [malaysiaState.isReady, malaysiaState.settings.institutionType]);
   const [globalSearch, setGlobalSearch] = useState('');
 
   // App Data State
@@ -1176,25 +1192,7 @@ export default function App() {
                 </button>
 
                 {/* Global State Selector Pill */}
-                <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-                  <MapPin className="w-3.5 h-3.5 text-[#007AFF]" />
-                  <select
-                    value={selectedStateId}
-                    onChange={(e) => {
-                      setSelectedStateId(e.target.value);
-                      const st = MALAYSIA_STATES.find(s => s.id === e.target.value);
-                      showToast(`Kalendar dilaraskan ke ${st.name} (Kumpulan ${st.group})`);
-                    }}
-                    className="bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer pr-1"
-                  >
-                    {MALAYSIA_STATES.map(s => (
-                      <option key={s.id} value={s.id} className="dark:bg-slate-900">{s.name}</option>
-                    ))}
-                  </select>
-                  <span className="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
-                    Kump. {currentState.group}
-                  </span>
-                </div>
+                <StateSelector onChangedToast={showToast} />
 
                 {/* Year Selector Pill */}
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-full border border-slate-200/80 dark:border-slate-700">
@@ -2746,5 +2744,20 @@ function ReminderModalForm({ onClose, onSave }) {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  const [phase1DbReady, setPhase1DbReady] = React.useState(false);
+
+  React.useEffect(() => {
+    saveToIDB('alc_phase2_init', true).finally(() => setPhase1DbReady(true));
+  }, []);
+
+  return (
+    <MalaysiaStateProvider phase1DbReady={phase1DbReady}>
+      <Phase1AppInner />
+      <FirstTimeStateModal />
+    </MalaysiaStateProvider>
   );
 }
