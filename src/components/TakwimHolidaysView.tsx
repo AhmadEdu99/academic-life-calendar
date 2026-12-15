@@ -198,12 +198,6 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
   const [dirFilter, setDirFilter] = useState<DirectoryFilter>('all');
   const [compareFilter, setCompareFilter] = useState<CompareFilter>('all');
 
-  const todayStatus = useMemo(
-    () => checkDateStatus(todayISO, currentState.id),
-    [checkDateStatus, todayISO, currentState.id]
-  );
-  const todayIsOff = isVerdictHoliday(todayStatus.verdict);
-
   const checkerResult = useMemo(
     () => checkDateStatus(checkerDate, checkerState),
     [checkDateStatus, checkerDate, checkerState]
@@ -295,7 +289,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* HEADER + KAPSUL RINGKAS "HARI INI CUTI?" */}
+      {/* HEADER */}
       <header className="flex items-center justify-between gap-2.5 px-1">
         <div className="min-w-0">
           <h2 className="takwim-sf-display text-[22px] sm:text-[24px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
@@ -307,25 +301,6 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
             </span>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            onChangeCheckerDate(todayISO);
-            onChangeCheckerState(currentState.id);
-            onChangeSubTab('checker');
-          }}
-          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_6px_18px_-10px_rgba(0,0,0,0.18)] dark:shadow-none active:scale-95 transition cursor-pointer shrink-0 ${
-            todayIsOff
-              ? 'bg-[#E9F7F0]/90 border-[#2D6A4F]/20 text-[#1B4D36] dark:bg-[#17352B]/80 dark:border-[#34D399]/25 dark:text-[#A7F3D0]'
-              : 'bg-white/85 border-black/[0.07] text-[#1D1D1F] dark:bg-white/[0.08] dark:border-white/[0.12] dark:text-[#F5F5F7]'
-          }`}
-        >
-          <span className="text-[13px] leading-none shrink-0" aria-hidden="true">{todayIsOff ? '😄' : '😔'}</span>
-          <span className="text-[11px] font-bold tracking-[-0.01em] whitespace-nowrap">
-            {todayIsOff ? 'Hari ini cuti' : 'Hari bekerja'}
-          </span>
-        </button>
       </header>
 
       {/* 1. APPLE FLOATING ICON DOCK (5 MOD RINGKAS) */}
@@ -382,8 +357,14 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               </p>
             </div>
 
-            {/* Kad Keputusan (Warna Gelap Sedikit Ikut Tema Web, Tanpa Gradient) */}
-            <div className="rounded-[22px] bg-[#E6E8EE] dark:bg-[#232731] border border-[#D9DCE4] dark:border-[#323744] px-4 pt-9 pb-5 text-center space-y-3">
+            {/* Kad Keputusan (Hijau Estetik untuk Cuti, Merah Estetik untuk Bekerja/Sekolah) */}
+            <div
+              className={`rounded-[22px] border px-4 pt-9 pb-5 text-center space-y-3 transition-colors duration-200 ${
+                checkerIsOff
+                  ? 'bg-[#E7F3EC] dark:bg-[#162C23] border-[#C5E0D0] dark:border-[#284E3E]'
+                  : 'bg-[#F6E9E8] dark:bg-[#2E1B1D] border-[#E6C7C4] dark:border-[#4F2D30]'
+              }`}
+            >
               {/* Emoji Kekal di Tengah + Ruangan Chat iMessage Putih Timbul di Atas Kanan */}
               <div className="flex justify-center">
                 <div className="relative inline-flex items-center justify-center">
@@ -392,8 +373,8 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                     aria-label={checkerIsOff ? 'Cuti gembira' : 'Hari bekerja atau sekolah sedih'}
                     className={`w-16 h-16 rounded-[22px] border flex items-center justify-center text-[36px] leading-none select-none transition-colors ${
                       checkerIsOff
-                        ? 'bg-[#2E7D5B] dark:bg-[#246A47] border-[#34D399]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_22px_-10px_rgba(33,81,59,0.5)]'
-                        : 'bg-[#CBD1DC] dark:bg-[#3A404E] border-black/[0.08] dark:border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_18px_-10px_rgba(0,0,0,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.5)]'
+                        ? 'bg-[#D7EAE0] dark:bg-[#1F3C30] border-[#21513B]/10 dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_18px_-10px_rgba(20,60,42,0.28)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.45)]'
+                        : 'bg-[#ECD7D5] dark:bg-[#3D2427] border-[#9B3E36]/10 dark:border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_8px_18px_-10px_rgba(95,32,28,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_22px_-10px_rgba(0,0,0,0.45)]'
                     }`}
                   >
                     {checkerIsOff ? '😄' : '😔'}
@@ -422,7 +403,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                   className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] ${
                     checkerIsOff
                       ? 'bg-[#21513B] text-white dark:bg-[#34D399] dark:text-[#0C2119]'
-                      : 'bg-[#1D1D1F]/10 text-[#1D1D1F] dark:bg-white/[0.12] dark:text-[#E5E7EB]'
+                      : 'bg-[#A6443C] text-white dark:bg-[#F87171] dark:text-[#2A0E10]'
                   }`}
                 >
                   {checkerResult.verdict}
@@ -431,7 +412,7 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                     checkerResult.status === 'Verified'
-                      ? 'bg-white/80 text-[#245940] dark:bg-[#1E3B30] dark:text-[#A7F3D0]'
+                      ? 'bg-white/80 text-[#245940] dark:bg-white/[0.1] dark:text-[#A7F3D0]'
                       : 'bg-[#FEF3E6] text-[#9F5E32] dark:bg-[#3B2A1E] dark:text-[#FDBA74]'
                   }`}
                 >
@@ -449,8 +430,14 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
               </h4>
 
               {checkerResult.source && (
-                <div className="pt-2 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-center gap-2 text-[10.5px]">
-                  <span className="font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
+                <div
+                  className={`pt-2 border-t flex items-center justify-center gap-2 text-[10.5px] ${
+                    checkerIsOff
+                      ? 'border-[#21513B]/10 dark:border-white/[0.08]'
+                      : 'border-[#9B3E36]/12 dark:border-white/[0.08]'
+                  }`}
+                >
+                  <span className="font-medium text-[#5B6460] dark:text-[#B5BDC9] truncate">
                     {checkerResult.source}
                   </span>
                   {checkerResult.url && (
@@ -458,7 +445,11 @@ export const TakwimHolidaysView: React.FC<TakwimHolidaysViewProps> = ({
                       href={checkerResult.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#2E4674] dark:text-[#93C5FD] hover:underline shrink-0"
+                      className={`inline-flex items-center gap-1 font-semibold hover:underline shrink-0 ${
+                        checkerIsOff
+                          ? 'text-[#1F513A] dark:text-[#6EE7B7]'
+                          : 'text-[#9B3E36] dark:text-[#FCA5A5]'
+                      }`}
                     >
                       <span>Sumber</span>
                       <ExternalLink className="w-3 h-3" />
