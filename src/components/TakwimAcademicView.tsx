@@ -1,13 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronRight,
-  GraduationCap,
-  Plus,
-  RotateCcw,
-  X,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
+import { ChevronRight, GraduationCap, Plus } from 'lucide-react';
 
 export interface TakwimTermItem {
   id: string;
@@ -47,6 +39,18 @@ interface TakwimAcademicViewProps {
   onAddEvent: () => void;
 }
 
+type TakwimFilterTab = 'all' | 'school' | 'break' | 'additional';
+
+interface UnifiedTakwimItem {
+  id: string;
+  kind: 'school' | 'break' | 'additional';
+  title: string;
+  startDate: string;
+  endDate?: string;
+  days?: number;
+  weeks?: number;
+}
+
 const MONTH_SHORT_MY = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGO', 'SEP', 'OKT', 'NOV', 'DIS'];
 const MONTH_TITLE_MY = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
 const DAY_SHORT_MY = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
@@ -67,7 +71,12 @@ function parseIsoParts(iso: string) {
   };
 }
 
-function formatCompactDate(iso: string) {
+function formatShortDayMonth(iso: string) {
+  const p = parseIsoParts(iso);
+  return `${p.day} ${p.monthTitle}`;
+}
+
+function formatFullDate(iso: string) {
   const p = parseIsoParts(iso);
   return `${p.day} ${p.monthTitle} ${p.year}`;
 }
@@ -129,6 +138,7 @@ function CountUpNumber({ value }: { value: number }) {
 interface BubbleItemConfig {
   id: string;
   value: number;
+  unit: string;
   marqueeText: string;
   accentClass: string;
   tintClass: string;
@@ -163,16 +173,17 @@ const TakwimBubbleStats: React.FC<{
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const bubbleRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: -999, y: -999, active: false });
-  const sizeRef = useRef<{ w: number; h: number; r: number }>({ w: 360, h: 270, r: 54 });
+  const sizeRef = useRef<{ w: number; h: number; r: number }>({ w: 360, h: 276, r: 58 });
   const bodiesRef = useRef<BubblePhysicsBody[]>([]);
-  const [bubbleDiameter, setBubbleDiameter] = useState(110);
+  const [bubbleDiameter, setBubbleDiameter] = useState(116);
 
   const bubbles: BubbleItemConfig[] = useMemo(
     () => [
       {
         id: 'school',
         value: totalSchoolDays,
-        marqueeText: `HARI SEKOLAH · ${totalSchoolWeeks} MINGGU · `,
+        unit: 'hari',
+        marqueeText: `PERSEKOLAHAN · ${totalSchoolWeeks} MINGGU · `,
         accentClass: 'text-[#B65148] dark:text-[#F4B8B0]',
         tintClass: 'takwim-stat-bubble-terracotta',
         anchorX: 0.27,
@@ -182,7 +193,8 @@ const TakwimBubbleStats: React.FC<{
       {
         id: 'remaining',
         value: remainingSchoolDays,
-        marqueeText: 'BAKI HARI · SESI 2027 · ',
+        unit: 'hari',
+        marqueeText: 'BAKI SEKOLAH · SESI 2027 · ',
         accentClass: 'text-[#B45309] dark:text-[#FCD34D]',
         tintClass: 'takwim-stat-bubble-amber',
         anchorX: 0.73,
@@ -192,6 +204,7 @@ const TakwimBubbleStats: React.FC<{
       {
         id: 'breaks',
         value: totalBreakDays,
+        unit: 'hari',
         marqueeText: `CUTI PENGGAL · ${totalBreakWeeks} MINGGU · `,
         accentClass: 'text-[#3D6147] dark:text-[#A9CEB1]',
         tintClass: 'takwim-stat-bubble-sage',
@@ -202,7 +215,8 @@ const TakwimBubbleStats: React.FC<{
       {
         id: 'additional',
         value: additionalCount,
-        marqueeText: 'CUTI KPM · PERAYAAN · ',
+        unit: 'hari',
+        marqueeText: 'CUTI TAMBAHAN KPM · ',
         accentClass: 'text-[#0F766E] dark:text-[#99F6E4]',
         tintClass: 'takwim-stat-bubble-teal',
         anchorX: 0.73,
@@ -220,8 +234,8 @@ const TakwimBubbleStats: React.FC<{
     const updateBounds = () => {
       const rect = arena.getBoundingClientRect();
       const w = Math.max(260, rect.width);
-      const h = Math.max(240, rect.height);
-      const diameter = Math.round(Math.max(104, Math.min(128, Math.min(w * 0.36, h * 0.44))));
+      const h = Math.max(250, rect.height);
+      const diameter = Math.round(Math.max(112, Math.min(134, Math.min(w * 0.38, h * 0.45))));
       const r = diameter / 2;
       sizeRef.current = { w, h, r };
       setBubbleDiameter(diameter);
@@ -257,11 +271,9 @@ const TakwimBubbleStats: React.FC<{
         const targetX = cfg.anchorX * w + Math.cos(t + cfg.phase) * 9;
         const targetY = cfg.anchorY * h + Math.sin(t * 1.15 + cfg.phase) * 8;
 
-        // Tarikan spring lembut agar kekal seimbang selepas lari
         b.vx += (targetX - b.x) * 0.011;
         b.vy += (targetY - b.y) * 0.011;
 
-        // Fizik lari daripada sentuhan/kursor
         if (ptr.active) {
           const dx = b.x - ptr.x;
           const dy = b.y - ptr.y;
@@ -279,7 +291,6 @@ const TakwimBubbleStats: React.FC<{
         }
       }
 
-      // Perlanggaran lembut antara buih
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
           const a = bodies[i];
@@ -312,7 +323,6 @@ const TakwimBubbleStats: React.FC<{
         b.y += b.vy;
         b.scale += (1 - b.scale) * 0.14;
 
-        // Pantulan dinding lembut
         if (b.x < r + pad) {
           b.x = r + pad;
           b.vx = Math.abs(b.vx) * 0.72;
@@ -403,7 +413,7 @@ const TakwimBubbleStats: React.FC<{
       onPointerLeave={() => {
         pointerRef.current.active = false;
       }}
-      className="takwim-bubble-arena relative w-full h-[272px] sm:h-[296px] rounded-[28px] overflow-hidden select-none touch-pan-y"
+      className="takwim-bubble-arena relative w-full h-[278px] sm:h-[300px] rounded-[28px] overflow-hidden select-none touch-pan-y"
     >
       {bubbles.map((b, idx) => (
         <button
@@ -419,11 +429,15 @@ const TakwimBubbleStats: React.FC<{
           }}
           className={`takwim-stat-bubble ${b.tintClass} absolute top-0 left-0 rounded-full flex flex-col items-center justify-center p-2 cursor-pointer will-change-transform focus:outline-none`}
         >
-          <span
-            className={`takwim-sf-display text-[38px] sm:text-[44px] font-black leading-none tracking-[-0.04em] terra-tabular ${b.accentClass}`}
-          >
-            <CountUpNumber value={b.value} />
-          </span>
+          {/* Nombor Besar Disatukan Dengan Unit Hari */}
+          <div className={`inline-flex items-baseline justify-center gap-0.5 leading-none ${b.accentClass}`}>
+            <span className="takwim-sf-display text-[32px] sm:text-[38px] font-black tracking-[-0.04em] terra-tabular">
+              <CountUpNumber value={b.value} />
+            </span>
+            <span className="text-[10.5px] sm:text-[11.5px] font-extrabold tracking-[-0.01em] opacity-90">
+              {b.unit}
+            </span>
+          </div>
 
           <div className="mt-2 w-[84%] overflow-hidden rounded-full bg-white/55 dark:bg-black/25 px-1 py-0.5">
             <div className="takwim-bubble-marquee-track text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-[#4B4F56] dark:text-[#E5E7EB]">
@@ -437,6 +451,27 @@ const TakwimBubbleStats: React.FC<{
   );
 };
 
+const KIND_STYLE: Record<
+  UnifiedTakwimItem['kind'],
+  { label: string; headerBg: string; pillBg: string }
+> = {
+  school: {
+    label: 'Sekolah',
+    headerBg: 'bg-[#B65148]',
+    pillBg: 'bg-[#B65148]/12 text-[#9B3E36] dark:bg-[#B65148]/25 dark:text-[#F4B8B0]',
+  },
+  break: {
+    label: 'Cuti Penggal',
+    headerBg: 'bg-[#5B7C6A]',
+    pillBg: 'bg-[#5B7C6A]/15 text-[#3D6147] dark:bg-[#5B7C6A]/30 dark:text-[#A9CEB1]',
+  },
+  additional: {
+    label: 'Cuti Tambahan KPM',
+    headerBg: 'bg-[#0D9488]',
+    pillBg: 'bg-[#0D9488]/14 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4]',
+  },
+};
+
 export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
   kpm,
   stateName,
@@ -448,57 +483,54 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
   onJumpToMonth,
   onAddEvent,
 }) => {
-  const [termFilter, setTermFilter] = useState<'all' | 'school' | 'break'>('all');
-  const [inlineZoom, setInlineZoom] = useState(1);
-  const [lensOpen, setLensOpen] = useState(false);
-  const [lensZoom, setLensZoom] = useState(1.25);
-  const [focusedTermId, setFocusedTermId] = useState<string | null>(null);
-  const pinchStartDistRef = useRef<number | null>(null);
-  const pinchStartZoomRef = useRef<number>(1.25);
+  const [activeFilter, setActiveFilter] = useState<TakwimFilterTab>('all');
 
-  const filteredTerms = useMemo(() => {
-    if (termFilter === 'all') return kpm.terms;
-    return kpm.terms.filter((t) => t.type === termFilter);
-  }, [kpm.terms, termFilter]);
+  const unifiedItems: UnifiedTakwimItem[] = useMemo(() => {
+    const termItems: UnifiedTakwimItem[] = kpm.terms.map((t) => ({
+      id: t.id,
+      kind: t.type,
+      title: cleanTermTitle(t.name),
+      startDate: t.start,
+      endDate: t.end,
+      days: t.days,
+      weeks: t.weeks,
+    }));
 
-  const focusedTerm = useMemo(
-    () => kpm.terms.find((t) => t.id === focusedTermId) || null,
-    [kpm.terms, focusedTermId]
-  );
+    const additionalItems: UnifiedTakwimItem[] = kpmAdditionalHolidays.map((h) => ({
+      id: h.id,
+      kind: 'additional',
+      title: cleanFestivalTitle(h.name),
+      startDate: h.date,
+    }));
 
-  const openLensForTerm = (termId: string | null) => {
-    setFocusedTermId(termId);
-    setLensZoom(termId ? 1.35 : 1.2);
-    setLensOpen(true);
-  };
+    const kindRank: Record<UnifiedTakwimItem['kind'], number> = {
+      school: 0,
+      break: 1,
+      additional: 2,
+    };
 
-  const handleLensTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      pinchStartDistRef.current = Math.hypot(dx, dy);
-      pinchStartZoomRef.current = lensZoom;
-    }
-  };
+    return [...termItems, ...additionalItems].sort((a, b) => {
+      const cmp = a.startDate.localeCompare(b.startDate);
+      if (cmp !== 0) return cmp;
+      return kindRank[a.kind] - kindRank[b.kind];
+    });
+  }, [kpm.terms, kpmAdditionalHolidays]);
 
-  const handleLensTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2 && pinchStartDistRef.current) {
-      const dx = e.touches[0].clientX - e.touches[1].clientX;
-      const dy = e.touches[0].clientY - e.touches[1].clientY;
-      const dist = Math.hypot(dx, dy);
-      const ratio = dist / pinchStartDistRef.current;
-      const next = Math.max(1, Math.min(2.2, Number((pinchStartZoomRef.current * ratio).toFixed(2))));
-      setLensZoom(next);
-    }
-  };
+  const filteredItems = useMemo(() => {
+    if (activeFilter === 'all') return unifiedItems;
+    return unifiedItems.filter((item) => item.kind === activeFilter);
+  }, [unifiedItems, activeFilter]);
 
-  const handleLensTouchEnd = () => {
-    pinchStartDistRef.current = null;
-  };
+  const FILTER_TABS: Array<{ id: TakwimFilterTab; label: string }> = [
+    { id: 'all', label: 'Semua' },
+    { id: 'school', label: 'Sekolah' },
+    { id: 'break', label: 'Cuti' },
+    { id: 'additional', label: 'Cuti Tambahan KPM' },
+  ];
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Header Ringkas Takwim — Tanpa Penjelasan Panjang */}
+      {/* Header Ringkas Takwim */}
       <div className="flex items-center justify-between gap-2 px-1">
         <div className="min-w-0">
           <h2 className="takwim-sf-display text-[22px] sm:text-[24px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
@@ -509,7 +541,6 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
           </p>
         </div>
 
-        {/* Penukar Ringkas KPM / Tersuai */}
         <div className="takwim-cal-slide-bubble inline-flex items-center p-1 rounded-full shrink-0">
           <button
             type="button"
@@ -556,7 +587,7 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
         </div>
       ) : (
         <>
-          {/* 1. STATISTIK INTERAKTIF BERBENTUK BUIH (LARI BILA DISENTUH) */}
+          {/* 1. STATISTIK INTERAKTIF BERBENTUK BUIH (NOMBOR + HARI DISATUKAN) */}
           <TakwimBubbleStats
             totalSchoolDays={kpm.totalSchoolDays}
             totalSchoolWeeks={kpm.totalSchoolWeeks}
@@ -566,66 +597,17 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
             additionalCount={kpmAdditionalHolidays.length}
           />
 
-          {/* 2. JADUAL PENGGAL & CUTI PERSEKOLAHAN INTERAKTIF + KANTA MATA & ZOOM */}
-          <section className="space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h3 className="takwim-sf-display text-[13px] font-bold uppercase tracking-[0.07em] text-[#6E6E73] dark:text-[#9BA1AE]">
-                Jadual Penggal & Cuti
-              </h3>
-
-              <div className="flex items-center gap-1.5">
-                {/* Kawalan Zoom Terus */}
-                <div className="takwim-cal-slide-bubble inline-flex items-center p-0.5 rounded-full">
-                  <button
-                    type="button"
-                    onClick={() => setInlineZoom((z) => Math.max(1, Number((z - 0.15).toFixed(2))))}
-                    aria-label="Kecilkan jadual"
-                    className="p-1.5 rounded-full text-[#4B4F56] dark:text-[#D1D5DB] hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 transition cursor-pointer"
-                  >
-                    <ZoomOut className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="px-1.5 text-[10.5px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
-                    {Math.round(inlineZoom * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setInlineZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
-                    aria-label="Besarkan jadual"
-                    className="p-1.5 rounded-full text-[#4B4F56] dark:text-[#D1D5DB] hover:bg-black/5 dark:hover:bg-white/10 active:scale-90 transition cursor-pointer"
-                  >
-                    <ZoomIn className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* Butang Kanta Mata (Buka Zoom Skrin Penuh) */}
-                <button
-                  type="button"
-                  onClick={() => openLensForTerm(null)}
-                  style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-[0_8px_18px_-6px_rgba(182,81,72,0.58)] active:scale-95 transition cursor-pointer"
-                >
-                  <ZoomIn className="w-3.5 h-3.5 stroke-[2.4]" />
-                  <span>Kanta</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Penapis Kompak Semua / Sekolah / Cuti */}
-            <div className="flex items-center px-1">
-              <div className="takwim-cal-slide-bubble inline-flex items-center p-1 rounded-full">
-                {(
-                  [
-                    { id: 'all', label: 'Semua' },
-                    { id: 'school', label: 'Sekolah' },
-                    { id: 'break', label: 'Cuti' },
-                  ] as const
-                ).map((tab) => (
+          {/* 2. SENARAI BERSEPADU: SEMUA · SEKOLAH · CUTI · CUTI TAMBAHAN KPM */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-center sm:justify-start px-0.5">
+              <div className="takwim-cal-slide-bubble inline-flex items-center p-1 rounded-full max-w-full overflow-x-auto terra-no-scrollbar">
+                {FILTER_TABS.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setTermFilter(tab.id)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer ${
-                      termFilter === tab.id
+                    onClick={() => setActiveFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                      activeFilter === tab.id
                         ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-xs'
                         : 'text-[#6E6E73] dark:text-[#9BA1AE]'
                     }`}
@@ -636,94 +618,37 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
               </div>
             </div>
 
-            {/* Senarai Jadual Penggal (Boleh Zoom Terus & Ketik untuk Kanta Fokus) */}
-            <div className="takwim-agenda-group rounded-[24px] overflow-x-auto">
-              <div
-                style={{
-                  width: `${Math.round(inlineZoom * 100)}%`,
-                  fontSize: `${(inlineZoom * 100).toFixed(0)}%`,
-                }}
-                className="divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80 transition-[width] duration-200"
-              >
-                {filteredTerms.map((term) => {
-                  const isBreak = term.type === 'break';
-                  return (
-                    <button
-                      key={term.id}
-                      type="button"
-                      onClick={() => openLensForTerm(term.id)}
-                      className={`w-full text-left flex items-center gap-3 px-3.5 py-3 transition cursor-pointer hover:bg-[#F5F5F7]/85 dark:hover:bg-[#272A32]/70 ${
-                        isBreak ? 'bg-[#5B7C6A]/[0.06] dark:bg-[#5B7C6A]/[0.12]' : ''
-                      }`}
-                    >
-                      <span
-                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                          isBreak ? 'bg-[#5B7C6A]' : 'bg-[#B65148]'
-                        }`}
-                      />
-
-                      <div className="flex-1 min-w-0">
-                        <p className="takwim-sf-display text-[0.88em] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
-                          {cleanTermTitle(term.name)}
-                        </p>
-                        <p className="text-[0.74em] font-medium terra-tabular text-[#6E6E73] dark:text-[#9BA1AE] mt-0.5 truncate">
-                          {formatCompactDate(term.start)} – {formatCompactDate(term.end)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[0.68em] font-bold terra-tabular ${
-                            isBreak
-                              ? 'bg-[#5B7C6A]/15 text-[#3D6147] dark:bg-[#5B7C6A]/30 dark:text-[#A9CEB1]'
-                              : 'bg-[#B65148]/12 text-[#9B3E36] dark:bg-[#B65148]/25 dark:text-[#F4B8B0]'
-                          }`}
-                        >
-                          {term.days}h · {term.weeks}m
-                        </span>
-                        <span className="p-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] text-[#8C4730] dark:text-[#DF9B80]">
-                          <ZoomIn className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* 3. CUTI TAMBAHAN KPM — TARIKH DI KIRI, DESKRIPSI DI KANAN */}
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between px-1">
-              <h3 className="takwim-sf-display text-[13px] font-bold uppercase tracking-[0.07em] text-[#6E6E73] dark:text-[#9BA1AE]">
-                Cuti Tambahan KPM
-              </h3>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#0D9488]/12 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4] text-[11px] font-bold terra-tabular">
-                {kpmAdditionalHolidays.length} hari
-              </span>
-            </div>
-
-            {kpmAdditionalHolidays.length === 0 ? (
-              <div className="takwim-agenda-group rounded-[24px] px-5 py-8 text-center">
+            {filteredItems.length === 0 ? (
+              <div className="takwim-agenda-group rounded-[24px] px-5 py-9 text-center">
                 <p className="text-sm font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
-                  Tiada cuti tambahan direkodkan.
+                  Tiada rekod dalam kategori ini.
                 </p>
               </div>
             ) : (
               <div className="takwim-agenda-group rounded-[24px] overflow-hidden divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80">
-                {kpmAdditionalHolidays.map((hol) => {
-                  const p = parseIsoParts(hol.date);
-                  const festivalTitle = cleanFestivalTitle(hol.name);
+                {filteredItems.map((item) => {
+                  const p = parseIsoParts(item.startDate);
+                  const style = KIND_STYLE[item.kind];
+                  const metaLine = item.endDate
+                    ? `hingga ${formatShortDayMonth(item.endDate)} · ${item.days}h · ${item.weeks}m`
+                    : formatFullDate(item.startDate);
+
                   return (
                     <button
-                      key={hol.id}
+                      key={item.id}
                       type="button"
-                      onClick={() => onSelectDate(hol.date)}
+                      onClick={() =>
+                        item.kind === 'additional'
+                          ? onSelectDate(item.startDate)
+                          : onJumpToMonth(item.startDate)
+                      }
                       className="w-full text-left flex items-center gap-3.5 px-3.5 py-3 hover:bg-[#F5F5F7]/85 dark:hover:bg-[#272A32]/70 active:scale-[0.995] transition cursor-pointer"
                     >
-                      {/* KIRI: Jubin Tarikh Apple Premium */}
+                      {/* KIRI: Jubin Tarikh Gaya Apple */}
                       <div className="takwim-apple-date-tile w-[56px] shrink-0 rounded-[14px] overflow-hidden text-center select-none">
-                        <div className="bg-[#0D9488] text-white text-[9px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none">
+                        <div
+                          className={`${style.headerBg} text-white text-[9px] font-extrabold uppercase tracking-[0.09em] py-[3px] leading-none`}
+                        >
                           {p.monthShort}
                         </div>
                         <div className="bg-white dark:bg-[#242730] pt-1.5 pb-1 px-1">
@@ -736,17 +661,19 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
                         </div>
                       </div>
 
-                      {/* KANAN: Deskripsi Ringkas & Berkualiti */}
+                      {/* KANAN: Deskripsi Ringkas & Premium */}
                       <div className="flex-1 min-w-0">
                         <p className="takwim-sf-display text-[14.5px] font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
-                          {festivalTitle}
+                          {item.title}
                         </p>
                         <div className="mt-1.5 flex items-center gap-2 min-w-0">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 bg-[#0D9488]/14 text-[#0F766E] dark:bg-[#0D9488]/25 dark:text-[#99F6E4]">
-                            Cuti KPM
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold leading-tight shrink-0 ${style.pillBg}`}
+                          >
+                            {style.label}
                           </span>
                           <span className="text-[11.5px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9BA1AE] truncate">
-                            {formatCompactDate(hol.date)}
+                            {metaLine}
                           </span>
                         </div>
                       </div>
@@ -759,199 +686,6 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
             )}
           </section>
         </>
-      )}
-
-      {/* ================================================================== */}
-      {/* MODAL KANTA ZOOM INTERAKTIF (PINCH-TO-ZOOM + SLIDER + FOKUS PENGGAL) */}
-      {/* ================================================================== */}
-      {lensOpen && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center p-2.5 sm:p-5 bg-black/55 backdrop-blur-md">
-          <div className="bg-white/95 dark:bg-[#1A1C22]/95 backdrop-blur-2xl rounded-[28px] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-white/60 dark:border-[#2E323C] terra-modal-in">
-            {/* Toolbar Kanta Atas */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#E5E7EB]/80 dark:border-[#2E323C] shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-[#B65148]/12 dark:bg-[#B65148]/25 text-[#B65148] dark:text-[#DF9B80] inline-flex items-center justify-center">
-                  <ZoomIn className="w-4 h-4" />
-                </span>
-                <div>
-                  <h3 className="takwim-sf-display text-[15px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
-                    Kanta Jadual Penggal {kpm.year}
-                  </h3>
-                  <p className="text-[10.5px] font-semibold text-[#6E6E73] dark:text-[#9BA1AE]">
-                    Kumpulan {kpm.group} · {stateName}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setLensZoom((z) => Math.max(1, Number((z - 0.2).toFixed(2))))}
-                  aria-label="Zoom keluar"
-                  className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#323642] cursor-pointer"
-                >
-                  <ZoomOut className="w-4 h-4" />
-                </button>
-                <span className="min-w-[44px] text-center text-[12px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  {Math.round(lensZoom * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLensZoom((z) => Math.min(2.2, Number((z + 0.2).toFixed(2))))}
-                  aria-label="Zoom masuk"
-                  className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#323642] cursor-pointer"
-                >
-                  <ZoomIn className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLensZoom(1);
-                    setFocusedTermId(null);
-                  }}
-                  aria-label="Set semula zoom"
-                  className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#323642] cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLensOpen(false)}
-                  aria-label="Tutup kanta"
-                  className="p-2 rounded-full bg-[#F2F3F6] dark:bg-[#272A32] hover:bg-[#E5E7EB] dark:hover:bg-[#323642] cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Peluncur Zoom Halus */}
-            <div className="px-4 py-2 bg-[#F8F9FB] dark:bg-[#22252E] border-b border-[#E5E7EB]/70 dark:border-[#2E323C] flex items-center gap-3 shrink-0">
-              <ZoomOut className="w-3.5 h-3.5 text-[#86868B] shrink-0" />
-              <input
-                type="range"
-                min={100}
-                max={220}
-                step={5}
-                value={Math.round(lensZoom * 100)}
-                onChange={(e) => setLensZoom(Number(e.target.value) / 100)}
-                aria-label="Tahap zoom jadual penggal"
-                className="flex-1 accent-[#B65148] cursor-pointer"
-              />
-              <ZoomIn className="w-3.5 h-3.5 text-[#B65148] shrink-0" />
-            </div>
-
-            {/* Kad Fokus Kanta (jika satu penggal/cuti dipilih) */}
-            {focusedTerm && (
-              <div className="px-4 pt-3 pb-1 shrink-0">
-                <div className="rounded-2xl p-3.5 bg-[#FFF5F2] dark:bg-[#B65148]/15 border border-[#B65148]/25 flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <span
-                      className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold mb-1 ${
-                        focusedTerm.type === 'break'
-                          ? 'bg-[#5B7C6A]/20 text-[#3D6147] dark:text-[#A9CEB1]'
-                          : 'bg-[#B65148]/18 text-[#9B3E36] dark:text-[#F4B8B0]'
-                      }`}
-                    >
-                      {focusedTerm.type === 'break' ? 'Cuti Persekolahan' : 'Sesi Persekolahan'}
-                    </span>
-                    <p className="takwim-sf-display text-[16px] font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                      {cleanTermTitle(focusedTerm.name)}
-                    </p>
-                    <p className="text-[12.5px] font-semibold terra-tabular text-[#6E6E73] dark:text-[#D1D5DB] mt-0.5">
-                      {formatCompactDate(focusedTerm.start)} – {formatCompactDate(focusedTerm.end)} · {focusedTerm.days} hari ({focusedTerm.weeks} minggu)
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLensOpen(false);
-                      onJumpToMonth(focusedTerm.start);
-                    }}
-                    style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
-                    className="px-3.5 py-2 rounded-full text-[11.5px] font-bold shadow-sm active:scale-95 transition cursor-pointer shrink-0"
-                  >
-                    Buka di Kalendar
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Kanvas Jadual Boleh Zoom & Tatal */}
-            <div
-              onTouchStart={handleLensTouchStart}
-              onTouchMove={handleLensTouchMove}
-              onTouchEnd={handleLensTouchEnd}
-              className="flex-1 overflow-auto p-4"
-            >
-              <div
-                style={{
-                  width: `${Math.round(lensZoom * 100)}%`,
-                  fontSize: `${(lensZoom * 100).toFixed(0)}%`,
-                }}
-                className="rounded-2xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden bg-white dark:bg-[#1E2026] transition-[width] duration-150"
-              >
-                <table className="w-full text-left border-collapse">
-                  <thead className="bg-[#F4F5F7] dark:bg-[#272A32] text-[#6E6E73] dark:text-[#9BA1AE] uppercase text-[0.7em] font-bold">
-                    <tr>
-                      <th className="px-3.5 py-2.5">Penggal / Cuti</th>
-                      <th className="px-3.5 py-2.5">Mula</th>
-                      <th className="px-3.5 py-2.5">Akhir</th>
-                      <th className="px-3.5 py-2.5 text-right">Tempoh</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E5E7EB]/80 dark:divide-[#2E323C]/80 text-[0.82em]">
-                    {kpm.terms.map((t) => {
-                      const isBreak = t.type === 'break';
-                      const isFocused = focusedTermId === t.id;
-                      return (
-                        <tr
-                          key={t.id}
-                          onClick={() => setFocusedTermId(t.id)}
-                          className={`cursor-pointer transition ${
-                            isFocused
-                              ? 'bg-[#B65148]/14 dark:bg-[#B65148]/26'
-                              : isBreak
-                              ? 'bg-[#5B7C6A]/[0.08] dark:bg-[#5B7C6A]/[0.15]'
-                              : 'hover:bg-[#F5F5F7]/70 dark:hover:bg-[#272A32]/60'
-                          }`}
-                        >
-                          <td className="px-3.5 py-3 font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                            <span className="inline-flex items-center gap-2">
-                              <span
-                                className={`w-2 h-2 rounded-full shrink-0 ${
-                                  isBreak ? 'bg-[#5B7C6A]' : 'bg-[#B65148]'
-                                }`}
-                              />
-                              <span>{cleanTermTitle(t.name)}</span>
-                            </span>
-                          </td>
-                          <td className="px-3.5 py-3 terra-tabular text-[#4B4F56] dark:text-[#D1D5DB] whitespace-nowrap">
-                            {formatCompactDate(t.start)}
-                          </td>
-                          <td className="px-3.5 py-3 terra-tabular text-[#4B4F56] dark:text-[#D1D5DB] whitespace-nowrap">
-                            {formatCompactDate(t.end)}
-                          </td>
-                          <td className="px-3.5 py-3 text-right terra-tabular font-bold whitespace-nowrap">
-                            <span
-                              className={`px-2 py-0.5 rounded-full text-[0.85em] ${
-                                isBreak
-                                  ? 'bg-[#5B7C6A]/18 text-[#3D6147] dark:text-[#A9CEB1]'
-                                  : 'bg-[#B65148]/14 text-[#9B3E36] dark:text-[#F4B8B0]'
-                              }`}
-                            >
-                              {t.days}h · {t.weeks}m
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );
