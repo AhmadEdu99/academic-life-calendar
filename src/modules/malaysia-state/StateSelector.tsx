@@ -26,7 +26,7 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
 
   if (!isReady) {
     return (
-      <div className="h-8 w-44 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+      <div className="h-8 w-44 animate-pulse rounded-full bg-[#E8DFCD] dark:bg-[#3A312A]" />
     );
   }
 
@@ -44,8 +44,8 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-        <MapPin className="w-3.5 h-3.5 text-[#007AFF] shrink-0" />
+      <div className="flex items-center gap-1.5 bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 px-3 py-1.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32]">
+        <MapPin className="w-3.5 h-3.5 text-[#B65148] shrink-0" />
         <select
           aria-label="Pilih Negeri Malaysia"
           value={settings.stateCode ?? ''}
@@ -57,12 +57,12 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
           className="bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer pr-1"
         >
           {!settings.stateCode && (
-            <option value="" disabled className="dark:bg-slate-900">
+            <option value="" disabled className="dark:bg-[#302B25]">
               Pilih Negeri...
             </option>
           )}
           {allStates.map((s) => (
-            <option key={s.id} value={s.id} className="dark:bg-slate-900">
+            <option key={s.id} value={s.id} className="dark:bg-[#302B25]">
               {s.name}
             </option>
           ))}
@@ -73,10 +73,10 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
             title={formatWeekendLabel(weekendDays)}
             className={`hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${
               schoolGroup === 'UNVERIFIED'
-                ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
+                ? 'bg-[#F3E4D5] text-[#8A522B] dark:bg-amber-900/50 dark:text-[#DF9B80]'
                 : schoolGroup === 'A'
-                ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300'
-                : 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
+                ? 'bg-[#F0E1D4] text-[#9F5D34] dark:bg-purple-900/50 dark:text-[#DF9B80]'
+                : 'bg-[#E8DFCD] text-[#B65148] dark:bg-blue-900/50 dark:text-[#DF9B80]'
             }`}
           >
             {schoolGroup === 'UNVERIFIED' ? 'UNVERIFIED' : `Kump. ${schoolGroup}`}
@@ -85,21 +85,21 @@ export const StateSelector: React.FC<StateSelectorProps> = ({
       </div>
 
       {!compact && (
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-          <Building2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="flex items-center gap-1.5 bg-[#E8DFCD]/70 dark:bg-[#3A312A]/90 px-3 py-1.5 rounded-full border border-[#E8DFCD]/80 dark:border-[#493D32]">
+          <Building2 className="w-3.5 h-3.5 text-[#81776B] shrink-0" />
           <select
             aria-label="Jenis Institusi"
             value={settings.institutionType}
             onChange={(e) => setInstitutionType(e.target.value as InstitutionType)}
             className="bg-transparent text-xs font-semibold focus:outline-none cursor-pointer"
           >
-            <option value="KPM_SCHOOL" className="dark:bg-slate-900">
+            <option value="KPM_SCHOOL" className="dark:bg-[#302B25]">
               Sekolah KPM (Takwim KPM)
             </option>
-            <option value="NON_KPM_INSTITUTION" className="dark:bg-slate-900">
+            <option value="NON_KPM_INSTITUTION" className="dark:bg-[#302B25]">
               Institusi Bukan-KPM (IPTA/Swasta)
             </option>
-            <option value="GENERAL_PUBLIC" className="dark:bg-slate-900">
+            <option value="GENERAL_PUBLIC" className="dark:bg-[#302B25]">
               Umum / Pekerja Sahaja
             </option>
           </select>
@@ -139,21 +139,21 @@ export const FirstTimeStateModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-[#FFFCF6] dark:bg-[#302B25] rounded-3xl w-full max-w-lg p-6 space-y-5 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#7C3AED] text-white flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#B65148] to-[#7C3AED] text-white flex items-center justify-center shrink-0">
             <MapPin className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-lg font-bold">Pilih Negeri Utama Anda</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-[#81776B] dark:text-[#B8AA98] mt-0.5">
               Academic &amp; Life Calendar menyesuaikan cuti umum, cuti negeri, dan takwim KPM mengikut negeri pilihan anda. Anda boleh menukarnya pada bila-bila masa tanpa menjejaskan data peribadi.
             </p>
           </div>
         </div>
 
         {dbError && (
-          <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-[#F7ECE0] dark:bg-[#3D3025] border border-amber-200 dark:border-amber-800 text-xs text-[#8A522B] dark:text-amber-200 space-y-2">
             <div className="flex items-center gap-2 font-bold">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>Status Pangkalan Data: {dbError.code}</span>
@@ -162,7 +162,7 @@ export const FirstTimeStateModal: React.FC = () => {
             <button
               type="button"
               onClick={() => reloadFromPhase1DB()}
-              className="px-3 py-1.5 rounded-xl bg-amber-600 text-white font-semibold"
+              className="px-3 py-1.5 rounded-xl bg-[#CB8654] text-white font-semibold"
             >
               Semak Semula Pangkalan Data
             </button>
@@ -171,7 +171,7 @@ export const FirstTimeStateModal: React.FC = () => {
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#6B6156] dark:text-[#D5C9B8] mb-1.5">
               13 Negeri &amp; 3 Wilayah Persekutuan Malaysia
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
@@ -185,14 +185,14 @@ export const FirstTimeStateModal: React.FC = () => {
                     onClick={() => setPickedState(st.id)}
                     className={`p-2.5 rounded-xl border text-left transition ${
                       selected
-                        ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-sm'
-                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-[#007AFF]'
+                        ? 'bg-[#B65148] text-white border-[#B65148] shadow-sm'
+                        : 'bg-[#F5F1E8] dark:bg-[#3A312A]/80 border-[#E8DFCD] dark:border-[#493D32] hover:border-[#B65148]'
                     }`}
                   >
                     <p className="text-xs font-bold truncate">{st.shortName}</p>
                     <p
                       className={`text-[10px] mt-0.5 ${
-                        selected ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
+                        selected ? 'text-blue-100' : 'text-[#81776B] dark:text-[#B8AA98]'
                       }`}
                     >
                       {grp === 'UNVERIFIED' ? 'UNVERIFIED' : `Kumpulan ${grp}`}
@@ -204,13 +204,13 @@ export const FirstTimeStateModal: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#6B6156] dark:text-[#D5C9B8] mb-1.5">
               Jenis Institusi / Kegunaan
             </label>
             <select
               value={pickedInstitution}
               onChange={(e) => setPickedInstitution(e.target.value as InstitutionType)}
-              className="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold border border-slate-200 dark:border-slate-700"
+              className="w-full px-3 py-2.5 rounded-xl bg-[#E8DFCD]/70 dark:bg-[#3A312A] text-xs font-semibold border border-[#E8DFCD] dark:border-[#493D32]"
             >
               <option value="KPM_SCHOOL">Sekolah KPM (Aktifkan Takwim KPM Kumpulan A/B)</option>
               <option value="NON_KPM_INSTITUTION">Institusi Bukan-KPM (IPTA/Swasta — Tiada paksaan Takwim KPM)</option>
@@ -220,7 +220,7 @@ export const FirstTimeStateModal: React.FC = () => {
         </div>
 
         {pickedState && (
-          <div className="p-3 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center gap-2 text-xs text-blue-800 dark:text-blue-200">
+          <div className="p-3 rounded-2xl bg-[#E8DFCD]/65 dark:bg-[#3A312A]/85 border border-blue-100 dark:border-[#493D32]/50 flex items-center gap-2 text-xs text-blue-800 dark:text-blue-200">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>
               Pengelasan {settings.academicYear}:{' '}
@@ -237,7 +237,7 @@ export const FirstTimeStateModal: React.FC = () => {
           type="button"
           disabled={!pickedState || saving || Boolean(dbError)}
           onClick={handleConfirm}
-          className="w-full py-3 rounded-2xl bg-[#007AFF] disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm hover:bg-blue-600 transition"
+          className="w-full py-3 rounded-2xl bg-[#B65148] disabled:opacity-40 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm hover:bg-[#A1453D] transition"
         >
           <CheckCircle2 className="w-4 h-4" />
           {saving ? 'Menyimpan...' : 'Sahkan Negeri & Teruskan'}

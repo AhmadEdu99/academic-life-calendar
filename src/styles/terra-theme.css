@@ -1,0 +1,358 @@
+/* ============================================================================
+   TERRA – RETRO FUTURISTIC APPLE UI DESIGN SYSTEM
+   "Where Time Meets Design."
+   ============================================================================ */
+
+:root {
+  /* Primary TERRA Palette */
+  --terra-brick: #B65148;
+  --terra-coral: #DF9B80;
+  --terra-cream: #E8DFCD;
+  --terra-terracotta: #CB8654;
+  --terra-olive: #7E8E64;
+
+  /* Light Mode — Warm, Airy, Editorial */
+  --terra-bg: #F5F1E8;
+  --terra-surface: #FFFCF6;
+  --terra-surface-2: #E8DFCD;
+  --terra-surface-glass: rgba(255, 252, 246, 0.80);
+  --terra-primary: #B65148;
+  --terra-primary-soft: rgba(182, 81, 72, 0.12);
+  --terra-accent: #CB8654;
+  --terra-accent-soft: rgba(203, 134, 84, 0.14);
+  --terra-success: #7E8E64;
+  --terra-success-soft: rgba(126, 142, 100, 0.15);
+  --terra-text: #3B332C;
+  --terra-muted: #81776B;
+  --terra-border: #E8DFCD;
+  --terra-border-strong: #D9CCB6;
+  --terra-grid: rgba(182, 81, 72, 0.055);
+  --terra-glow: rgba(203, 134, 84, 0.20);
+  --terra-shadow-sm: 0 2px 10px -2px rgba(59, 51, 44, 0.06), 0 1px 2px rgba(59, 51, 44, 0.04);
+  --terra-shadow-md: 0 14px 32px -12px rgba(59, 51, 44, 0.12), 0 4px 10px -4px rgba(59, 51, 44, 0.05);
+  --terra-shadow-lg: 0 28px 60px -16px rgba(59, 51, 44, 0.20);
+  --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 100%);
+  --terra-grad-coral: linear-gradient(135deg, #CB8654 0%, #DF9B80 100%);
+  --terra-grad-hero: linear-gradient(135deg, #8B3A33 0%, #B65148 48%, #CB8654 100%);
+}
+
+.dark {
+  /* Dark Mode — Deep Earthy, Immersive, Warm Futuristic */
+  --terra-bg: #211F1B;
+  --terra-surface: #302B25;
+  --terra-surface-2: #3A312A;
+  --terra-surface-glass: rgba(48, 43, 37, 0.80);
+  --terra-primary: #DF9B80;
+  --terra-primary-soft: rgba(223, 155, 128, 0.14);
+  --terra-accent: #CB8654;
+  --terra-accent-soft: rgba(203, 134, 84, 0.16);
+  --terra-success: #9BAA7D;
+  --terra-success-soft: rgba(155, 170, 125, 0.16);
+  --terra-text: #F4EDE2;
+  --terra-muted: #B8AA98;
+  --terra-border: #493D32;
+  --terra-border-strong: #5C4D3F;
+  --terra-grid: rgba(223, 155, 128, 0.055);
+  --terra-glow: rgba(223, 155, 128, 0.15);
+  --terra-shadow-sm: 0 2px 12px -2px rgba(0, 0, 0, 0.30);
+  --terra-shadow-md: 0 16px 36px -12px rgba(0, 0, 0, 0.46);
+  --terra-shadow-lg: 0 30px 64px -14px rgba(0, 0, 0, 0.62);
+  --terra-grad-primary: linear-gradient(135deg, #B65148 0%, #CB8654 58%, #DF9B80 100%);
+  --terra-grad-coral: linear-gradient(135deg, #CB8654 0%, #DF9B80 100%);
+  --terra-grad-hero: linear-gradient(135deg, #2B221C 0%, #4E2F29 52%, #7D4A36 100%);
+}
+
+html,
+body {
+  background-color: var(--terra-bg);
+  color: var(--terra-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Typography Utilities */
+.terra-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.terra-digital-font {
+  font-family: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.terra-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background-color: var(--terra-primary-soft);
+  color: var(--terra-primary);
+  border: 1px solid var(--terra-border);
+}
+
+/* Architectural Grid & Soft Glass */
+.terra-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--terra-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--terra-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.terra-glass {
+  background-color: var(--terra-surface-glass) !important;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border-color: var(--terra-border) !important;
+}
+
+/* Apple-Inspired Elevation & Micro-Interactions */
+.terra-shell {
+  min-height: 100vh;
+  background-color: transparent;
+  color: var(--terra-text);
+  position: relative;
+}
+
+.terra-card {
+  background-color: var(--terra-surface);
+  border: 1px solid var(--terra-border);
+  box-shadow: var(--terra-shadow-sm);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 200ms ease,
+              background-color 240ms ease;
+}
+
+.terra-card:hover {
+  border-color: var(--terra-border-strong);
+}
+
+.terra-card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--terra-shadow-md);
+  border-color: var(--terra-accent);
+}
+
+.terra-btn-primary {
+  background: var(--terra-grad-primary);
+  color: #FFFCF6 !important;
+  box-shadow: 0 8px 20px -8px rgba(182, 81, 72, 0.62);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              filter 180ms ease,
+              box-shadow 180ms ease;
+}
+
+.terra-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 26px -8px rgba(182, 81, 72, 0.72);
+}
+
+.terra-btn-primary:active {
+  transform: scale(0.97);
+}
+
+/* Global Interactive Polish Inside TERRA Shell */
+.terra-shell button {
+  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              color 180ms ease,
+              box-shadow 180ms ease,
+              opacity 180ms ease;
+}
+
+.terra-shell button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.terra-shell input,
+.terra-shell select,
+.terra-shell textarea {
+  background-color: var(--terra-bg);
+  color: var(--terra-text);
+  border-color: var(--terra-border);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.terra-shell input:focus,
+.terra-shell select:focus,
+.terra-shell textarea:focus {
+  outline: none;
+  border-color: var(--terra-primary) !important;
+  box-shadow: 0 0 0 3px var(--terra-glow);
+}
+
+/* Harmonized Card & Surface Transitions Across All 9 Pages */
+.terra-shell .rounded-2xl,
+.terra-shell .rounded-3xl {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 200ms ease,
+              background-color 240ms ease;
+}
+
+/* Smooth Tab & View Entrance */
+@keyframes terraFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes terraModalScale {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes terraAmbientBreath {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(1.04);
+  }
+}
+
+.terra-animate-in {
+  animation: terraFadeSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.terra-modal-enter {
+  animation: terraModalScale 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.terra-ambient-breath {
+  animation: terraAmbientBreath 8s ease-in-out infinite;
+}
+
+/* Modal Backdrop Enhancement */
+.terra-shell .fixed.inset-0.bg-black\/50,
+.terra-shell .fixed.inset-0.bg-black\/40,
+.terra-shell .fixed.inset-0.bg-slate-900\/50 {
+  background-color: rgba(33, 31, 27, 0.58) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Recharts Editorial TERRA Styling */
+.terra-shell .recharts-cartesian-grid line {
+  stroke: var(--terra-border);
+  stroke-opacity: 0.85;
+}
+.terra-shell .recharts-text,
+.terra-shell .recharts-cartesian-axis-tick-value {
+  fill: var(--terra-muted) !important;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.terra-shell .recharts-default-tooltip {
+  background-color: var(--terra-surface) !important;
+  border: 1px solid var(--terra-border) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--terra-shadow-md) !important;
+  color: var(--terra-text) !important;
+}
+
+/* Strict Safety Fallback — Zero Cool Blue/Slate Residue */
+.terra-shell .bg-slate-50,
+.terra-shell .bg-gray-50 {
+  background-color: var(--terra-bg) !important;
+}
+.terra-shell .bg-white {
+  background-color: var(--terra-surface) !important;
+}
+.terra-shell .bg-slate-100,
+.terra-shell .bg-slate-200,
+.terra-shell .bg-gray-100 {
+  background-color: var(--terra-surface-2) !important;
+}
+.dark .terra-shell .dark\:bg-slate-950,
+.dark .terra-shell .dark\:bg-gray-950 {
+  background-color: var(--terra-bg) !important;
+}
+.dark .terra-shell .dark\:bg-slate-900,
+.dark .terra-shell .dark\:bg-gray-900 {
+  background-color: var(--terra-surface) !important;
+}
+.dark .terra-shell .dark\:bg-slate-800,
+.dark .terra-shell .dark\:bg-gray-800 {
+  background-color: var(--terra-surface-2) !important;
+}
+.terra-shell .border-slate-100,
+.terra-shell .border-slate-200,
+.terra-shell .border-slate-300,
+.dark .terra-shell .dark\:border-slate-700,
+.dark .terra-shell .dark\:border-slate-800 {
+  border-color: var(--terra-border) !important;
+}
+.terra-shell .text-slate-900,
+.terra-shell .text-slate-800,
+.dark .terra-shell .dark\:text-white,
+.dark .terra-shell .dark\:text-slate-100 {
+  color: var(--terra-text) !important;
+}
+.terra-shell .text-slate-600,
+.terra-shell .text-slate-500,
+.terra-shell .text-slate-400,
+.dark .terra-shell .dark\:text-slate-300,
+.dark .terra-shell .dark\:text-slate-400 {
+  color: var(--terra-muted) !important;
+}
+
+/* Safe-Area Helpers for iPhone */
+.alc-safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.alc-safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--terra-border-strong);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--terra-accent);
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

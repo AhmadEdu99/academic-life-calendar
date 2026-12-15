@@ -240,11 +240,11 @@ export const TransferModal: React.FC<TransferModalProps> = ({
       }}
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
     >
-      <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-[#FFFCF6] dark:bg-[#302B25] text-[#3B332C] dark:text-[#F4EDE2] rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl border border-[#E8DFCD] dark:border-[#493D32]">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">Sandaran Data &amp; Eksport Kalendar</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-[#81776B] dark:text-[#B8AA98] mt-0.5">
               Pindahkan data antara Mac dan iPhone atau eksport ke Apple / Google Calendar.
             </p>
           </div>
@@ -252,7 +252,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-2 rounded-full hover:bg-[#E8DFCD]/70 dark:hover:bg-[#3A312A] transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -263,8 +263,8 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             className={
               'p-3.5 rounded-2xl border text-xs space-y-2.5 ' +
               (statusBanner.type === 'ok'
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200')
+                ? 'bg-[#EEF2E7] dark:bg-[#2E3426] border-[#C7D1B7] dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                : 'bg-[#F9EAE8] dark:bg-[#3F2623] border-[#DF9B80] dark:border-[#6B3832] text-rose-800 dark:text-[#DF9B80]')
             }
           >
             <div className="flex items-start gap-2">
@@ -281,7 +281,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                 <a
                   href={readyFile.url}
                   download={readyFile.fileName}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7E8E64] hover:bg-emerald-700 text-white font-bold transition"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   Simpan Fail ({readyFile.fileName})
@@ -290,7 +290,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                   <button
                     type="button"
                     onClick={handleShareFile}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#007AFF] hover:bg-blue-600 text-white font-bold transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#B65148] hover:bg-[#A1453D] text-white font-bold transition cursor-pointer"
                   >
                     <Share2 className="w-3.5 h-3.5" />
                     Kongsi / Simpan (iPhone)
@@ -299,7 +299,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyContent}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 font-semibold hover:opacity-90 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFCF6] dark:bg-[#302B25] border border-emerald-300 dark:border-emerald-700 font-semibold hover:opacity-90 transition cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
                   {copied ? 'Disalin!' : 'Salin Teks'}
@@ -309,12 +309,12 @@ export const TransferModal: React.FC<TransferModalProps> = ({
           </div>
         )}
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div className="p-4 rounded-2xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 border border-[#E8DFCD] dark:border-[#493D32] space-y-3">
           <div className="flex items-center gap-2">
-            <FileJson className="w-4 h-4 text-[#007AFF]" />
+            <FileJson className="w-4 h-4 text-[#B65148]" />
             <h3 className="text-sm font-bold">1. Sandaran &amp; Pindah Peranti (.JSON)</h3>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[#81776B] dark:text-[#B8AA98]">
             Simpan salinan penuh acara peribadi, percutian, bajet dan tetapan negeri anda ke satu fail JSON untuk dipulihkan pada peranti lain.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -322,7 +322,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               type="button"
               disabled={busy}
               onClick={handleDownloadBackupJson}
-              className="py-2.5 px-3 rounded-xl bg-[#007AFF] hover:bg-blue-600 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-[#B65148] hover:bg-[#A1453D] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               Muat Turun Sandaran
@@ -331,7 +331,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 hover:border-[#007AFF] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+              className="py-2.5 px-3 rounded-xl bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-slate-600 hover:border-[#B65148] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               Pulihkan dari Fail JSON
@@ -346,10 +346,10 @@ export const TransferModal: React.FC<TransferModalProps> = ({
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div className="p-4 rounded-2xl bg-[#F5F1E8] dark:bg-[#3A312A]/80 border border-[#E8DFCD] dark:border-[#493D32] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-purple-600" />
+              <Calendar className="w-4 h-4 text-[#CB8654]" />
               <h3 className="text-sm font-bold">2. Eksport ke Google / Apple Calendar (.ICS)</h3>
             </div>
             <select
@@ -358,14 +358,14 @@ export const TransferModal: React.FC<TransferModalProps> = ({
               onChange={(e) =>
                 setIcsOpts((prev) => ({ ...prev, year: Number(e.target.value) }))
               }
-              className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-bold"
+              className="px-2.5 py-1 rounded-lg bg-[#FFFCF6] dark:bg-[#302B25] border border-[#D9CCB6] dark:border-slate-600 text-xs font-bold"
             >
               <option value={2027}>Tahun 2027</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <div className="flex items-center gap-1.5 text-[11px] text-[#6B6156] dark:text-[#D5C9B8]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#7E8E64] shrink-0" />
             <span>
               Negeri aktif: <strong>{activeState?.name ?? 'Perak'}</strong>
             </span>
@@ -382,7 +382,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     includePublicAndStateHolidays: e.target.checked,
                   }))
                 }
-                className="rounded accent-[#007AFF]"
+                className="rounded accent-[#B65148]"
               />
               <span>Cuti Umum Persekutuan &amp; Cuti Negeri</span>
             </label>
@@ -397,7 +397,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     includeKpmAdditionalHolidays: e.target.checked,
                   }))
                 }
-                className="rounded accent-[#007AFF]"
+                className="rounded accent-[#B65148]"
               />
               <span>Cuti Tambahan Perayaan KPM (2027)</span>
             </label>
@@ -412,7 +412,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     includeKpmSchoolBreaks: e.target.checked,
                   }))
                 }
-                className="rounded accent-[#007AFF]"
+                className="rounded accent-[#B65148]"
               />
               <span>Cuti Penggal Persekolahan KPM (2027)</span>
             </label>
@@ -424,7 +424,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                 onChange={(e) =>
                   setIcsOpts((p) => ({ ...p, includePaydays: e.target.checked }))
                 }
-                className="rounded accent-[#007AFF]"
+                className="rounded accent-[#B65148]"
               />
               <span>Tarikh Gaji Penjawat Awam SPANM (2027)</span>
             </label>
@@ -439,7 +439,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                     includePersonalEvents: e.target.checked,
                   }))
                 }
-                className="rounded accent-[#007AFF]"
+                className="rounded accent-[#B65148]"
               />
               <span>Acara &amp; Percutian Peribadi Saya</span>
             </label>
@@ -449,7 +449,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             type="button"
             disabled={busy}
             onClick={handleDownloadIcs}
-            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#007AFF] to-[#7C3AED] hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#B65148] to-[#7C3AED] hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Muat Turun Fail Kalendar (.ICS)

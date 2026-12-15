@@ -1,3 +1,4 @@
+@import './styles/terra-theme.css';
 
 /* Pengemasan Responsif iPhone & Mac */
 @layer base {
