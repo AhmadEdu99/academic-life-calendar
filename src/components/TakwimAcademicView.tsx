@@ -50,7 +50,6 @@ interface TakwimAcademicViewProps {
 type TakwimFilterTab = 'all' | 'school' | 'break' | 'additional';
 type FolderModalKind = 'academic' | 'festive';
 type GroupCode = 'A' | 'B';
-type FestiveFilter = 'all' | 'A' | 'B';
 
 interface UnifiedTakwimItem {
   id: string;
@@ -62,359 +61,314 @@ interface UnifiedTakwimItem {
   weeks?: number;
 }
 
-interface OfficialMonthSlice {
-  range: string;
-  days: number;
-}
-
-interface OfficialAcademicBlock {
+interface OfficialAcademicRow {
   id: string;
   penggal: 1 | 2;
   kind: 'school' | 'break';
   title: string;
   startIso: string;
-  rangeLabel: string;
-  days: number;
-  weeks: number;
-  slices?: OfficialMonthSlice[];
+  dateRange: string;
+  duration: string;
 }
 
-interface OfficialGroupSchedule {
-  code: GroupCode;
-  lampiran: string;
-  statesLabel: string;
-  totalSchoolDays: number;
-  totalSchoolWeeks: number;
-  totalBreakDays: number;
-  totalBreakWeeks: number;
-  blocks: OfficialAcademicBlock[];
-}
-
-interface FestiveDateChip {
-  dateLabel: string;
-  dayLabel: string;
+interface FestiveChip {
+  label: string;
+  day: string;
   iso: string;
-  note?: string;
 }
 
-interface OfficialFestiveItem {
+interface StateFestiveRow {
   id: string;
   name: string;
-  festivalDates: string;
-  festivalNote?: string;
-  groupA: FestiveDateChip[];
-  groupASummary: string;
-  groupB: FestiveDateChip[];
-  groupBSummary: string;
+  festivalDate: string;
+  chips: FestiveChip[];
+  emptyNote?: string;
 }
 
-const OFFICIAL_ACADEMIC_2027: Record<GroupCode, OfficialGroupSchedule> = {
-  A: {
-    code: 'A',
-    lampiran: 'Lampiran A',
-    statesLabel: 'Kedah, Kelantan & Terengganu',
-    totalSchoolDays: 201,
-    totalSchoolWeeks: 44,
-    totalBreakDays: 63,
-    totalBreakWeeks: 8,
-    blocks: [
-      {
-        id: 'a-p1-1',
-        penggal: 1,
-        kind: 'school',
-        title: 'Penggal 1 · Sesi Awal',
-        startIso: '2027-01-04',
-        rangeLabel: '04 Jan – 04 Mac 2027',
-        days: 39,
-        weeks: 9,
-        slices: [
-          { range: '04.01 – 31.01.2027', days: 20 },
-          { range: '01.02 – 28.02.2027', days: 15 },
-          { range: '01.03 – 04.03.2027', days: 4 },
-        ],
-      },
-      {
-        id: 'a-c1',
-        penggal: 1,
-        kind: 'break',
-        title: 'Cuti Penggal 1',
-        startIso: '2027-03-05',
-        rangeLabel: '05 Mac – 13 Mac 2027',
-        days: 9,
-        weeks: 1,
-      },
-      {
-        id: 'a-p1-2',
-        penggal: 1,
-        kind: 'school',
-        title: 'Penggal 1 · Sesi Kedua',
-        startIso: '2027-03-14',
-        rangeLabel: '14 Mac – 20 Mei 2027',
-        days: 43,
-        weeks: 10,
-        slices: [
-          { range: '14.03 – 31.03.2027', days: 13 },
-          { range: '01.04 – 30.04.2027', days: 21 },
-          { range: '01.05 – 20.05.2027', days: 9 },
-        ],
-      },
-      {
-        id: 'a-cmid',
-        penggal: 1,
-        kind: 'break',
-        title: 'Cuti Pertengahan Tahun',
-        startIso: '2027-05-21',
-        rangeLabel: '21 Mei – 05 Jun 2027',
-        days: 16,
-        weeks: 2,
-      },
-      {
-        id: 'a-p2-1',
-        penggal: 2,
-        kind: 'school',
-        title: 'Penggal 2 · Sesi Awal',
-        startIso: '2027-06-06',
-        rangeLabel: '06 Jun – 26 Ogo 2027',
-        days: 57,
-        weeks: 12,
-        slices: [
-          { range: '06.06 – 30.06.2027', days: 17 },
-          { range: '01.07 – 31.07.2027', days: 21 },
-          { range: '01.08 – 26.08.2027', days: 19 },
-        ],
-      },
-      {
-        id: 'a-c2',
-        penggal: 2,
-        kind: 'break',
-        title: 'Cuti Penggal 2',
-        startIso: '2027-08-27',
-        rangeLabel: '27 Ogo – 04 Sep 2027',
-        days: 9,
-        weeks: 1,
-      },
-      {
-        id: 'a-p2-2',
-        penggal: 2,
-        kind: 'school',
-        title: 'Penggal 2 · Sesi Akhir',
-        startIso: '2027-09-05',
-        rangeLabel: '05 Sep – 02 Dis 2027',
-        days: 62,
-        weeks: 13,
-        slices: [
-          { range: '05.09 – 30.09.2027', days: 19 },
-          { range: '01.10 – 31.10.2027', days: 19 },
-          { range: '01.11 – 30.11.2027', days: 22 },
-          { range: '01.12 – 02.12.2027', days: 2 },
-        ],
-      },
-      {
-        id: 'a-cend',
-        penggal: 2,
-        kind: 'break',
-        title: 'Cuti Akhir Persekolahan',
-        startIso: '2027-12-03',
-        rangeLabel: '03 Dis – 31 Dis 2027',
-        days: 29,
-        weeks: 4,
-      },
-    ],
-  },
-  B: {
-    code: 'B',
-    lampiran: 'Lampiran B',
-    statesLabel:
-      'Johor, Melaka, N. Sembilan, Pahang, Perak, Perlis, P. Pinang, Sabah, Sarawak, Selangor, WP KL, Labuan & Putrajaya',
-    totalSchoolDays: 203,
-    totalSchoolWeeks: 44,
-    totalBreakDays: 62,
-    totalBreakWeeks: 8,
-    blocks: [
-      {
-        id: 'b-p1-1',
-        penggal: 1,
-        kind: 'school',
-        title: 'Penggal 1 · Sesi Awal',
-        startIso: '2027-01-04',
-        rangeLabel: '04 Jan – 05 Mac 2027',
-        days: 39,
-        weeks: 9,
-        slices: [
-          { range: '04.01 – 31.01.2027', days: 20 },
-          { range: '01.02 – 28.02.2027', days: 14 },
-          { range: '01.03 – 05.03.2027', days: 5 },
-        ],
-      },
-      {
-        id: 'b-c1',
-        penggal: 1,
-        kind: 'break',
-        title: 'Cuti Penggal 1',
-        startIso: '2027-03-06',
-        rangeLabel: '06 Mac – 14 Mac 2027',
-        days: 9,
-        weeks: 1,
-      },
-      {
-        id: 'b-p1-2',
-        penggal: 1,
-        kind: 'school',
-        title: 'Penggal 1 · Sesi Kedua',
-        startIso: '2027-03-15',
-        rangeLabel: '15 Mac – 21 Mei 2027',
-        days: 45,
-        weeks: 10,
-        slices: [
-          { range: '15.03 – 31.03.2027', days: 13 },
-          { range: '01.04 – 30.04.2027', days: 22 },
-          { range: '01.05 – 21.05.2027', days: 10 },
-        ],
-      },
-      {
-        id: 'b-cmid',
-        penggal: 1,
-        kind: 'break',
-        title: 'Cuti Pertengahan Tahun',
-        startIso: '2027-05-22',
-        rangeLabel: '22 Mei – 06 Jun 2027',
-        days: 16,
-        weeks: 2,
-      },
-      {
-        id: 'b-p2-1',
-        penggal: 2,
-        kind: 'school',
-        title: 'Penggal 2 · Sesi Awal',
-        startIso: '2027-06-07',
-        rangeLabel: '07 Jun – 27 Ogo 2027',
-        days: 58,
-        weeks: 12,
-        slices: [
-          { range: '07.06 – 30.06.2027', days: 17 },
-          { range: '01.07 – 31.07.2027', days: 22 },
-          { range: '01.08 – 27.08.2027', days: 19 },
-        ],
-      },
-      {
-        id: 'b-c2',
-        penggal: 2,
-        kind: 'break',
-        title: 'Cuti Penggal 2',
-        startIso: '2027-08-28',
-        rangeLabel: '28 Ogo – 05 Sep 2027',
-        days: 9,
-        weeks: 1,
-      },
-      {
-        id: 'b-p2-2',
-        penggal: 2,
-        kind: 'school',
-        title: 'Penggal 2 · Sesi Akhir',
-        startIso: '2027-09-06',
-        rangeLabel: '06 Sep – 03 Dis 2027',
-        days: 61,
-        weeks: 13,
-        slices: [
-          { range: '06.09 – 30.09.2027', days: 18 },
-          { range: '01.10 – 31.10.2027', days: 18 },
-          { range: '01.11 – 30.11.2027', days: 22 },
-          { range: '01.12 – 03.12.2027', days: 3 },
-        ],
-      },
-      {
-        id: 'b-cend',
-        penggal: 2,
-        kind: 'break',
-        title: 'Cuti Akhir Persekolahan',
-        startIso: '2027-12-04',
-        rangeLabel: '04 Dis – 31 Dis 2027',
-        days: 28,
-        weeks: 4,
-      },
-    ],
-  },
+const OFFICIAL_ACADEMIC_ROWS: Record<GroupCode, OfficialAcademicRow[]> = {
+  A: [
+    {
+      id: 'a-p1-1',
+      penggal: 1,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-01-04',
+      dateRange: '04 Jan – 04 Mac',
+      duration: '39h · 9m',
+    },
+    {
+      id: 'a-c1',
+      penggal: 1,
+      kind: 'break',
+      title: 'Cuti Penggal 1',
+      startIso: '2027-03-05',
+      dateRange: '05 Mac – 13 Mac',
+      duration: '9h · 1m',
+    },
+    {
+      id: 'a-p1-2',
+      penggal: 1,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-03-14',
+      dateRange: '14 Mac – 20 Mei',
+      duration: '43h · 10m',
+    },
+    {
+      id: 'a-cmid',
+      penggal: 1,
+      kind: 'break',
+      title: 'Cuti Pertengahan',
+      startIso: '2027-05-21',
+      dateRange: '21 Mei – 05 Jun',
+      duration: '16h · 2m',
+    },
+    {
+      id: 'a-p2-1',
+      penggal: 2,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-06-06',
+      dateRange: '06 Jun – 26 Ogo',
+      duration: '57h · 12m',
+    },
+    {
+      id: 'a-c2',
+      penggal: 2,
+      kind: 'break',
+      title: 'Cuti Penggal 2',
+      startIso: '2027-08-27',
+      dateRange: '27 Ogo – 04 Sep',
+      duration: '9h · 1m',
+    },
+    {
+      id: 'a-p2-2',
+      penggal: 2,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-09-05',
+      dateRange: '05 Sep – 02 Dis',
+      duration: '62h · 13m',
+    },
+    {
+      id: 'a-cend',
+      penggal: 2,
+      kind: 'break',
+      title: 'Cuti Akhir Tahun',
+      startIso: '2027-12-03',
+      dateRange: '03 Dis – 31 Dis',
+      duration: '29h · 4m',
+    },
+  ],
+  B: [
+    {
+      id: 'b-p1-1',
+      penggal: 1,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-01-04',
+      dateRange: '04 Jan – 05 Mac',
+      duration: '39h · 9m',
+    },
+    {
+      id: 'b-c1',
+      penggal: 1,
+      kind: 'break',
+      title: 'Cuti Penggal 1',
+      startIso: '2027-03-06',
+      dateRange: '06 Mac – 14 Mac',
+      duration: '9h · 1m',
+    },
+    {
+      id: 'b-p1-2',
+      penggal: 1,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-03-15',
+      dateRange: '15 Mac – 21 Mei',
+      duration: '45h · 10m',
+    },
+    {
+      id: 'b-cmid',
+      penggal: 1,
+      kind: 'break',
+      title: 'Cuti Pertengahan',
+      startIso: '2027-05-22',
+      dateRange: '22 Mei – 06 Jun',
+      duration: '16h · 2m',
+    },
+    {
+      id: 'b-p2-1',
+      penggal: 2,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-06-07',
+      dateRange: '07 Jun – 27 Ogo',
+      duration: '58h · 12m',
+    },
+    {
+      id: 'b-c2',
+      penggal: 2,
+      kind: 'break',
+      title: 'Cuti Penggal 2',
+      startIso: '2027-08-28',
+      dateRange: '28 Ogo – 05 Sep',
+      duration: '9h · 1m',
+    },
+    {
+      id: 'b-p2-2',
+      penggal: 2,
+      kind: 'school',
+      title: 'Sesi Persekolahan',
+      startIso: '2027-09-06',
+      dateRange: '06 Sep – 03 Dis',
+      duration: '61h · 13m',
+    },
+    {
+      id: 'b-cend',
+      penggal: 2,
+      kind: 'break',
+      title: 'Cuti Akhir Tahun',
+      startIso: '2027-12-04',
+      dateRange: '04 Dis – 31 Dis',
+      duration: '28h · 4m',
+    },
+  ],
 };
 
-const OFFICIAL_FESTIVE_2027: OfficialFestiveItem[] = [
-  {
-    id: 'cny-2027',
-    name: 'Tahun Baharu Cina',
-    festivalDates: '06 Feb (Sab) & 07 Feb (Ahd)',
-    groupASummary: '3h Kedah · 4h Kelantan & Terengganu',
-    groupA: [
-      { dateLabel: '08 Feb', dayLabel: 'Isn', iso: '2027-02-08', note: 'Kelantan & Terengganu' },
-      { dateLabel: '09 Feb', dayLabel: 'Sel', iso: '2027-02-09' },
-      { dateLabel: '10 Feb', dayLabel: 'Rab', iso: '2027-02-10' },
-      { dateLabel: '11 Feb', dayLabel: 'Kha', iso: '2027-02-11' },
-    ],
-    groupBSummary: '5 hari tambahan KPM',
-    groupB: [
-      { dateLabel: '05 Feb', dayLabel: 'Jum', iso: '2027-02-05' },
-      { dateLabel: '09 Feb', dayLabel: 'Sel', iso: '2027-02-09' },
-      { dateLabel: '10 Feb', dayLabel: 'Rab', iso: '2027-02-10' },
-      { dateLabel: '11 Feb', dayLabel: 'Kha', iso: '2027-02-11' },
-      { dateLabel: '12 Feb', dayLabel: 'Jum', iso: '2027-02-12' },
-    ],
-  },
-  {
-    id: 'aidilfitri-2027',
-    name: 'Hari Raya Puasa',
-    festivalDates: '10 Mac (Rab) & 11 Mac (Kha)',
-    festivalNote: 'Dalam Cuti Penggal 1',
-    groupASummary: '1 hari tambahan KPM',
-    groupA: [{ dateLabel: '14 Mac', dayLabel: 'Ahd', iso: '2027-03-14' }],
-    groupBSummary: 'Tiada tambahan (dalam cuti penggal)',
-    groupB: [],
-  },
-  {
-    id: 'aidiladha-2027',
-    name: 'Hari Raya Korban',
-    festivalDates: '17 Mei (Isn) & 18 Mei (Sel)*',
-    festivalNote: '*18 Mei: Kelantan & Terengganu',
-    groupASummary: '3h Kedah · 2h Kelantan & Terengganu',
-    groupA: [
-      { dateLabel: '16 Mei', dayLabel: 'Ahd', iso: '2027-05-16' },
-      { dateLabel: '18 Mei', dayLabel: 'Sel', iso: '2027-05-18', note: 'Kedah sahaja' },
-      { dateLabel: '19 Mei', dayLabel: 'Rab', iso: '2027-05-19' },
-    ],
-    groupBSummary: '2 hari tambahan KPM',
-    groupB: [
-      { dateLabel: '18 Mei', dayLabel: 'Sel', iso: '2027-05-18' },
-      { dateLabel: '19 Mei', dayLabel: 'Rab', iso: '2027-05-19' },
-    ],
-  },
-  {
-    id: 'wesak-2027',
-    name: 'Hari Wesak',
-    festivalDates: '20 Mei (Kha)',
-    groupASummary: 'Tiada tambahan',
-    groupA: [],
-    groupBSummary: '1 hari tambahan KPM',
-    groupB: [{ dateLabel: '21 Mei', dayLabel: 'Jum', iso: '2027-05-21' }],
-  },
-  {
-    id: 'deepavali-2027',
-    name: 'Hari Deepavali',
-    festivalDates: '28 Okt (Kha)',
-    festivalNote: 'Kecuali Negeri Sarawak',
-    groupASummary: '1 hari tambahan KPM',
-    groupA: [{ dateLabel: '27 Okt', dayLabel: 'Rab', iso: '2027-10-27' }],
-    groupBSummary: '2h (kecuali Sarawak) · 1h Sarawak',
-    groupB: [
-      { dateLabel: '27 Okt', dayLabel: 'Rab', iso: '2027-10-27', note: 'Kecuali Sarawak' },
-      { dateLabel: '29 Okt', dayLabel: 'Jum', iso: '2027-10-29', note: 'Kecuali Sarawak' },
-      { dateLabel: '28 Okt', dayLabel: 'Kha', iso: '2027-10-28', note: 'Sarawak sahaja' },
-    ],
-  },
-];
+function buildStateFestiveRows(group: GroupCode, stateName: string): StateFestiveRow[] {
+  const lower = stateName.toLowerCase();
+  const isSarawak = lower.includes('sarawak');
+  const isKelantanOrTerengganu = lower.includes('kelantan') || lower.includes('terengganu');
 
-const FESTIVE_IN_BREAK_NOTES = [
-  { name: 'Hari Raya Puasa', date: '10 & 11 Mac 2027', term: 'Cuti Penggal 1' },
-  { name: 'Pesta Kaamatan', date: '30 & 31 Mei 2027', term: 'Cuti Pertengahan · Sabah & Labuan' },
-  { name: 'Hari Gawai Dayak', date: '01 & 02 Jun 2027', term: 'Cuti Pertengahan · Sarawak' },
-  { name: 'Hari Krismas', date: '25 Dis 2027', term: 'Cuti Akhir Persekolahan' },
-];
+  if (group === 'A') {
+    const cnyChips: FestiveChip[] = isKelantanOrTerengganu
+      ? [
+          { label: '08 Feb', day: 'Isn', iso: '2027-02-08' },
+          { label: '09 Feb', day: 'Sel', iso: '2027-02-09' },
+          { label: '10 Feb', day: 'Rab', iso: '2027-02-10' },
+          { label: '11 Feb', day: 'Kha', iso: '2027-02-11' },
+        ]
+      : [
+          { label: '09 Feb', day: 'Sel', iso: '2027-02-09' },
+          { label: '10 Feb', day: 'Rab', iso: '2027-02-10' },
+          { label: '11 Feb', day: 'Kha', iso: '2027-02-11' },
+        ];
+
+    const korbanChips: FestiveChip[] = isKelantanOrTerengganu
+      ? [
+          { label: '16 Mei', day: 'Ahd', iso: '2027-05-16' },
+          { label: '19 Mei', day: 'Rab', iso: '2027-05-19' },
+        ]
+      : [
+          { label: '16 Mei', day: 'Ahd', iso: '2027-05-16' },
+          { label: '18 Mei', day: 'Sel', iso: '2027-05-18' },
+          { label: '19 Mei', day: 'Rab', iso: '2027-05-19' },
+        ];
+
+    return [
+      {
+        id: 'cny',
+        name: 'Tahun Baharu Cina',
+        festivalDate: '06 & 07 Feb',
+        chips: cnyChips,
+      },
+      {
+        id: 'raya-puasa',
+        name: 'Hari Raya Puasa',
+        festivalDate: '10 & 11 Mac',
+        chips: [{ label: '14 Mac', day: 'Ahd', iso: '2027-03-14' }],
+      },
+      {
+        id: 'raya-korban',
+        name: 'Hari Raya Korban',
+        festivalDate: isKelantanOrTerengganu ? '17 & 18 Mei' : '17 Mei',
+        chips: korbanChips,
+      },
+      {
+        id: 'wesak',
+        name: 'Hari Wesak',
+        festivalDate: '20 Mei',
+        chips: [],
+        emptyNote: 'Tiada tambahan',
+      },
+      {
+        id: 'deepavali',
+        name: 'Hari Deepavali',
+        festivalDate: '28 Okt',
+        chips: [{ label: '27 Okt', day: 'Rab', iso: '2027-10-27' }],
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'cny',
+      name: 'Tahun Baharu Cina',
+      festivalDate: '06 & 07 Feb',
+      chips: [
+        { label: '05 Feb', day: 'Jum', iso: '2027-02-05' },
+        { label: '09 Feb', day: 'Sel', iso: '2027-02-09' },
+        { label: '10 Feb', day: 'Rab', iso: '2027-02-10' },
+        { label: '11 Feb', day: 'Kha', iso: '2027-02-11' },
+        { label: '12 Feb', day: 'Jum', iso: '2027-02-12' },
+      ],
+    },
+    {
+      id: 'raya-puasa',
+      name: 'Hari Raya Puasa',
+      festivalDate: '10 & 11 Mac',
+      chips: [],
+      emptyNote: 'Dalam Cuti Penggal 1',
+    },
+    {
+      id: 'raya-korban',
+      name: 'Hari Raya Korban',
+      festivalDate: '17 Mei',
+      chips: [
+        { label: '18 Mei', day: 'Sel', iso: '2027-05-18' },
+        { label: '19 Mei', day: 'Rab', iso: '2027-05-19' },
+      ],
+    },
+    {
+      id: 'wesak',
+      name: 'Hari Wesak',
+      festivalDate: '20 Mei',
+      chips: [{ label: '21 Mei', day: 'Jum', iso: '2027-05-21' }],
+    },
+    {
+      id: 'deepavali',
+      name: 'Hari Deepavali',
+      festivalDate: isSarawak ? '28 Okt (Khas Sarawak)' : '28 Okt',
+      chips: isSarawak
+        ? [{ label: '28 Okt', day: 'Kha', iso: '2027-10-28' }]
+        : [
+            { label: '27 Okt', day: 'Rab', iso: '2027-10-27' },
+            { label: '29 Okt', day: 'Jum', iso: '2027-10-29' },
+          ],
+    },
+  ];
+}
+
+function buildBreakFestiveNotes(stateName: string) {
+  const lower = stateName.toLowerCase();
+  const isSarawak = lower.includes('sarawak');
+  const isSabahOrLabuan = lower.includes('sabah') || lower.includes('labuan');
+
+  const notes: Array<{ name: string; date: string; term: string }> = [
+    { name: 'Hari Raya Puasa', date: '10 & 11 Mac', term: 'Cuti Penggal 1' },
+  ];
+
+  if (isSabahOrLabuan) {
+    notes.push({ name: 'Pesta Kaamatan', date: '30 & 31 Mei', term: 'Cuti Pertengahan' });
+  }
+  if (isSarawak) {
+    notes.push({ name: 'Hari Gawai Dayak', date: '01 & 02 Jun', term: 'Cuti Pertengahan' });
+  }
+  notes.push({ name: 'Hari Krismas', date: '25 Dis', term: 'Cuti Akhir Tahun' });
+
+  return notes;
+}
 
 const MONTH_SHORT_MY = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGO', 'SEP', 'OKT', 'NOV', 'DIS'];
 const MONTH_TITLE_MY = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
@@ -463,14 +417,16 @@ function cleanFestivalTitle(raw: string) {
 }
 
 interface TakwimDocumentFilesProps {
-  defaultGroup: GroupCode;
+  detectedGroup: GroupCode;
+  stateName: string;
   year: number;
   onSelectDate: (iso: string) => void;
   onJumpToMonth: (iso: string) => void;
 }
 
 const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
-  defaultGroup,
+  detectedGroup,
+  stateName,
   year,
   onSelectDate,
   onJumpToMonth,
@@ -478,14 +434,6 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
   const [activeFolder, setActiveFolder] = useState<FolderModalKind | null>(null);
   const [renderedFolder, setRenderedFolder] = useState<FolderModalKind | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [academicGroup, setAcademicGroup] = useState<GroupCode>(defaultGroup);
-  const [festiveFilter, setFestiveFilter] = useState<FestiveFilter>(defaultGroup);
-
-  useEffect(() => {
-    setAcademicGroup(defaultGroup);
-    setFestiveFilter(defaultGroup);
-  }, [defaultGroup]);
 
   useEffect(() => {
     if (activeFolder) {
@@ -526,14 +474,29 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
     };
   }, [renderedFolder]);
 
-  const currentAcademic = OFFICIAL_ACADEMIC_2027[academicGroup];
-  const penggal1Blocks = useMemo(
-    () => currentAcademic.blocks.filter((b) => b.penggal === 1),
-    [currentAcademic]
+  const academicRows = useMemo(
+    () => OFFICIAL_ACADEMIC_ROWS[detectedGroup],
+    [detectedGroup]
   );
-  const penggal2Blocks = useMemo(
-    () => currentAcademic.blocks.filter((b) => b.penggal === 2),
-    [currentAcademic]
+
+  const penggal1Rows = useMemo(
+    () => academicRows.filter((r) => r.penggal === 1),
+    [academicRows]
+  );
+
+  const penggal2Rows = useMemo(
+    () => academicRows.filter((r) => r.penggal === 2),
+    [academicRows]
+  );
+
+  const festiveRows = useMemo(
+    () => buildStateFestiveRows(detectedGroup, stateName),
+    [detectedGroup, stateName]
+  );
+
+  const breakFestiveNotes = useMemo(
+    () => buildBreakFestiveNotes(stateName),
+    [stateName]
   );
 
   const closeModal = () => setActiveFolder(null);
@@ -554,7 +517,7 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
               modalOpen ? 'opacity-100' : 'opacity-0'
             }`}
           >
-            {/* Wrapper Helaian Kertas di Tengah Skrin */}
+            {/* Helaian Kertas Tengah Skrin (Animasi Tarik Keluar) */}
             <div
               onClick={(e) => e.stopPropagation()}
               style={{
@@ -562,372 +525,226 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
                   ? 'cubic-bezier(0.22, 1, 0.36, 1)'
                   : 'cubic-bezier(0.4, 0, 1, 1)',
               }}
-              className={`relative w-full max-w-[460px] max-h-[86dvh] flex flex-col transition-all duration-300 ${
+              className={`relative w-full max-w-[440px] max-h-[85dvh] flex flex-col transition-all duration-300 ${
                 modalOpen
                   ? 'translate-y-0 scale-100 opacity-100'
                   : 'translate-y-10 scale-[0.95] opacity-0'
               }`}
             >
-              {/* Lapisan Kertas Sokongan Halus */}
+              {/* Lapisan Kertas Belakang Halus */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-4 -top-2 h-5 rounded-t-[18px] bg-white/75 dark:bg-[#232734]/80 border border-b-0 border-black/[0.08] dark:border-white/[0.1]"
               />
 
-              {/* Helaian Kertas Utama */}
-              <article className="relative flex flex-col max-h-[86dvh] rounded-[26px] bg-white dark:bg-[#171A21] border border-black/[0.09] dark:border-white/[0.12] shadow-[0_32px_70px_-18px_rgba(0,0,0,0.48)] overflow-hidden">
-                {/* Garisan Aksen Puncak Kertas */}
+              <article className="relative flex flex-col max-h-[85dvh] rounded-[26px] bg-white dark:bg-[#171A21] border border-black/[0.09] dark:border-white/[0.12] shadow-[0_32px_70px_-18px_rgba(0,0,0,0.48)] overflow-hidden">
+                {/* Jalur Aksen Atas */}
                 <div
                   className={`h-[3.5px] w-full shrink-0 ${
                     renderedFolder === 'academic'
-                      ? 'bg-gradient-to-r from-[#2D3A58] via-[#4E6799] to-[#2D3A58]'
-                      : 'bg-gradient-to-r from-[#1D423E] via-[#2C7A72] to-[#1D423E]'
+                      ? 'bg-gradient-to-r from-[#263147] via-[#4E6799] to-[#263147]'
+                      : 'bg-gradient-to-r from-[#183835] via-[#2C7A72] to-[#183835]'
                   }`}
                 />
 
-                {/* Header Sticky Helaian */}
-                <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                            renderedFolder === 'academic' ? 'bg-[#4E6799]' : 'bg-[#10B981]'
-                          }`}
-                        />
-                        <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-[#6E6E73] dark:text-[#98989D]">
-                          {renderedFolder === 'academic'
-                            ? `Fail 01 · ${currentAcademic.lampiran} KPM`
-                            : 'Fail 02 · Lampiran C KPM'}
-                        </span>
-                      </div>
-                      <h3
-                        id="takwim-doc-modal-title"
-                        className="takwim-sf-display text-[17px] sm:text-[18px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug mt-0.5"
-                      >
-                        {renderedFolder === 'academic'
-                          ? `Kalendar Akademik ${year}`
-                          : `Cuti Perayaan ${year}`}
-                      </h3>
+                {/* Header Dokumen Ringkas (Auto-Detect Negeri & Kumpulan) */}
+                <div className="px-4 sm:px-5 pt-4 pb-3.5 border-b border-black/[0.07] dark:border-white/[0.08] flex items-start justify-between gap-3 shrink-0">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          renderedFolder === 'academic' ? 'bg-[#4E6799]' : 'bg-[#10B981]'
+                        }`}
+                      />
+                      <span className="text-[10.5px] font-semibold tracking-[0.04em] text-[#6E6E73] dark:text-[#9CA3AF] truncate">
+                        {stateName} · Kumpulan {detectedGroup}
+                      </span>
                     </div>
-
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      aria-label="Tutup fail"
-                      className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#A1A1AA] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                    <h3
+                      id="takwim-doc-modal-title"
+                      className="takwim-sf-display text-[17.5px] sm:text-[18.5px] font-bold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug mt-0.5"
                     >
-                      <X className="w-4 h-4" />
-                    </button>
+                      {renderedFolder === 'academic'
+                        ? `Kalendar Akademik ${year}`
+                        : `Cuti Perayaan ${year}`}
+                    </h3>
                   </div>
 
-                  {/* Apple Segmented Control: Kumpulan A / B */}
-                  {renderedFolder === 'academic' ? (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-2 p-1 rounded-[13px] bg-[#F2F2F7] dark:bg-white/[0.06]">
-                        {(['A', 'B'] as GroupCode[]).map((grp) => (
-                          <button
-                            key={grp}
-                            type="button"
-                            onClick={() => setAcademicGroup(grp)}
-                            className={`py-1.5 rounded-[10px] text-[12px] font-semibold transition-all duration-200 cursor-pointer ${
-                              academicGroup === grp
-                                ? 'bg-white dark:bg-[#2A2F3D] text-[#1D1D1F] dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]'
-                                : 'text-[#6E6E73] dark:text-[#9CA3AF] hover:text-[#1D1D1F] dark:hover:text-white'
-                            }`}
-                          >
-                            Kumpulan {grp}
-                          </button>
-                        ))}
-                      </div>
-                      <p className="text-[11px] leading-snug text-[#6E6E73] dark:text-[#9CA3AF]">
-                        <span className="font-semibold text-[#1D1D1F] dark:text-[#E5E7EB]">
-                          Negeri:{' '}
-                        </span>
-                        {currentAcademic.statesLabel}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-3 p-1 rounded-[13px] bg-[#F2F2F7] dark:bg-white/[0.06]">
-                      {(
-                        [
-                          { id: 'all', label: 'Semua' },
-                          { id: 'A', label: 'Kumpulan A' },
-                          { id: 'B', label: 'Kumpulan B' },
-                        ] as Array<{ id: FestiveFilter; label: string }>
-                      ).map((tab) => (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => setFestiveFilter(tab.id)}
-                          className={`py-1.5 rounded-[10px] text-[11.5px] font-semibold transition-all duration-200 cursor-pointer ${
-                            festiveFilter === tab.id
-                              ? 'bg-white dark:bg-[#243234] text-[#1D1D1F] dark:text-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]'
-                              : 'text-[#6E6E73] dark:text-[#9CA3AF] hover:text-[#1D1D1F] dark:hover:text-white'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={closeModal}
+                    aria-label="Tutup fail"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#A1A1AA] hover:bg-black/[0.09] dark:hover:bg-white/[0.14] hover:text-[#1D1D1F] dark:hover:text-white active:scale-95 transition cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
 
-                {/* Isi Helaian Kertas (Skrol Lancar & Muat Telefon) */}
-                <div className="overflow-y-auto overscroll-contain px-4 sm:px-5 py-3.5 space-y-4">
+                {/* Isi Helaian Berstruktur Lajur & Garisan Halus */}
+                <div className="overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
                   {renderedFolder === 'academic' ? (
                     <>
-                      {/* Ringkasan Padat Kumpulan Terpilih */}
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="rounded-[14px] bg-[#F5F6F9] dark:bg-white/[0.045] px-3 py-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9CA3AF]">
-                            Persekolahan
-                          </p>
-                          <p className="takwim-sf-display text-[15px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
-                            {currentAcademic.totalSchoolDays} hari{' '}
-                            <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#9CA3AF]">
-                              · {currentAcademic.totalSchoolWeeks}m
-                            </span>
-                          </p>
-                        </div>
-                        <div className="rounded-[14px] bg-[#F2F7F4] dark:bg-[#1B2A25]/60 px-3 py-2">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#3F6250] dark:text-[#86B89E]">
-                            Cuti Penggal
-                          </p>
-                          <p className="takwim-sf-display text-[15px] font-bold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7] mt-0.5">
-                            {currentAcademic.totalBreakDays} hari{' '}
-                            <span className="text-[11px] font-medium text-[#5B7C6A] dark:text-[#86B89E]">
-                              · {currentAcademic.totalBreakWeeks}m
-                            </span>
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Penggal 1 & Penggal 2 */}
                       {[
-                        { label: 'PENGGAL 1', items: penggal1Blocks },
-                        { label: 'PENGGAL 2', items: penggal2Blocks },
-                      ].map((section) => (
-                        <div key={section.label} className="space-y-2">
-                          <div className="flex items-center gap-2 px-0.5">
-                            <span className="text-[10.5px] font-bold tracking-[0.1em] text-[#6E6E73] dark:text-[#9CA3AF]">
-                              {section.label}
+                        { label: 'Penggal 1', rows: penggal1Rows },
+                        { label: 'Penggal 2', rows: penggal2Rows },
+                      ].map((groupSection) => (
+                        <div key={groupSection.label} className="space-y-1.5">
+                          {/* Tajuk Seksyen + Garisan */}
+                          <div className="flex items-center gap-2.5 px-1">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#1D1D1F] dark:text-[#E5E7EB]">
+                              {groupSection.label}
                             </span>
-                            <span className="h-px flex-1 bg-black/[0.06] dark:bg-white/[0.08]" />
+                            <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
                           </div>
 
-                          <div className="space-y-2">
-                            {section.items.map((blk) => {
-                              const isBreak = blk.kind === 'break';
-                              return (
-                                <button
-                                  key={blk.id}
-                                  type="button"
-                                  onClick={() => {
-                                    closeModal();
-                                    onJumpToMonth(blk.startIso);
-                                  }}
-                                  className={`w-full text-left rounded-[16px] border p-3 transition active:scale-[0.99] cursor-pointer ${
-                                    isBreak
-                                      ? 'bg-[#F3F8F5] dark:bg-[#1A2924]/70 border-[#5B7C6A]/25 dark:border-[#5B7C6A]/35 hover:bg-[#EAF3EE] dark:hover:bg-[#1F312B]'
-                                      : 'bg-white dark:bg-white/[0.03] border-black/[0.07] dark:border-white/[0.08] hover:bg-[#F8F9FB] dark:hover:bg-white/[0.055]'
-                                  }`}
-                                >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div className="min-w-0">
-                                      <p
-                                        className={`text-[13px] font-semibold tracking-[-0.01em] truncate ${
+                          {/* Jadual 3 Lajur dengan Garisan Pemisah */}
+                          <div className="rounded-[16px] border border-black/[0.07] dark:border-white/[0.09] overflow-hidden">
+                            {/* Header Lajur */}
+                            <div className="grid grid-cols-[1.15fr_1fr_auto] gap-2 px-3 py-2 bg-[#F5F6F8] dark:bg-white/[0.04] border-b border-black/[0.06] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9CA3AF]">
+                              <span>Perkara</span>
+                              <span>Tarikh</span>
+                              <span className="text-right">Tempoh</span>
+                            </div>
+
+                            {/* Baris Data */}
+                            <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                              {groupSection.rows.map((row) => {
+                                const isBreak = row.kind === 'break';
+                                return (
+                                  <button
+                                    key={row.id}
+                                    type="button"
+                                    onClick={() => {
+                                      closeModal();
+                                      onJumpToMonth(row.startIso);
+                                    }}
+                                    className={`w-full text-left grid grid-cols-[1.15fr_1fr_auto] items-center gap-2 px-3 py-2.5 transition cursor-pointer ${
+                                      isBreak
+                                        ? 'bg-[#F2F8F4] dark:bg-[#192823]/75 hover:bg-[#E7F3EC] dark:hover:bg-[#1F312B]'
+                                        : 'bg-white dark:bg-transparent hover:bg-[#F8F9FB] dark:hover:bg-white/[0.04]'
+                                    }`}
+                                  >
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <span
+                                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                          isBreak ? 'bg-[#5B7C6A]' : 'bg-[#4E6799]'
+                                        }`}
+                                      />
+                                      <span
+                                        className={`text-[12px] font-semibold truncate ${
                                           isBreak
                                             ? 'text-[#2D543F] dark:text-[#A9D5BD]'
                                             : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
                                         }`}
                                       >
-                                        {blk.title}
-                                      </p>
-                                      <p className="text-[11px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF] mt-0.5">
-                                        {blk.rangeLabel}
-                                      </p>
-                                    </div>
-
-                                    <div className="flex items-center gap-1 shrink-0">
-                                      <span
-                                        className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold terra-tabular ${
-                                          isBreak
-                                            ? 'bg-[#5B7C6A]/15 text-[#2D543F] dark:bg-[#5B7C6A]/30 dark:text-[#BEE3CE]'
-                                            : 'bg-black/[0.055] text-[#1D1D1F] dark:bg-white/[0.09] dark:text-[#E5E7EB]'
-                                        }`}
-                                      >
-                                        {blk.days}h · {blk.weeks}m
+                                        {row.title}
                                       </span>
-                                      <ChevronRight className="w-3.5 h-3.5 text-[#9CA3AF]" />
                                     </div>
-                                  </div>
 
-                                  {blk.slices && blk.slices.length > 0 && (
-                                    <div className="mt-2.5 pt-2 border-t border-black/[0.05] dark:border-white/[0.06] space-y-1">
-                                      {blk.slices.map((sl) => (
-                                        <div
-                                          key={sl.range}
-                                          className="flex items-center justify-between text-[11px] terra-tabular text-[#6E6E73] dark:text-[#9CA3AF]"
-                                        >
-                                          <span>{sl.range}</span>
-                                          <span className="font-semibold text-[#424245] dark:text-[#D1D5DB]">
-                                            {sl.days} hari
-                                          </span>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  )}
-                                </button>
-                              );
-                            })}
+                                    <span className="text-[11.5px] font-medium terra-tabular text-[#424245] dark:text-[#D1D5DB] truncate">
+                                      {row.dateRange}
+                                    </span>
+
+                                    <span
+                                      className={`text-[11px] font-semibold terra-tabular text-right whitespace-nowrap ${
+                                        isBreak
+                                          ? 'text-[#2D543F] dark:text-[#A9D5BD]'
+                                          : 'text-[#6E6E73] dark:text-[#9CA3AF]'
+                                      }`}
+                                    >
+                                      {row.duration}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                       ))}
                     </>
                   ) : (
                     <>
-                      {/* 5 Perayaan Rasmi Lampiran C */}
-                      <div className="space-y-2.5">
-                        {OFFICIAL_FESTIVE_2027.map((fest) => {
-                          const showA = festiveFilter === 'all' || festiveFilter === 'A';
-                          const showB = festiveFilter === 'all' || festiveFilter === 'B';
+                      {/* Jadual 2 Lajur Cuti Perayaan Khusus Negeri */}
+                      <div className="rounded-[16px] border border-black/[0.07] dark:border-white/[0.09] overflow-hidden">
+                        {/* Header Lajur */}
+                        <div className="grid grid-cols-[1fr_1.15fr] gap-3 px-3.5 py-2 bg-[#F5F6F8] dark:bg-white/[0.04] border-b border-black/[0.06] dark:border-white/[0.08] text-[10px] font-bold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9CA3AF]">
+                          <span>Perayaan</span>
+                          <span>Tarikh Tambahan</span>
+                        </div>
 
-                          return (
+                        {/* Baris Perayaan dengan Garisan Pemisah */}
+                        <div className="divide-y divide-black/[0.06] dark:divide-white/[0.07]">
+                          {festiveRows.map((row) => (
                             <div
-                              key={fest.id}
-                              className="rounded-[17px] border border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-white/[0.03] p-3.5 space-y-2.5"
+                              key={row.id}
+                              className="grid grid-cols-[1fr_1.15fr] items-start gap-3 px-3.5 py-3 bg-white dark:bg-transparent"
                             >
-                              <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                  <h4 className="takwim-sf-display text-[14px] font-bold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
-                                    {fest.name}
-                                  </h4>
-                                  <p className="text-[11px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF] mt-0.5">
-                                    {fest.festivalDates}
-                                  </p>
-                                  {fest.festivalNote && (
-                                    <p className="text-[10px] font-medium text-[#0F766E] dark:text-[#5EEAD4] mt-0.5">
-                                      {fest.festivalNote}
-                                    </p>
-                                  )}
-                                </div>
+                              {/* Lajur Kiri: Nama & Tarikh Perayaan */}
+                              <div className="min-w-0 pr-1 border-r border-black/[0.05] dark:border-white/[0.06]">
+                                <p className="text-[12.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] leading-snug">
+                                  {row.name}
+                                </p>
+                                <p className="text-[11px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF] mt-0.5">
+                                  {row.festivalDate}
+                                </p>
                               </div>
 
-                              <div className="space-y-2 pt-2 border-t border-black/[0.05] dark:border-white/[0.06]">
-                                {showA && (
-                                  <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#4E6799] dark:text-[#93C5FD]">
-                                        Kumpulan A
-                                      </span>
-                                      <span className="text-[10px] font-medium text-[#6E6E73] dark:text-[#9CA3AF] text-right">
-                                        {fest.groupASummary}
-                                      </span>
-                                    </div>
-                                    {fest.groupA.length > 0 ? (
-                                      <div className="flex flex-wrap gap-1.5">
-                                        {fest.groupA.map((chip) => (
-                                          <button
-                                            key={`a-${chip.iso}`}
-                                            type="button"
-                                            onClick={() => {
-                                              closeModal();
-                                              onSelectDate(chip.iso);
-                                            }}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[10px] bg-[#F3F5FA] dark:bg-white/[0.07] hover:bg-[#E7ECF7] dark:hover:bg-white/[0.12] text-[11px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 transition cursor-pointer"
-                                          >
-                                            <span>{chip.dateLabel}</span>
-                                            <span className="text-[10px] font-medium text-[#6E6E73] dark:text-[#9CA3AF]">
-                                              ({chip.dayLabel})
-                                            </span>
-                                            {chip.note && (
-                                              <span className="text-[9.5px] font-semibold text-[#4E6799] dark:text-[#93C5FD]">
-                                                · {chip.note}
-                                              </span>
-                                            )}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    ) : (
-                                      <p className="text-[11px] text-[#86868B] dark:text-[#717684]">
-                                        Tiada cuti tambahan KPM.
-                                      </p>
-                                    )}
+                              {/* Lajur Kanan: Tarikh Tambahan (Boleh Klik) */}
+                              <div className="min-w-0">
+                                {row.chips.length > 0 ? (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {row.chips.map((chip) => (
+                                      <button
+                                        key={chip.iso}
+                                        type="button"
+                                        onClick={() => {
+                                          closeModal();
+                                          onSelectDate(chip.iso);
+                                        }}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-[9px] bg-[#EEF7F6] dark:bg-[#1B3130]/75 hover:bg-[#E1F1EF] dark:hover:bg-[#23403E] text-[11px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 transition cursor-pointer"
+                                      >
+                                        <span>{chip.label}</span>
+                                        <span className="text-[9.5px] font-medium text-[#52706C] dark:text-[#94B8B4]">
+                                          {chip.day}
+                                        </span>
+                                      </button>
+                                    ))}
                                   </div>
-                                )}
-
-                                {showA && showB && (
-                                  <div className="h-px bg-black/[0.045] dark:bg-white/[0.06]" />
-                                )}
-
-                                {showB && (
-                                  <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-[10px] font-bold uppercase tracking-[0.07em] text-[#0F766E] dark:text-[#5EEAD4]">
-                                        Kumpulan B
-                                      </span>
-                                      <span className="text-[10px] font-medium text-[#6E6E73] dark:text-[#9CA3AF] text-right">
-                                        {fest.groupBSummary}
-                                      </span>
-                                    </div>
-                                    {fest.groupB.length > 0 ? (
-                                      <div className="flex flex-wrap gap-1.5">
-                                        {fest.groupB.map((chip) => (
-                                          <button
-                                            key={`b-${chip.iso}-${chip.note || ''}`}
-                                            type="button"
-                                            onClick={() => {
-                                              closeModal();
-                                              onSelectDate(chip.iso);
-                                            }}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[10px] bg-[#EEF7F6] dark:bg-[#1B3130]/70 hover:bg-[#E1F1EF] dark:hover:bg-[#223E3D] text-[11px] font-semibold terra-tabular text-[#1D1D1F] dark:text-[#F5F5F7] active:scale-95 transition cursor-pointer"
-                                          >
-                                            <span>{chip.dateLabel}</span>
-                                            <span className="text-[10px] font-medium text-[#567370] dark:text-[#94B8B4]">
-                                              ({chip.dayLabel})
-                                            </span>
-                                            {chip.note && (
-                                              <span className="text-[9.5px] font-semibold text-[#0F766E] dark:text-[#5EEAD4]">
-                                                · {chip.note}
-                                              </span>
-                                            )}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    ) : (
-                                      <p className="text-[11px] text-[#86868B] dark:text-[#717684]">
-                                        Tiada cuti tambahan KPM.
-                                      </p>
-                                    )}
-                                  </div>
+                                ) : (
+                                  <p className="text-[11.5px] font-medium text-[#86868B] dark:text-[#7E8594] pt-0.5">
+                                    {row.emptyNote || '—'}
+                                  </p>
                                 )}
                               </div>
                             </div>
-                          );
-                        })}
+                          ))}
+                        </div>
                       </div>
 
-                      {/* Catatan Perayaan Dalam Cuti Penggal */}
-                      <div className="rounded-[16px] bg-[#F5F5F7] dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.07] p-3.5 space-y-2">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9CA3AF]">
-                          Catatan · Perayaan Dalam Cuti Penggal
-                        </p>
-                        <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
-                          {FESTIVE_IN_BREAK_NOTES.map((note) => (
+                      {/* Jadual Ringkas Perayaan Dalam Cuti Penggal */}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2.5 px-1">
+                          <span className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9CA3AF]">
+                            Dalam Cuti Penggal
+                          </span>
+                          <span className="h-px flex-1 bg-black/[0.08] dark:bg-white/[0.1]" />
+                        </div>
+
+                        <div className="rounded-[16px] border border-black/[0.07] dark:border-white/[0.09] divide-y divide-black/[0.06] dark:divide-white/[0.07] overflow-hidden">
+                          {breakFestiveNotes.map((note) => (
                             <div
                               key={note.name}
-                              className="py-1.5 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                              className="grid grid-cols-[1.2fr_auto] items-center gap-2 px-3.5 py-2.5 bg-[#FAFAFC] dark:bg-white/[0.025]"
                             >
                               <div className="min-w-0">
                                 <p className="text-[12px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
                                   {note.name}
                                 </p>
-                                <p className="text-[10px] text-[#6E6E73] dark:text-[#9CA3AF] truncate">
+                                <p className="text-[10.5px] text-[#6E6E73] dark:text-[#9CA3AF] truncate">
                                   {note.term}
                                 </p>
                               </div>
-                              <span className="text-[11px] font-semibold terra-tabular text-[#424245] dark:text-[#D1D5DB] shrink-0">
+                              <span className="text-[11.5px] font-semibold terra-tabular text-[#424245] dark:text-[#D1D5DB] whitespace-nowrap">
                                 {note.date}
                               </span>
                             </div>
@@ -940,15 +757,15 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
 
                 {/* Footer Ringkas */}
                 <div className="px-4 sm:px-5 py-3 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#FAFAFC] dark:bg-white/[0.02] flex items-center justify-between gap-2 shrink-0">
-                  <span className="text-[10.5px] font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
-                    Sumber rasmi KPM {year}
+                  <span className="text-[11px] font-medium text-[#6E6E73] dark:text-[#9CA3AF] truncate">
+                    Tekan tarikh untuk lihat kalendar
                   </span>
                   <button
                     type="button"
                     onClick={closeModal}
                     className="px-4 py-1.5 rounded-full bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] text-[12px] font-semibold active:scale-95 transition cursor-pointer shrink-0"
                   >
-                    Tutup Fail
+                    Tutup
                   </button>
                 </div>
               </article>
@@ -959,8 +776,8 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
       : null;
 
   return (
-    <section aria-label="Fail Rasmi Takwim KPM">
-      {/* 2 Fail Gelap Premium (2 Columns Sebaris di Mobile & Desktop) */}
+    <section aria-label="Fail Rasmi Takwim">
+      {/* 2 Fail Gelap Minimalis (Tanpa Label Kumpulan A/B & Tanpa Tambahan Cuti KPM) */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
         {/* FAIL 01: KALENDAR AKADEMIK (MIDNIGHT SLATE) */}
         <button
@@ -970,9 +787,9 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
           aria-expanded={activeFolder === 'academic'}
           className="group relative text-left pt-2.5 cursor-pointer focus:outline-none select-none"
         >
-          <div className="relative h-[146px] sm:h-[156px] w-full">
+          <div className="relative h-[142px] sm:h-[150px] w-full">
             {/* Telinga Fail */}
-            <div className="absolute top-[10px] left-0 h-[22px] w-[48%] rounded-t-[11px] bg-[#1C2230] border border-b-0 border-white/[0.12] px-2.5 flex items-center gap-1.5">
+            <div className="absolute top-[10px] left-0 h-[22px] w-[46%] rounded-t-[11px] bg-[#1C2230] border border-b-0 border-white/[0.12] px-2.5 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#60A5FA] shrink-0" />
               <span className="text-[9px] font-bold tracking-[0.09em] text-white/75 terra-tabular">
                 FAIL 01
@@ -988,20 +805,17 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
             {/* Helaian Kertas Utama Terkeluar */}
             <div className="absolute inset-x-2.5 top-[4px] bottom-[28px] z-10 rounded-t-[13px] rounded-b-[9px] bg-white dark:bg-[#171B24] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.28)] px-3 pt-2.5 pb-2 transition-all duration-300 ease-out group-hover:-translate-y-2.5 group-hover:shadow-[0_12px_22px_-10px_rgba(0,0,0,0.35)]">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#4E6799] dark:text-[#93C5FD]">
-                  KPM · {year}
+                <span className="text-[9.5px] font-bold tracking-[0.05em] text-[#4E6799] dark:text-[#93C5FD] truncate">
+                  {stateName}
                 </span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[#EFF3FA] dark:bg-white/[0.08] text-[9px] font-bold text-[#2D3A58] dark:text-[#CBD5E1]">
-                  Kump. A & B
+                <span className="text-[9.5px] font-semibold terra-tabular text-[#6E6E73] dark:text-[#9CA3AF] shrink-0">
+                  {year}
                 </span>
               </div>
               <div className="mt-2 space-y-1.5">
-                <div className="flex items-center justify-between text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  <span className="truncate">Penggal 1 & 2</span>
-                  <span className="text-[9.5px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF]">
-                    44m
-                  </span>
-                </div>
+                <p className="text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                  Penggal 1 & 2
+                </p>
                 <div className="flex items-center gap-1">
                   <span className="h-[2.5px] w-9 rounded-full bg-[#4E6799]" />
                   <span className="h-[2.5px] flex-1 rounded-full bg-black/[0.07] dark:bg-white/[0.1]" />
@@ -1010,7 +824,7 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
             </div>
 
             {/* Poket Hadapan Fail Gelap */}
-            <div className="absolute inset-x-0 bottom-0 h-[66px] sm:h-[70px] z-20 rounded-[18px] bg-gradient-to-b from-[#2A3347] to-[#1D2434] border border-white/[0.12] border-t-white/[0.24] shadow-[0_-8px_18px_-10px_rgba(0,0,0,0.45)] px-3.5 py-2.5 flex flex-col justify-between transition-transform duration-200 group-active:scale-[0.985]">
+            <div className="absolute inset-x-0 bottom-0 h-[64px] sm:h-[68px] z-20 rounded-[18px] bg-gradient-to-b from-[#2A3347] to-[#1D2434] border border-white/[0.12] border-t-white/[0.24] shadow-[0_-8px_18px_-10px_rgba(0,0,0,0.45)] px-3.5 py-2.5 flex flex-col justify-between transition-transform duration-200 group-active:scale-[0.985]">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-[8px] bg-white/[0.12] text-white shrink-0">
                   <CalendarDays className="w-3.5 h-3.5 stroke-[2]" />
@@ -1021,7 +835,7 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
               </div>
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[10px] font-medium text-white/65 truncate">
-                  Kumpulan A · Kumpulan B
+                  Buka helaian
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-white/70 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
               </div>
@@ -1037,9 +851,9 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
           aria-expanded={activeFolder === 'festive'}
           className="group relative text-left pt-2.5 cursor-pointer focus:outline-none select-none"
         >
-          <div className="relative h-[146px] sm:h-[156px] w-full">
+          <div className="relative h-[142px] sm:h-[150px] w-full">
             {/* Telinga Fail */}
-            <div className="absolute top-[10px] left-0 h-[22px] w-[48%] rounded-t-[11px] bg-[#162827] border border-b-0 border-white/[0.12] px-2.5 flex items-center gap-1.5">
+            <div className="absolute top-[10px] left-0 h-[22px] w-[46%] rounded-t-[11px] bg-[#162827] border border-b-0 border-white/[0.12] px-2.5 flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] shrink-0" />
               <span className="text-[9px] font-bold tracking-[0.09em] text-white/75 terra-tabular">
                 FAIL 02
@@ -1055,20 +869,17 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
             {/* Helaian Kertas Utama Terkeluar */}
             <div className="absolute inset-x-2.5 top-[4px] bottom-[28px] z-10 rounded-t-[13px] rounded-b-[9px] bg-white dark:bg-[#152020] border border-black/[0.08] dark:border-white/[0.12] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.28)] px-3 pt-2.5 pb-2 transition-all duration-300 ease-out group-hover:-translate-y-2.5 group-hover:shadow-[0_12px_22px_-10px_rgba(0,0,0,0.35)]">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#0F766E] dark:text-[#5EEAD4]">
-                  Lampiran C
+                <span className="text-[9.5px] font-bold tracking-[0.05em] text-[#0F766E] dark:text-[#5EEAD4] truncate">
+                  {stateName}
                 </span>
-                <span className="px-1.5 py-0.5 rounded-full bg-[#EAF6F4] dark:bg-white/[0.08] text-[9px] font-bold text-[#0F766E] dark:text-[#99F6E4]">
-                  5 Perayaan
+                <span className="text-[9.5px] font-semibold terra-tabular text-[#6E6E73] dark:text-[#9CA3AF] shrink-0">
+                  {year}
                 </span>
               </div>
               <div className="mt-2 space-y-1.5">
-                <div className="flex items-center justify-between text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-                  <span className="truncate">Tambahan KPM</span>
-                  <span className="text-[9.5px] font-medium terra-tabular text-[#6E6E73] dark:text-[#9CA3AF]">
-                    {year}
-                  </span>
-                </div>
+                <p className="text-[10.5px] font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                  5 Perayaan Utama
+                </p>
                 <div className="flex items-center gap-1">
                   <span className="h-[2.5px] w-9 rounded-full bg-[#0D9488]" />
                   <span className="h-[2.5px] flex-1 rounded-full bg-black/[0.07] dark:bg-white/[0.1]" />
@@ -1077,7 +888,7 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
             </div>
 
             {/* Poket Hadapan Fail Gelap */}
-            <div className="absolute inset-x-0 bottom-0 h-[66px] sm:h-[70px] z-20 rounded-[18px] bg-gradient-to-b from-[#223F3D] to-[#172B2A] border border-white/[0.12] border-t-white/[0.24] shadow-[0_-8px_18px_-10px_rgba(0,0,0,0.45)] px-3.5 py-2.5 flex flex-col justify-between transition-transform duration-200 group-active:scale-[0.985]">
+            <div className="absolute inset-x-0 bottom-0 h-[64px] sm:h-[68px] z-20 rounded-[18px] bg-gradient-to-b from-[#223F3D] to-[#172B2A] border border-white/[0.12] border-t-white/[0.24] shadow-[0_-8px_18px_-10px_rgba(0,0,0,0.45)] px-3.5 py-2.5 flex flex-col justify-between transition-transform duration-200 group-active:scale-[0.985]">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="inline-flex items-center justify-center w-6 h-6 rounded-[8px] bg-white/[0.12] text-white shrink-0">
                   <Sparkles className="w-3.5 h-3.5 stroke-[2]" />
@@ -1088,7 +899,7 @@ const TakwimDocumentFiles: React.FC<TakwimDocumentFilesProps> = ({
               </div>
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[10px] font-medium text-white/65 truncate">
-                  Tambahan Cuti KPM
+                  Buka helaian
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-white/70 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
               </div>
@@ -1136,7 +947,7 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
 }) => {
   const [activeFilter, setActiveFilter] = useState<TakwimFilterTab>('all');
 
-  const defaultGroup: GroupCode = kpm.group.toUpperCase() === 'A' ? 'A' : 'B';
+  const detectedGroup: GroupCode = kpm.group.toUpperCase() === 'A' ? 'A' : 'B';
 
   const unifiedItems: UnifiedTakwimItem[] = useMemo(() => {
     const termItems: UnifiedTakwimItem[] = kpm.terms.map((t) => ({
@@ -1240,9 +1051,10 @@ export const TakwimAcademicView: React.FC<TakwimAcademicViewProps> = ({
         </div>
       ) : (
         <>
-          {/* 1. DUA FAIL RASMI KPM (KALENDAR AKADEMIK A/B & CUTI PERAYAAN) */}
+          {/* 1. DUA FAIL KHUSUS NEGERI (KALENDAR AKADEMIK & CUTI PERAYAAN) */}
           <TakwimDocumentFiles
-            defaultGroup={defaultGroup}
+            detectedGroup={detectedGroup}
+            stateName={stateName}
             year={kpm.year}
             onSelectDate={onSelectDate}
             onJumpToMonth={onJumpToMonth}
