@@ -29,6 +29,11 @@ export interface AirlineUiTokens {
   inkLight: string;
   inkDark: string;
   cardStyle: CSSProperties;
+  headerGradient: string;
+  headerText: '#FFFFFF' | '#1D1D1B';
+  headerPillBg: string;
+  headerDivider: string;
+  headerTextShadow?: string;
 }
 
 /**
@@ -248,6 +253,23 @@ export function getAirlineUiTokens(airlineNameOrCode?: string | null): AirlineUi
     '--ab-wash-dark': washDark,
   } as CSSProperties;
 
+  const bothLight = primaryLum > 0.45 && accentLum > 0.45;
+  const headerText: '#FFFFFF' | '#1D1D1B' = bothLight ? '#1D1D1B' : '#FFFFFF';
+  const baseGradient = `linear-gradient(90deg, ${brand.primary} 0%, ${brand.accent} 100%)`;
+
+  let headerGradient = baseGradient;
+  let headerTextShadow: string | undefined;
+
+  if (!bothLight && (primaryLum > 0.45 || accentLum > 0.45)) {
+    const leftAlpha = primaryLum > 0.45 ? 0.34 : 0.04;
+    const rightAlpha = accentLum > 0.85 ? 0.42 : accentLum > 0.45 ? 0.28 : 0.05;
+    headerGradient = `linear-gradient(90deg, rgba(0, 0, 0, ${leftAlpha}) 0%, rgba(0, 0, 0, ${rightAlpha}) 100%), ${baseGradient}`;
+    headerTextShadow = '0 1px 2px rgba(0, 0, 0, 0.28)';
+  }
+
+  const headerPillBg = bothLight ? 'rgba(29, 29, 27, 0.12)' : 'rgba(255, 255, 255, 0.20)';
+  const headerDivider = bothLight ? 'rgba(29, 29, 27, 0.16)' : 'rgba(255, 255, 255, 0.20)';
+
   return {
     brand,
     primary: brand.primary,
@@ -268,5 +290,10 @@ export function getAirlineUiTokens(airlineNameOrCode?: string | null): AirlineUi
     inkLight,
     inkDark,
     cardStyle,
+    headerGradient,
+    headerText,
+    headerPillBg,
+    headerDivider,
+    headerTextShadow,
   };
 }

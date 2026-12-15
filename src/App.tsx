@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
 import { getAirlineUiTokens } from './config/airlineBrands';
-import { AirlineBrandSelect, AirlineTicketIdentity } from './components/AirlineBrandUI';
+import { AirlineBrandSelect } from './components/AirlineBrandUI';
 import React, { useState, useEffect, useMemo } from 'react';
 import { TerraAmbientBackdrop, TerraDigitalClock } from './modules/terra-ui';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
@@ -2983,102 +2983,53 @@ function Phase1AppInner() {
                     const daysLeft = Math.max(0, daysBetween(todayISO, f.depDate));
                     const airlineUi = getAirlineUiTokens(f.airline);
                     return (
-                      <div
-                        key={f.id}
-                        style={airlineUi.cardStyle}
-                        className="airline-themed-card relative bg-white dark:bg-[#1E2026] rounded-3xl border overflow-hidden shadow-sm transition-shadow hover:shadow-md"
-                      >
-                        {/* Jalur Tema Utama & Aksen Syarikat Penerbangan */}
+                      <div key={f.id} className="bg-white dark:bg-[#1E2026] rounded-3xl border border-[#E5E7EB] dark:border-[#2E323C] overflow-hidden shadow-sm">
+                        {/* Boarding Pass Header (Gradient Kiri ke Kanan Mengikut 2 Warna Tema Airlines) */}
                         <div
-                          aria-hidden="true"
-                          className="h-[5px] w-full"
-                          style={{ background: airlineUi.accentBar }}
-                        />
-
-                        {/* Boarding Pass Header (Minimal & Bertema Warna Jenama) */}
-                        <div className="airline-bp-header p-5 border-b border-dashed">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <AirlineTicketIdentity airline={f.airline} />
-                              {f.flightNumber && (
-                                <span className="airline-pill px-2 py-0.5 rounded-full border text-[11px] font-mono font-bold shrink-0">
-                                  {f.flightNumber}
-                                </span>
-                              )}
-                            </div>
-                            <span className="airline-pill px-2.5 py-0.5 rounded-full border text-[11px] font-semibold shrink-0">
+                          className="p-5"
+                          style={{
+                            background: airlineUi.headerGradient,
+                            color: airlineUi.headerText,
+                            textShadow: airlineUi.headerTextShadow,
+                          }}
+                        >
+                          <div className="flex justify-between items-center text-xs opacity-90">
+                            <span className="font-bold">{f.airline} • {f.flightNumber}</span>
+                            <span
+                              className="px-2.5 py-0.5 rounded-full font-semibold"
+                              style={{ backgroundColor: airlineUi.headerPillBg }}
+                            >
                               {f.status}
                             </span>
                           </div>
-
-                          <div className="flex items-center justify-between gap-3 my-5">
-                            <div className="min-w-0">
-                              <p className="text-3xl font-black tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] leading-none">
-                                {f.depAirport}
-                              </p>
-                              <p className="text-xs font-medium text-[#6E727A] dark:text-[#9CA3AF] mt-1.5">
-                                {formatDisplayDate(f.depDate)} • {f.depTime}
-                              </p>
+                          <div className="flex items-center justify-between my-4">
+                            <div>
+                              <p className="text-3xl font-black">{f.depAirport}</p>
+                              <p className="text-xs opacity-90">{formatDisplayDate(f.depDate)} • {f.depTime}</p>
                             </div>
-
-                            <div className="flex-1 flex flex-col items-center px-2">
-                              <div className="w-full flex items-center gap-1.5">
-                                <span
-                                  aria-hidden="true"
-                                  className="w-2 h-2 rounded-full shrink-0"
-                                  style={{ backgroundColor: airlineUi.primary }}
-                                />
-                                <span className="flex-1 border-t border-dashed airline-divider" />
-                                <Plane className="w-5 h-5 shrink-0 airline-ink" />
-                                <span className="flex-1 border-t border-dashed airline-divider" />
-                                <span
-                                  aria-hidden="true"
-                                  className="w-2 h-2 rounded-full shrink-0 border border-black/15 dark:border-white/20"
-                                  style={{ backgroundColor: airlineUi.accent }}
-                                />
-                              </div>
-                              <span className="airline-pill mt-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-bold">
-                                {daysLeft} hari lagi
-                              </span>
+                            <div className="text-center">
+                              <Plane className="w-6 h-6 mx-auto" />
+                              <p className="text-[10px] mt-1 font-semibold">{daysLeft} hari lagi</p>
                             </div>
-
-                            <div className="text-right min-w-0">
-                              <p className="text-3xl font-black tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] leading-none">
-                                {f.arrAirport}
-                              </p>
-                              <p className="text-xs font-medium text-[#6E727A] dark:text-[#9CA3AF] mt-1.5">
-                                {formatDisplayDate(f.arrDate || f.depDate)} • {f.arrTime}
-                              </p>
+                            <div className="text-right">
+                              <p className="text-3xl font-black">{f.arrAirport}</p>
+                              <p className="text-xs opacity-90">{formatDisplayDate(f.arrDate || f.depDate)} • {f.arrTime}</p>
                             </div>
                           </div>
-
-                          <div className="grid grid-cols-3 gap-2 pt-3 border-t airline-divider text-xs">
-                            <div className="airline-meta-box rounded-xl px-2.5 py-2 border">
-                              <span className="text-[#6E727A] dark:text-[#9CA3AF] block text-[10px] font-medium">PNR</span>
-                              <span className="font-mono font-bold airline-ink">{f.pnr || '-'}</span>
-                            </div>
-                            <div className="airline-meta-box rounded-xl px-2.5 py-2 border">
-                              <span className="text-[#6E727A] dark:text-[#9CA3AF] block text-[10px] font-medium">Terminal</span>
-                              <span className="font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">{f.terminal || '-'}</span>
-                            </div>
-                            <div className="airline-meta-box rounded-xl px-2.5 py-2 border">
-                              <span className="text-[#6E727A] dark:text-[#9CA3AF] block text-[10px] font-medium">Seat / Harga</span>
-                              <span className="font-bold text-[#1D1D1F] dark:text-[#F5F5F7]">{f.seat || '-'} • RM{f.price}</span>
-                            </div>
+                          <div
+                            className="grid grid-cols-3 gap-2 pt-3 border-t text-xs"
+                            style={{ borderColor: airlineUi.headerDivider }}
+                          >
+                            <div><span className="opacity-70 block text-[10px]">PNR</span><span className="font-mono font-bold">{f.pnr}</span></div>
+                            <div><span className="opacity-70 block text-[10px]">Terminal</span><span className="font-bold">{f.terminal}</span></div>
+                            <div><span className="opacity-70 block text-[10px]">Seat / Harga</span><span className="font-bold">{f.seat} • RM{f.price}</span></div>
                           </div>
                         </div>
 
                         {/* Checklist & Milestone Reminders */}
                         <div className="p-5 space-y-4">
                           <div>
-                            <p className="text-xs font-bold mb-2 flex items-center gap-2 text-[#1D1D1F] dark:text-[#F5F5F7]">
-                              <span
-                                aria-hidden="true"
-                                className="w-1.5 h-3.5 rounded-full"
-                                style={{ backgroundColor: airlineUi.primary }}
-                              />
-                              <span>Senarai Semak Pra-Penerbangan</span>
-                            </p>
+                            <p className="text-xs font-bold mb-2">Senarai Semak Pra-Penerbangan</p>
                             <div className="grid grid-cols-2 gap-2">
                               {[
                                 { k: 'checkin', l: 'Online Check-in' },
@@ -3099,29 +3050,14 @@ function Phase1AppInner() {
                             </div>
                           </div>
 
-                          <div
-                            className="text-[11px] text-[#6E727A] dark:text-[#9CA3AF] bg-[#F4F5F7] dark:bg-[#272A32]/75 p-3 rounded-xl border-l-[3px]"
-                            style={{ borderLeftColor: airlineUi.primary }}
-                          >
+                          <div className="text-[11px] text-[#6E727A] bg-[#F4F5F7] dark:bg-[#272A32]/75 p-3 rounded-xl">
                             <p className="font-bold text-[#374151] dark:text-[#D1D5DB] mb-1">Jadual Peringatan Automatik:</p>
                             30 hari, 14 hari, 7 hari, 3 hari, 1 hari, 6 jam & 3 jam sebelum berlepas.
                           </div>
 
                           <div className="flex justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setFlightModal({ open: true, data: f })}
-                              className="airline-pill px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer hover:opacity-85 transition"
-                            >
-                              Edit / Status
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => { setFlights(prev => prev.filter(x => x.id !== f.id)); showToast('Penerbangan dipadam', 'info'); }}
-                              className="px-3 py-1.5 rounded-xl bg-[#F9EAE8] dark:bg-[#3A2220] text-[#B65148] dark:text-[#FCA5A5] text-xs font-semibold cursor-pointer hover:opacity-85 transition"
-                            >
-                              Padam
-                            </button>
+                            <button onClick={() => setFlightModal({ open: true, data: f })} className="px-3 py-1.5 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] text-xs font-semibold">Edit / Status</button>
+                            <button onClick={() => { setFlights(prev => prev.filter(x => x.id !== f.id)); showToast('Penerbangan dipadam', 'info'); }} className="px-3 py-1.5 rounded-xl bg-[#F9EAE8] text-[#B65148] text-xs font-semibold">Padam</button>
                           </div>
                         </div>
                       </div>
