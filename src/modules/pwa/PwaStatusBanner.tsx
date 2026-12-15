@@ -38,7 +38,7 @@ export const PwaStatusBanner: React.FC = () => {
   }
 
   return createPortal(
-    <div className="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-[9990] pointer-events-none px-4 w-full max-w-sm">
+    <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[9990] pointer-events-none px-4 w-full max-w-sm">
       <div
         className={
           'px-3.5 py-2 rounded-full shadow-lg border text-xs font-semibold flex items-center justify-center gap-2 backdrop-blur-md ' +

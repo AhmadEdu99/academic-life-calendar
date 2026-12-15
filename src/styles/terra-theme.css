@@ -310,18 +310,8 @@ body {
 .terra-rail-item svg { transition: transform var(--terra-dur-base) var(--terra-ease); }
 .terra-rail-item[data-active="true"] svg { transform: translateY(-1px) scale(1.08); }
 
-.terra-bottom-nav { border-top-color: var(--terra-border); background-color: var(--terra-surface-glass); }
-.terra-bottom-item {
-  color: var(--terra-muted);
-  transition: color var(--terra-dur-fast) ease, background-color var(--terra-dur-fast) ease;
-}
-.terra-bottom-item[data-active="true"] { color: var(--terra-primary); background-color: var(--terra-primary-soft); }
-.terra-bottom-item svg { transition: transform var(--terra-dur-base) var(--terra-ease); }
-.terra-bottom-item[data-active="true"] svg { transform: translateY(-1px) scale(1.1); }
-
 .terra-nav-item:focus-visible,
-.terra-rail-item:focus-visible,
-.terra-bottom-item:focus-visible {
+.terra-rail-item:focus-visible {
   outline: 2px solid var(--terra-primary);
   outline-offset: 2px;
 }
