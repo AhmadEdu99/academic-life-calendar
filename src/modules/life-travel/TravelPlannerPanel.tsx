@@ -348,7 +348,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
       {showNewTripForm && (
         <form
           onSubmit={handleCreateTrip}
-          className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-blue-200 dark:border-blue-900 space-y-4 shadow-sm"
+          className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-blue-200 dark:border-blue-900 space-y-4 shadow-sm"
         >
           <h3 className="text-sm font-bold text-[#007AFF]">Cipta Pelan Percutian Baharu</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -435,7 +435,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
       )}
 
       {plans.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
+        <div className="bg-white dark:bg-slate-900 p-5 sm:p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-3">
           <Plane className="w-8 h-8 text-slate-400 mx-auto" />
           <h3 className="text-sm font-bold">Belum Ada Pelan Percutian</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -497,7 +497,7 @@ export const TravelPlannerPanel: React.FC<TravelPlannerPanelProps> = ({ onToast 
           </div>
 
           {activeTrip && (
-            <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
+            <div className="bg-white dark:bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <div className="flex items-center gap-2">

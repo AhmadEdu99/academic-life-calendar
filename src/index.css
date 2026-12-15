@@ -1,0 +1,16 @@
+
+/* Pengemasan Responsif iPhone & Mac */
+@layer base {
+  html, body {
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+}
+
+.alc-safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.alc-safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}

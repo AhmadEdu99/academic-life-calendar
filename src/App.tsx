@@ -949,7 +949,7 @@ function Phase1AppInner() {
           </header>
 
           {/* DYNAMIC MODULE CONTENT */}
-          <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6">
+          <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto space-y-6 pb-24 md:pb-8">
 
             {/* ============================================================== */}
             {/* MODULE 1: SMART DASHBOARD                                      */}
@@ -2157,7 +2157,7 @@ function Phase1AppInner() {
         </div>
 
         {/* MOBILE BOTTOM NAVIGATION */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 flex justify-around py-2 px-1 z-30 print:hidden">
+        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 flex justify-around py-2 px-1 z-30 print:hidden alc-safe-bottom">
           {NAV_ITEMS.slice(0, 5).map(item => {
             const Icon = item.icon;
             const active = activeTab === item.id;
