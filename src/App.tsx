@@ -43,6 +43,8 @@ import {
   Banknote,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  ChevronDown,
   AlertTriangle,
   CheckCircle2,
   Trash2,
@@ -323,6 +325,106 @@ function sortItemsByTime<T extends { startTime?: string; title?: string }>(items
     if (ta.minutes !== tb.minutes) return ta.minutes - tb.minutes;
     return (a.title || '').localeCompare(b.title || '');
   });
+}
+
+
+const TAKWIM_DURATION_OPTIONS = [
+  { value: 30, label: '30 minit' },
+  { value: 60, label: '1 jam' },
+  { value: 90, label: '1 jam 30 min' },
+  { value: 120, label: '2 jam' },
+  { value: 180, label: '3 jam' },
+  { value: 240, label: '4 jam' },
+  { value: -1, label: 'Tersuai' },
+];
+
+function minutesToClock(totalMins: number): string {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function formatDurationLabel(mins: number): string {
+  if (!mins || mins <= 0) return '';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h > 0 && m > 0) return `${h}j ${m}m`;
+  if (h > 0) return `${h} jam`;
+  return `${m} min`;
+}
+
+function getEventTimeRange(item: { startTime?: string; endTime?: string; durationMinutes?: number }) {
+  const startMeta = parseItemTimeMeta(item.startTime);
+  if (!startMeta.isTimed) return null;
+  const endMeta = parseItemTimeMeta(item.endTime);
+  let endMins =
+    endMeta.isTimed && endMeta.minutes > startMeta.minutes
+      ? endMeta.minutes
+      : startMeta.minutes + (Number(item.durationMinutes) > 0 ? Number(item.durationMinutes) : 60);
+  endMins = Math.min(24 * 60, Math.max(startMeta.minutes + 15, endMins));
+  return {
+    startMins: startMeta.minutes,
+    endMins,
+    startClock: startMeta.clock,
+    endClock: minutesToClock(endMins >= 24 * 60 ? 23 * 60 + 59 : endMins),
+    durationMinutes: endMins - startMeta.minutes,
+  };
+}
+
+function findTimeOverlapsForCandidate(
+  candidate: {
+    id?: string | null;
+    startDate: string;
+    endDate?: string;
+    startTime?: string;
+    endTime?: string;
+    durationMinutes?: number;
+  },
+  existingEvents: any[],
+  existingFlights: any[]
+) {
+  const cRange = getEventTimeRange(candidate);
+  if (!cRange || !candidate.startDate) return [];
+  const cStartDate = candidate.startDate;
+  const cEndDate = candidate.endDate || candidate.startDate;
+  const overlaps: Array<{ id: string; title: string; startClock: string; endClock: string; category: string }> = [];
+
+  existingEvents.forEach((ev) => {
+    if (candidate.id && ev.id === candidate.id) return;
+    const evEndDate = ev.endDate || ev.startDate;
+    if (!(cStartDate <= evEndDate && ev.startDate <= cEndDate)) return;
+    const eRange = getEventTimeRange(ev);
+    if (!eRange) return;
+    if (cRange.startMins < eRange.endMins && eRange.startMins < cRange.endMins) {
+      overlaps.push({
+        id: ev.id,
+        title: ev.title,
+        startClock: eRange.startClock,
+        endClock: eRange.endClock,
+        category: ev.category || 'Others',
+      });
+    }
+  });
+
+  existingFlights.forEach((fl) => {
+    const flStartDate = fl.depDate;
+    const flEndDate = fl.arrDate || fl.depDate;
+    if (!flStartDate || !(cStartDate <= flEndDate && flStartDate <= cEndDate)) return;
+    const fRange = getEventTimeRange({ startTime: fl.depTime, endTime: fl.arrTime, durationMinutes: 120 });
+    if (!fRange) return;
+    if (cRange.startMins < fRange.endMins && fRange.startMins < cRange.endMins) {
+      overlaps.push({
+        id: fl.id,
+        title: `Penerbangan ${fl.flightNumber}`,
+        startClock: fRange.startClock,
+        endClock: fRange.endClock,
+        category: 'Flight',
+      });
+    }
+  });
+
+  return overlaps;
 }
 
 // IndexedDB helper (graceful fallback if unavailable)
@@ -633,6 +735,20 @@ function Phase1AppInner() {
   const [calCursor, setCalCursor] = useState(new Date(2027, 0, 1)); // Jan 2027
   const [activeCategories, setActiveCategories] = useState(Object.keys(CATEGORIES));
   const [calendarFiltersOpen, setCalendarFiltersOpen] = useState(false);
+  const [calPickerOpen, setCalPickerOpen] = useState(false);
+  const [calPickerYear, setCalPickerYear] = useState(2027);
+
+  const selectCalendarMonthYear = React.useCallback((year: number, monthIndex: number) => {
+    setCalCursor((prev) => {
+      const prevScore = prev.getFullYear() * 12 + prev.getMonth();
+      const nextScore = year * 12 + monthIndex;
+      setCalSlideDir(nextScore >= prevScore ? 'next' : 'prev');
+      const maxDay = new Date(year, monthIndex + 1, 0).getDate();
+      const safeDay = Math.min(prev.getDate(), maxDay);
+      return new Date(year, monthIndex, safeDay);
+    });
+    setCalPickerOpen(false);
+  }, []);
   const [calSlideDir, setCalSlideDir] = useState<'none' | 'next' | 'prev'>('none');
   const [calSwipeOffset, setCalSwipeOffset] = useState(0);
   const calTouchStartXRef = React.useRef<number | null>(null);
@@ -865,27 +981,66 @@ function Phase1AppInner() {
     return items;
   }, [selectedStateId, currentState, showPaydays, customInstitution, events, flights, vacations]);
 
-  // Conflict Detection Engine (Non-destructive)
+  // Conflict Detection Engine (Non-destructive — semak pertindihan masa sebenar)
   const conflicts = useMemo(() => {
     const found = [];
     const checkPairs = [
-      ...events.map(e => ({ id: e.id, title: e.title, category: e.category, start: e.startDate, end: e.endDate })),
-      ...flights.map(f => ({ id: f.id, title: `Penerbangan ${f.flightNumber}`, category: 'Flight', start: f.depDate, end: f.arrDate || f.depDate })),
-      ...vacations.map(v => ({ id: v.id, title: v.name, category: 'Vacation', start: v.startDate, end: v.endDate }))
+      ...events.map((e) => ({
+        id: e.id,
+        title: e.title,
+        category: e.category,
+        start: e.startDate,
+        end: e.endDate || e.startDate,
+        startTime: e.startTime,
+        endTime: e.endTime,
+        durationMinutes: e.durationMinutes,
+      })),
+      ...flights.map((f) => ({
+        id: f.id,
+        title: `Penerbangan ${f.flightNumber}`,
+        category: 'Flight',
+        start: f.depDate,
+        end: f.arrDate || f.depDate,
+        startTime: f.depTime,
+        endTime: f.arrTime,
+        durationMinutes: 120,
+      })),
+      ...vacations.map((v) => ({
+        id: v.id,
+        title: v.name,
+        category: 'Vacation',
+        start: v.startDate,
+        end: v.endDate,
+        startTime: '',
+        endTime: '',
+        durationMinutes: 0,
+      })),
     ];
 
     for (let i = 0; i < checkPairs.length; i++) {
       for (let j = i + 1; j < checkPairs.length; j++) {
         const a = checkPairs[i];
         const b = checkPairs[j];
-        // Ignore Flight inside its own Vacation unless it's Exam/Meeting overlap
         if ((a.category === 'Flight' && b.category === 'Vacation') || (a.category === 'Vacation' && b.category === 'Flight')) continue;
-        if (a.start <= b.end && b.start <= a.end) {
+        if (!(a.start <= b.end && b.start <= a.end)) continue;
+
+        const rA = getEventTimeRange(a);
+        const rB = getEventTimeRange(b);
+        if (rA && rB) {
+          // Hanya tandakan pertindihan jika julat masa bertembung
+          if (!(rA.startMins < rB.endMins && rB.startMins < rA.endMins)) continue;
           found.push({
             id: `conf-${a.id}-${b.id}`,
             itemA: a,
             itemB: b,
-            suggestion: `Pertindihan dikesan antara "${a.title}" dan "${b.title}". Sila semak dan laraskan tarikh secara manual jika perlu.`
+            suggestion: `Pertindihan masa dikesan antara "${a.title}" (${rA.startClock}–${rA.endClock}) dan "${b.title}" (${rB.startClock}–${rB.endClock}).`,
+          });
+        } else if (a.category === 'Vacation' || b.category === 'Vacation') {
+          found.push({
+            id: `conf-${a.id}-${b.id}`,
+            itemA: a,
+            itemB: b,
+            suggestion: `Pertindihan dikesan antara "${a.title}" dan "${b.title}". Sila semak dan laraskan jadual jika perlu.`,
           });
         }
       }
@@ -893,15 +1048,15 @@ function Phase1AppInner() {
 
     // Check if Vacation overlaps with 2027 KPM School Days (non-break)
     if (!customInstitution) {
-      const kpmTerms = KPM_ACADEMIC_2027[currentState.group].terms.filter(t => t.type === 'school');
-      vacations.forEach(v => {
-        kpmTerms.forEach(term => {
+      const kpmTerms = KPM_ACADEMIC_2027[currentState.group].terms.filter((t) => t.type === 'school');
+      vacations.forEach((v) => {
+        kpmTerms.forEach((term) => {
           if (v.startDate <= term.end && term.start <= v.endDate) {
             found.push({
               id: `conf-sch-${v.id}-${term.id}`,
               itemA: { title: v.name, category: 'Vacation', start: v.startDate, end: v.endDate },
               itemB: { title: term.name, category: 'Academic', start: term.start, end: term.end },
-              suggestion: `Percutian "${v.name}" bertindih dengan hari persekolahan (${term.name}). Pertimbangkan Cuti Penggal KPM.`
+              suggestion: `Percutian "${v.name}" bertindih dengan hari persekolahan (${term.name}). Pertimbangkan Cuti Penggal KPM.`,
             });
           }
         });
@@ -1042,16 +1197,51 @@ function Phase1AppInner() {
   // ============================================================================
 
   const saveEvent = (formData) => {
-    if (formData.id) {
-      setEvents(prev => prev.map(e => e.id === formData.id ? formData : e));
-      logAudit(`Acara dikemas kini: ${formData.title}`);
-      showToast('Acara berjaya dikemas kini');
+    const overlaps = findTimeOverlapsForCandidate(formData, events, flights);
+    const savedRange = getEventTimeRange(formData);
+    const normalized = {
+      ...formData,
+      endDate: formData.startDate,
+      endTime: savedRange ? savedRange.endClock : formData.endTime || formData.startTime,
+      durationMinutes: savedRange ? savedRange.durationMinutes : formData.durationMinutes || 60,
+    };
+
+    if (normalized.id) {
+      setEvents((prev) => prev.map((e) => (e.id === normalized.id ? normalized : e)));
+      logAudit(`Acara dikemas kini: ${normalized.title}`);
     } else {
-      const newEvt = { ...formData, id: `evt-${Date.now()}` };
-      setEvents(prev => [...prev, newEvt]);
+      const newEvt = { ...normalized, id: `evt-${Date.now()}` };
+      setEvents((prev) => [...prev, newEvt]);
       logAudit(`Acara ditambah: ${newEvt.title}`);
-      showToast('Acara baharu ditambah ke Master Calendar');
     }
+
+    if (overlaps.length > 0) {
+      const firstHit = overlaps[0];
+      const msg = `Pertindihan Masa: "${normalized.title}" bertindih dengan "${firstHit.title}" (${firstHit.startClock}–${firstHit.endClock})`;
+      setReminders((prev) => [
+        {
+          id: `rem-overlap-${Date.now()}`,
+          title: msg,
+          date: normalized.startDate,
+          time: normalized.startTime || '09:00',
+          category: normalized.category || 'Others',
+          priority: 'High',
+          read: false,
+          snoozedUntil: null,
+        },
+        ...prev,
+      ]);
+      logAudit(msg);
+      showToast(msg, 'info');
+      if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('TakwimMY — Pertindihan Masa', { body: msg });
+        } catch (_) {}
+      }
+    } else {
+      showToast(normalized.id ? 'Acara berjaya dikemas kini' : 'Acara baharu ditambah ke Kalendar');
+    }
+
     setEventModal({ open: false, data: null });
   };
 
@@ -1256,7 +1446,7 @@ function Phase1AppInner() {
           onSelectState={setSelectedStateId}
           darkMode={darkMode}
           onToggleDarkMode={() => setDarkMode(!darkMode)}
-          unreadReminders={reminders.filter(r => !r.read).length}
+          unreadReminders={reminders.filter(r => !r.read).length + conflicts.length}
           introStage={introStage}
         />
 
@@ -1940,18 +2130,35 @@ function Phase1AppInner() {
                       </button>
 
                       <div className="flex-1 min-w-0 px-1 text-center overflow-hidden">
-                        <h2
-                          key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
-                          className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
-                            calSlideDir === 'next'
-                              ? 'takwim-cal-slide-next'
-                              : calSlideDir === 'prev'
-                              ? 'takwim-cal-slide-prev'
-                              : ''
-                          }`}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setCalPickerYear(calCursor.getFullYear());
+                            setCalPickerOpen((prev) => !prev);
+                          }}
+                          aria-expanded={calPickerOpen}
+                          aria-label="Pilih bulan dan tahun"
+                          className="inline-flex items-center justify-center gap-1 max-w-full px-2.5 py-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition cursor-pointer"
                         >
-                          {currentCalTitle}
-                        </h2>
+                          <h2
+                            key={`${calView}-${calCursor.getFullYear()}-${calCursor.getMonth()}-${calCursor.getDate()}`}
+                            className={`takwim-sf-display text-[17px] font-bold tracking-[-0.025em] text-[#1D1D1F] dark:text-[#F5F5F7] truncate ${
+                              calSlideDir === 'next'
+                                ? 'takwim-cal-slide-next'
+                                : calSlideDir === 'prev'
+                                ? 'takwim-cal-slide-prev'
+                                : ''
+                            }`}
+                          >
+                            {currentCalTitle}
+                          </h2>
+                          <ChevronDown
+                            className={`w-3.5 h-3.5 shrink-0 text-[#8C4730] dark:text-[#DF9B80] transition-transform duration-200 ${
+                              calPickerOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
                       </div>
 
                       <button
@@ -1964,6 +2171,66 @@ function Phase1AppInner() {
                         <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
+
+                    {/* Pemilih Tahun & Bulan Gaya Apple (buka apabila Januari 2027 ditekan) */}
+                    {calPickerOpen && (
+                      <div className="takwim-cal-picker-card w-full max-w-[360px] rounded-[24px] p-3.5 space-y-3 terra-animate-in">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setCalPickerYear((y) => y - 1)}
+                            aria-label="Tahun sebelumnya"
+                            className="p-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer shrink-0"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5" />
+                          </button>
+                          <div className="flex items-center gap-1 overflow-x-auto terra-no-scrollbar py-0.5">
+                            {[calPickerYear - 2, calPickerYear - 1, calPickerYear, calPickerYear + 1, calPickerYear + 2].map((yr) => (
+                              <button
+                                key={yr}
+                                type="button"
+                                onClick={() => setCalPickerYear(yr)}
+                                className={`px-2.5 py-1 rounded-full text-[12px] font-bold terra-tabular transition cursor-pointer shrink-0 ${
+                                  calPickerYear === yr
+                                    ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F] shadow-xs'
+                                    : 'text-[#6E6E73] dark:text-[#9BA1AE] hover:bg-black/5 dark:hover:bg-white/10'
+                                }`}
+                              >
+                                {yr}
+                              </button>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setCalPickerYear((y) => y + 1)}
+                            aria-label="Tahun seterusnya"
+                            className="p-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 cursor-pointer shrink-0"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {MONTH_NAMES.map((mName, mIdx) => {
+                            const isSelected = calCursor.getFullYear() === calPickerYear && calCursor.getMonth() === mIdx;
+                            return (
+                              <button
+                                key={mName}
+                                type="button"
+                                onClick={() => selectCalendarMonthYear(calPickerYear, mIdx)}
+                                className={`py-2 rounded-2xl text-[12px] font-bold transition cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[#B65148] text-white shadow-sm'
+                                    : 'bg-white/60 dark:bg-[#272A32]/75 text-[#1D1D1F] dark:text-[#F5F5F7] hover:bg-white dark:hover:bg-[#323642]'
+                                }`}
+                              >
+                                {mName.slice(0, 3)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Penukar Paparan Kalendar Kompak (Translucent Clear Pill) */}
                     <div className="takwim-cal-slide-bubble inline-flex items-center p-1 rounded-full max-w-full overflow-x-auto terra-no-scrollbar">
@@ -2008,9 +2275,17 @@ function Phase1AppInner() {
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <h2 className="text-base sm:text-lg font-bold min-w-[180px] text-center">
-                        {currentCalTitle}
-                      </h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCalPickerYear(calCursor.getFullYear());
+                          setCalPickerOpen((prev) => !prev);
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 min-w-[180px] px-3 py-1.5 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C] transition cursor-pointer"
+                      >
+                        <h2 className="text-base sm:text-lg font-bold">{currentCalTitle}</h2>
+                        <ChevronDown className={`w-4 h-4 text-[#8C4730] dark:text-[#DF9B80] transition-transform ${calPickerOpen ? 'rotate-180' : ''}`} />
+                      </button>
                       <button
                         onClick={() => stepCalendarCursor('next')}
                         className="p-2 rounded-xl hover:bg-[#F2F3F6] dark:hover:bg-[#2E323C]"
@@ -2038,6 +2313,47 @@ function Phase1AppInner() {
                       <Plus className="w-4 h-4" /> Tambah Acara
                     </button>
                   </div>
+
+                  {calPickerOpen && (
+                    <div className="hidden lg:block takwim-cal-picker-card rounded-2xl p-4 space-y-3 terra-animate-in">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <button type="button" onClick={() => setCalPickerYear((y) => y - 1)} className="p-1.5 rounded-full bg-black/5 dark:bg-white/10 cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+                          {[calPickerYear - 2, calPickerYear - 1, calPickerYear, calPickerYear + 1, calPickerYear + 2].map((yr) => (
+                            <button
+                              key={yr}
+                              type="button"
+                              onClick={() => setCalPickerYear(yr)}
+                              className={`px-3 py-1 rounded-full text-xs font-bold terra-tabular cursor-pointer ${
+                                calPickerYear === yr ? 'bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#1D1D1F]' : 'text-[#6E6E73] dark:text-[#9BA1AE]'
+                              }`}
+                            >
+                              {yr}
+                            </button>
+                          ))}
+                          <button type="button" onClick={() => setCalPickerYear((y) => y + 1)} className="p-1.5 rounded-full bg-black/5 dark:bg-white/10 cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
+                        </div>
+                        <button type="button" onClick={() => setCalPickerOpen(false)} className="text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] dark:hover:text-white cursor-pointer">Tutup</button>
+                      </div>
+                      <div className="grid grid-cols-6 gap-2">
+                        {MONTH_NAMES.map((mName, mIdx) => {
+                          const isSelected = calCursor.getFullYear() === calPickerYear && calCursor.getMonth() === mIdx;
+                          return (
+                            <button
+                              key={mName}
+                              type="button"
+                              onClick={() => selectCalendarMonthYear(calPickerYear, mIdx)}
+                              className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                                isSelected ? 'bg-[#B65148] text-white shadow-sm' : 'bg-white/70 dark:bg-[#272A32] hover:bg-white dark:hover:bg-[#323642]'
+                              }`}
+                            >
+                              {mName}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* ========================================================== */}
                   {/* 4. KALENDAR BULANAN — WARNAAKAN KESELURUHAN PETAK HARI     */}
@@ -2261,16 +2577,24 @@ function Phase1AppInner() {
                                     >
                                       {timeMeta.period}
                                     </div>
-                                    <div className="bg-white dark:bg-[#242730] py-2 px-1">
+                                    <div className="bg-white dark:bg-[#242730] py-1.5 px-1">
                                       <div
                                         className={`takwim-sf-display font-bold leading-none terra-tabular ${
                                           timeMeta.isTimed
-                                            ? 'text-[15.5px] text-[#1D1D1F] dark:text-[#F5F5F7]'
+                                            ? 'text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7]'
                                             : 'text-[11.5px] text-[#6E6E73] dark:text-[#D1D5DB]'
                                         }`}
                                       >
                                         {timeMeta.clock}
                                       </div>
+                                      {timeMeta.isTimed && (() => {
+                                        const r = getEventTimeRange(it);
+                                        return r ? (
+                                          <div className="text-[9px] font-semibold terra-tabular text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
+                                            – {r.endClock}
+                                          </div>
+                                        ) : null;
+                                      })()}
                                     </div>
                                   </div>
 
@@ -2379,7 +2703,7 @@ function Phase1AppInner() {
                     </div>
                   )}
 
-                  {/* AGENDA VIEW — SORT IKUT BULAN SAHAJA + MOTION COUNTING */}
+                  {/* AGENDA VIEW — SORT IKUT BULAN SAHAJA + MOTION COUNTING (SEKOLAH, CUTI, ACARA) */}
                   {calView === 'agenda' && (() => {
                     const agendaYear = calCursor.getFullYear();
                     const agendaMonth = calCursor.getMonth();
@@ -2403,11 +2727,15 @@ function Phase1AppInner() {
                         return ta.minutes - tb.minutes;
                       });
 
-                    const holidayCount = filteredAgenda.filter((it) =>
-                      ['Public Holiday', 'State Holiday', 'School Holiday', 'KPM Additional Holiday'].includes(it.category)
+                    const sekolahCount = filteredAgenda.filter((it) =>
+                      ['School Holiday', 'KPM Additional Holiday', 'Academic', 'School Events', 'Examination'].includes(it.category)
                     ).length;
-                    const paydayCount = filteredAgenda.filter((it) => it.category === 'Payday').length;
-                    const customCount = filteredAgenda.length - holidayCount - paydayCount;
+                    const cutiCount = filteredAgenda.filter((it) =>
+                      ['Public Holiday', 'State Holiday'].includes(it.category)
+                    ).length;
+                    const acaraCount = filteredAgenda.filter((it) =>
+                      ['Meeting', 'Personal', 'Flight', 'Vacation', 'Others'].includes(it.category)
+                    ).length;
 
                     return (
                       <div
@@ -2416,16 +2744,15 @@ function Phase1AppInner() {
                         onTouchEnd={handleCalBubbleTouchEnd}
                         className="space-y-3.5"
                       >
-                        {/* Jalur Ringkasan Bulan Semasa dengan Nombor Motion Counting */}
-                        <div className="takwim-agenda-summary grid grid-cols-4 gap-2 p-2.5 rounded-2xl">
+                        {/* Ringkasan Bulan Semasa: Hanya Sekolah, Cuti & Acara (Motion Counting) */}
+                        <div className="takwim-agenda-summary grid grid-cols-3 gap-2 p-2.5 rounded-2xl">
                           {[
-                            { label: 'Jumlah', value: filteredAgenda.length, accent: 'text-[#1D1D1F] dark:text-[#F5F5F7]' },
-                            { label: 'Cuti', value: holidayCount, accent: 'text-[#B65148] dark:text-[#DF9B80]' },
-                            { label: 'Gaji', value: paydayCount, accent: 'text-[#16A34A] dark:text-[#86EFAC]' },
-                            { label: 'Acara', value: customCount, accent: 'text-[#7C4A2D] dark:text-[#E6B89C]' },
+                            { label: 'Sekolah', value: sekolahCount, accent: 'text-[#5B7C6A] dark:text-[#A9CEB1]' },
+                            { label: 'Cuti', value: cutiCount, accent: 'text-[#B65148] dark:text-[#DF9B80]' },
+                            { label: 'Acara', value: acaraCount, accent: 'text-[#7C4A2D] dark:text-[#E6B89C]' },
                           ].map((stat) => (
-                            <div key={stat.label} className="text-center py-1 rounded-xl bg-white/60 dark:bg-[#272A32]/65">
-                              <p className={`takwim-sf-display text-[18px] font-bold leading-none terra-tabular ${stat.accent}`}>
+                            <div key={stat.label} className="text-center py-1.5 rounded-xl bg-white/65 dark:bg-[#272A32]/70">
+                              <p className={`takwim-sf-display text-[19px] font-bold leading-none terra-tabular ${stat.accent}`}>
                                 <AnimatedStatNumber value={stat.value} />
                               </p>
                               <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#9BA1AE] mt-1">
@@ -2436,13 +2763,10 @@ function Phase1AppInner() {
                         </div>
 
                         {/* Tajuk Bulan Semasa */}
-                        <div className="flex items-center justify-between px-1.5">
+                        <div className="flex items-center px-1.5">
                           <h3 className="takwim-sf-display text-[12px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE]">
                             {MONTH_NAMES[agendaMonth]} {agendaYear}
                           </h3>
-                          <span className="text-[11px] font-semibold terra-tabular text-[#86868B] dark:text-[#8E95A3]">
-                            <AnimatedStatNumber value={filteredAgenda.length} /> rekod
-                          </span>
                         </div>
 
                         {filteredAgenda.length === 0 ? (
@@ -2459,7 +2783,7 @@ function Phase1AppInner() {
                               const monthShort = MONTH_NAMES[Number(parts[1]) - 1]?.slice(0, 3).toUpperCase() || '';
                               const weekdayShort = DAY_SHORT[getDayOfWeek(it.startDate)] || '';
                               const meta = TAKWIM_CATEGORY_META[it.category] || TAKWIM_CATEGORY_META['Others'];
-                              const timeMeta = parseItemTimeMeta(it.startTime);
+                              const rangeMeta = getEventTimeRange(it);
 
                               const isMultiDay = Boolean(it.endDate && it.endDate !== it.startDate);
                               const spanDays = isMultiDay ? daysBetween(it.startDate, it.endDate) + 1 : 1;
@@ -2475,8 +2799,8 @@ function Phase1AppInner() {
 
                               const compactMeta = isMultiDay
                                 ? `hingga ${endShort} · ${spanDays}h`
-                                : timeMeta.isTimed
-                                ? `${timeMeta.clock} ${timeMeta.period}`
+                                : rangeMeta
+                                ? `${rangeMeta.startClock}–${rangeMeta.endClock}`
                                 : it.category === 'Payday'
                                 ? 'SPANM'
                                 : it.location &&
@@ -3476,16 +3800,24 @@ function Phase1AppInner() {
                               >
                                 {timeMeta.period}
                               </div>
-                              <div className="bg-white dark:bg-[#242730] py-2 px-1">
+                              <div className="bg-white dark:bg-[#242730] py-1.5 px-1">
                                 <div
                                   className={`takwim-sf-display font-bold leading-none terra-tabular ${
                                     timeMeta.isTimed
-                                      ? 'text-[15.5px] text-[#1D1D1F] dark:text-[#F5F5F7]'
+                                      ? 'text-[15px] text-[#1D1D1F] dark:text-[#F5F5F7]'
                                       : 'text-[11.5px] text-[#6E6E73] dark:text-[#D1D5DB]'
                                   }`}
                                 >
                                   {timeMeta.clock}
                                 </div>
+                                {timeMeta.isTimed && (() => {
+                                  const r = getEventTimeRange(it);
+                                  return r ? (
+                                    <div className="text-[9px] font-semibold terra-tabular text-[#86868B] dark:text-[#9BA1AE] mt-0.5 leading-none">
+                                      – {r.endClock}
+                                    </div>
+                                  ) : null;
+                                })()}
                               </div>
                             </div>
 
@@ -3569,6 +3901,8 @@ function Phase1AppInner() {
           <EventModalForm
             initial={eventModal.data}
             defaultDate={formatDateISO(calCursor)}
+            existingEvents={events}
+            existingFlights={flights}
             onClose={() => setEventModal({ open: false, data: null })}
             onSave={saveEvent}
           />
@@ -3617,22 +3951,78 @@ function Phase1AppInner() {
 // 10. MODAL FORM COMPONENTS
 // ============================================================================
 
-function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: any; defaultDate?: string; onClose: () => void; onSave: (data: any) => void }) {
+function EventModalForm({
+  initial,
+  defaultDate,
+  existingEvents = [],
+  existingFlights = [],
+  onClose,
+  onSave,
+}: {
+  initial: any;
+  defaultDate?: string;
+  existingEvents?: any[];
+  existingFlights?: any[];
+  onClose: () => void;
+  onSave: (data: any) => void;
+}) {
   const [error, setError] = useState('');
   const initialDate = initial?.startDate || defaultDate || '2027-01-15';
+  const initialStart =
+    initial?.startTime && /^\d{1,2}:\d{2}/.test(initial.startTime)
+      ? initial.startTime.slice(0, 5)
+      : '09:00';
+  const initRange = getEventTimeRange({
+    startTime: initialStart,
+    endTime: initial?.endTime,
+    durationMinutes: initial?.durationMinutes || 60,
+  });
+  const initDuration = initRange ? initRange.durationMinutes : 60;
+  const presetValues = new Set([30, 60, 90, 120, 180, 240]);
+
   const [form, setForm] = useState({
     id: initial?.id || null,
     title: initial?.title || '',
     category: initial?.category || 'Academic',
     startDate: initialDate,
-    startTime: initial?.startTime && /^\d{1,2}:\d{2}/.test(initial.startTime) ? initial.startTime.slice(0, 5) : '09:00',
+    startTime: initialStart,
+    durationMode: presetValues.has(initDuration) ? initDuration : -1,
+    customEndTime: initRange ? initRange.endClock : '10:00',
     location: initial?.location || '',
     notes: initial?.notes || '',
   });
 
+  const startMeta = parseItemTimeMeta(form.startTime);
+  const computedEndTime =
+    form.durationMode === -1
+      ? form.customEndTime
+      : minutesToClock(startMeta.minutes + form.durationMode);
+  const endMeta = parseItemTimeMeta(computedEndTime);
+  const computedDuration =
+    endMeta.isTimed && startMeta.isTimed && endMeta.minutes > startMeta.minutes
+      ? endMeta.minutes - startMeta.minutes
+      : 0;
+
+  // Semak pertindihan masa secara langsung SEBELUM pengguna tekan Simpan Acara
+  const liveOverlaps = React.useMemo(() => {
+    if (!computedDuration) return [];
+    return findTimeOverlapsForCandidate(
+      {
+        id: form.id,
+        startDate: form.startDate,
+        endDate: form.startDate,
+        startTime: form.startTime,
+        endTime: computedEndTime,
+        durationMinutes: computedDuration,
+      },
+      existingEvents,
+      existingFlights
+    );
+  }, [form.id, form.startDate, form.startTime, computedEndTime, computedDuration, existingEvents, existingFlights]);
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
-      <div className="bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl rounded-[28px] w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] terra-modal-in">
+      <div className="bg-white/95 dark:bg-[#1E2026]/95 backdrop-blur-xl rounded-[28px] w-full max-w-md p-6 space-y-4 shadow-2xl border border-[#E5E7EB]/80 dark:border-[#2E323C] terra-modal-in max-h-[92vh] overflow-y-auto">
         <div className="flex justify-between items-center">
           <h3 className="takwim-sf-display font-bold text-[17px] tracking-[-0.02em]">
             {form.id ? 'Edit Acara' : 'Acara Baharu'}
@@ -3661,22 +4051,24 @@ function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: an
             />
           </div>
 
-          {/* Satu Tarikh Sahaja + Masa */}
+          {/* Satu Tarikh Sahaja */}
+          <div>
+            <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+              Tarikh
+            </label>
+            <input
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
+            />
+          </div>
+
+          {/* Masa Mula + Tempoh Masa */}
           <div className="grid grid-cols-2 gap-2.5">
             <div>
               <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
-                Tarikh
-              </label>
-              <input
-                type="date"
-                value={form.startDate}
-                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
-              />
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
-                Masa
+                Masa Mula
               </label>
               <input
                 type="time"
@@ -3685,7 +4077,80 @@ function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: an
                 className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
               />
             </div>
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Tempoh Masa
+              </label>
+              <select
+                value={form.durationMode}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setForm((prev) => ({
+                    ...prev,
+                    durationMode: val,
+                    customEndTime:
+                      val === -1
+                        ? minutesToClock(parseItemTimeMeta(prev.startTime).minutes + 60)
+                        : prev.customEndTime,
+                  }));
+                }}
+                className="w-full px-3 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold"
+              >
+                {TAKWIM_DURATION_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          {form.durationMode === -1 && (
+            <div>
+              <label className="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#9BA1AE] mb-1 px-1">
+                Masa Tamat
+              </label>
+              <input
+                type="time"
+                value={form.customEndTime}
+                onChange={(e) => setForm({ ...form, customEndTime: e.target.value })}
+                className="w-full px-3.5 py-2.5 rounded-2xl bg-[#F2F3F6] dark:bg-[#272A32] text-[13px] font-semibold terra-tabular"
+              />
+            </div>
+          )}
+
+          {/* Ringkasan Julat Masa */}
+          <div className="flex items-center justify-between px-3 py-2 rounded-2xl bg-[#F5F5F7] dark:bg-[#272A32]/75 text-[11.5px] font-semibold text-[#4B4F56] dark:text-[#D1D5DB]">
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#8C4730] dark:text-[#DF9B80]" />
+              <span className="terra-tabular">
+                {form.startTime} – {computedEndTime}
+              </span>
+            </span>
+            <span className="text-[11px] font-bold text-[#8C4730] dark:text-[#DF9B80]">
+              {computedDuration > 0 ? formatDurationLabel(computedDuration) : 'Masa tidak sah'}
+            </span>
+          </div>
+
+          {/* AMARAN PERTINDIHAN SEBELUM + ACARA DISIMPAN */}
+          {liveOverlaps.length > 0 && (
+            <div className="rounded-2xl p-3 bg-[#FFF4EC] dark:bg-[#B65148]/18 border border-[#CB8654]/50 dark:border-[#DF9B80]/40 space-y-1.5 terra-animate-in">
+              <div className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#9B3E36] dark:text-[#F4B8B0]">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>Pertindihan Masa Dikesan ({liveOverlaps.length})</span>
+              </div>
+              <div className="space-y-0.5 pl-5">
+                {liveOverlaps.map((hit) => (
+                  <p key={hit.id} className="text-[11px] font-semibold text-[#7C4A2D] dark:text-[#F2C79B] truncate terra-tabular">
+                    • {hit.title} ({hit.startClock}–{hit.endClock})
+                  </p>
+                ))}
+              </div>
+              <p className="text-[10.5px] text-[#8A522B] dark:text-[#DF9B80] pl-5">
+                Laraskan masa atau terus simpan untuk merekod amaran di Notifikasi.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
@@ -3740,10 +4205,21 @@ function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: an
               setError('Sila masukkan tajuk acara.');
               return;
             }
+            if (computedDuration <= 0) {
+              setError('Masa tamat mesti selepas masa mula.');
+              return;
+            }
             onSave({
-              ...form,
+              id: form.id,
+              title: form.title.trim(),
+              category: form.category,
+              startDate: form.startDate,
               endDate: form.startDate,
-              endTime: form.startTime,
+              startTime: form.startTime,
+              endTime: computedEndTime,
+              durationMinutes: computedDuration,
+              location: form.location,
+              notes: form.notes,
               recurrence: 'None',
               reminder: 'None',
             });
@@ -3751,7 +4227,7 @@ function EventModalForm({ initial, defaultDate, onClose, onSave }: { initial: an
           style={{ backgroundColor: '#B65148', color: '#FFFFFF' }}
           className="w-full py-3 rounded-full text-[13px] font-bold shadow-[0_10px_22px_-8px_rgba(182,81,72,0.58)] active:scale-[0.98] transition cursor-pointer"
         >
-          Simpan Acara
+          {liveOverlaps.length > 0 ? 'Simpan Meskipun Bertindih' : 'Simpan Acara'}
         </button>
       </div>
     </div>
