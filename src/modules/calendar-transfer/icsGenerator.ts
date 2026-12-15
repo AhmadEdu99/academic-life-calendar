@@ -93,6 +93,9 @@ export function extractPersonalItemsFromAppState(appState: unknown): PersonalCal
       ? 'Penerbangan'
       : 'Acara Peribadi';
     collectArray(val, label);
+    if (val && typeof val === 'object' && Array.isArray((val as Record<string, unknown>).plans)) {
+      collectArray((val as Record<string, unknown>).plans, 'Percutian');
+    }
   });
 
   return results;

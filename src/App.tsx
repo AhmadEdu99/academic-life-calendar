@@ -4,6 +4,7 @@ import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-stat
 import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
 import { StateSelector, FirstTimeStateModal } from './modules/malaysia-state/StateSelector';
 import { TransferModalHost, openTransferModal } from './modules/calendar-transfer/TransferModal';
+import { TravelPlannerPanel } from './modules/life-travel';
 import {
   KPM_ACADEMIC_2027,
   PAYDAYS_2027,
@@ -1792,7 +1793,12 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {/* MODULE 6: VACATION PLANNER                                     */}
             {/* ============================================================== */}
-            {activeTab === 'vacations' && (() => {
+            {activeTab === 'vacations' && (
+          <div className="mb-6">
+            <TravelPlannerPanel onToast={showToast} />
+          </div>
+        )}
+        {activeTab === 'vacations' && (() => {
               const activeVac = vacations.find(v => v.id === selectedVacId) || vacations[0];
               const totalSpent = activeVac ? activeVac.expenses.reduce((s, e) => s + Number(e.amount), 0) : 0;
 
