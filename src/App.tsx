@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
 import { MalaysiaStateProvider, useMalaysiaState } from './modules/malaysia-state/StateContext';
@@ -2442,6 +2443,7 @@ export default function App() {
       <Phase1AppInner />
       <FirstTimeStateModal />
       <TransferModalHost />
+      <PwaStatusBanner />
     </MalaysiaStateProvider>
   );
 }

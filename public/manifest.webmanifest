@@ -1,0 +1,26 @@
+{
+  "name": "Academic & Life Calendar (Malaysia)",
+  "short_name": "Takwim MY",
+  "description": "Takwim KPM, Cuti Umum Malaysia, Tarikh Gaji, Percutian & Bajet dengan sokongan luar talian.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#007AFF",
+  "lang": "ms-MY",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
