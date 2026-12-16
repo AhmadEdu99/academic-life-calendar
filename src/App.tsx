@@ -678,11 +678,6 @@ function Phase1AppInner() {
   // Modals State
   const [eventModal, setEventModal] = useState({ open: false, data: null });
   const [flightModal, setFlightModal] = useState({ open: false, data: null });
-  const [flightSearch, setFlightSearch] = useState('');
-  const [flightAirlineFilter, setFlightAirlineFilter] = useState('');
-  const [flightDepFilter, setFlightDepFilter] = useState('');
-  const [flightArrFilter, setFlightArrFilter] = useState('');
-  const [flightStatusFilter, setFlightStatusFilter] = useState('');
   const [vacationModal, setVacationModal] = useState({ open: false, data: null });
   const [reminderModal, setReminderModal] = useState({ open: false });
   const [dayDrawerDate, setDayDrawerDate] = useState(null);
@@ -2984,131 +2979,29 @@ function Phase1AppInner() {
             {/* ============================================================== */}
             {activeTab === 'flights' && (
               <div className="space-y-5">
-                {/* Bar Pencarian & Tambah Penerbangan (Gaya AirAsia Web) */}
-                <div className="rounded-3xl bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] shadow-sm overflow-hidden">
-                  <div className="px-5 py-3.5 bg-[#FF0000] text-white flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/15 shrink-0">
-                        <Plane className="w-4 h-4 text-white" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] bg-white text-[#FF0000] px-2 py-0.5 rounded-full">
-                            AirAsia Style Search
-                          </span>
-                          <span className="text-[11px] font-semibold text-white/90 truncate">
-                            {flights.filter((f) => matchFlight(f, { search: flightSearch, airline: flightAirlineFilter, dep: flightDepFilter, arr: flightArrFilter, status: flightStatusFilter })).length}/{flights.length} Penerbangan
-                          </span>
-                        </div>
-                        <p className="text-xs font-bold tracking-tight text-white mt-0.5 truncate">
-                          Carian &amp; Tambah Penerbangan
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {(flightSearch || flightAirlineFilter || flightDepFilter || flightArrFilter || flightStatusFilter) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setFlightSearch('');
-                            setFlightAirlineFilter('');
-                            setFlightDepFilter('');
-                            setFlightArrFilter('');
-                            setFlightStatusFilter('');
-                          }}
-                          className="px-3 py-2 rounded-xl bg-black/20 hover:bg-black/30 text-white text-xs font-bold transition cursor-pointer"
-                        >
-                          Reset
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setFlightModal({ open: true, data: null })}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#FFF5F5] text-[#FF0000] text-xs font-extrabold shadow-sm transition cursor-pointer shrink-0"
-                      >
-                        <Plus className="w-4 h-4 stroke-[2.75]" />
-                        <span>Tambah Penerbangan</span>
-                      </button>
-                    </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="takwim-sf-display text-[22px] sm:text-[26px] font-bold tracking-[-0.03em] text-[#1D1D1F] dark:text-[#F5F5F7] leading-tight">
+                Ready Nak Fly?
+              </h2>
+              <p className="text-xs sm:text-[13px] font-medium text-[#86868B] dark:text-[#9CA3AF] mt-0.5">
+                Mestilah kena ready.
+              </p>
                   </div>
-
-                  <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs">
-                    <div className="sm:col-span-2 lg:col-span-2">
-                      <label className="block text-[11px] font-semibold text-[#6E6E73] dark:text-[#9CA3AF] mb-1">
-                        No. Flight / Booking Ref / Seat
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="cth: MH 2610, MY7X9K, 14A"
-                        value={flightSearch}
-                        onChange={(e) => setFlightSearch(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.06] dark:border-white/[0.08] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:outline-none focus:border-[#FF0000]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#6E6E73] dark:text-[#9CA3AF] mb-1">
-                        Jenis Airlines
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="cth: AirAsia, MAS"
-                        value={flightAirlineFilter}
-                        onChange={(e) => setFlightAirlineFilter(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.06] dark:border-white/[0.08] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:outline-none focus:border-[#FF0000]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#6E6E73] dark:text-[#9CA3AF] mb-1">
-                        Destinasi (Daripada)
-                      </label>
-                      <AirportSelect
-                        value={flightDepFilter}
-                        onChange={(code) => setFlightDepFilter(code)}
-                        placeholder="Dari (cth: KUL)..."
-                        align="left"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#6E6E73] dark:text-[#9CA3AF] mb-1">
-                        Destinasi (Ke)
-                      </label>
-                      <AirportSelect
-                        value={flightArrFilter}
-                        onChange={(code) => setFlightArrFilter(code)}
-                        placeholder="Ke (cth: BKI)..."
-                        align="right"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-semibold text-[#6E6E73] dark:text-[#9CA3AF] mb-1">
-                        Status
-                      </label>
-                      <select
-                        value={flightStatusFilter}
-                        onChange={(e) => setFlightStatusFilter(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.06] dark:border-white/[0.08] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] focus:outline-none focus:border-[#FF0000]"
-                      >
-                        <option value="">Semua Status</option>
-                        {['Confirmed', 'Checked-In', 'Delayed', 'Completed', 'Manual Update'].map((st) => (
-                          <option key={st} value={st}>{st}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
+                  <button
+              type="button"
+              onClick={() => setFlightModal({ open: true, data: null })}
+              aria-label="Tambah Penerbangan"
+              title="Tambah Penerbangan"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#1D1D1F] dark:bg-white text-white dark:text-[#1D1D1F] shadow-[0_8px_20px_-8px_rgba(15,23,42,0.4)] hover:scale-105 active:scale-95 transition cursor-pointer shrink-0"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.75]" />
+              <Plane className="w-4 h-4 -ml-0.5" />
+            </button>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                  {flights.length > 0 && flights.filter((f) => matchFlight(f, { search: flightSearch, airline: flightAirlineFilter, dep: flightDepFilter, arr: flightArrFilter, status: flightStatusFilter })).length === 0 && (
-  <div className="rounded-3xl border border-dashed border-[#D1D5DB] dark:border-[#2E323C] p-8 text-center text-xs font-semibold text-[#86868B]">
-    Tiada penerbangan sepadan dengan carian anda.
-  </div>
-)}
-{flights.filter((f) => matchFlight(f, { search: flightSearch, airline: flightAirlineFilter, dep: flightDepFilter, arr: flightArrFilter, status: flightStatusFilter })).map(f => {
+                  {flights.map(f => {
                     const daysLeft = Math.max(0, daysBetween(todayISO, f.depDate));
                     const airlineUi = getAirlineUiTokens(f.airline);
                     const checklistItems = [
@@ -3160,7 +3053,7 @@ function Phase1AppInner() {
                           >
                             <div><span className="opacity-70 block text-[10px]">PNR</span><span className="font-mono font-bold">{f.pnr}</span></div>
                             <div><span className="opacity-70 block text-[10px]">Terminal</span><span className="font-bold">{f.terminal}</span></div>
-                            <div><span className="opacity-70 block text-[10px]">Seat</span><span className="font-bold">{f.seat || '-'}</span></div>
+                            <div><span className="opacity-70 block text-[10px]">Seat / Harga</span><span className="font-bold">{f.seat} • RM{f.price}</span></div>
                           </div>
                         </div>
 
@@ -4157,205 +4050,71 @@ function EventModalForm({
   );
 }
 
-function matchFlight(
-  f: any,
-  q: { search: string; airline: string; dep: string; arr: string; status: string }
-): boolean {
-  const s = q.search.trim().toLowerCase();
-  const a = q.airline.trim().toLowerCase();
-  const dep = q.dep ? extractAirportCode(q.dep) : '';
-  const arr = q.arr ? extractAirportCode(q.arr) : '';
-  if (a && !String(f.airline || '').toLowerCase().includes(a)) return false;
-  if (dep && extractAirportCode(f.depAirport) !== dep) return false;
-  if (arr && extractAirportCode(f.arrAirport) !== arr) return false;
-  if (q.status && String(f.status || '') !== q.status) return false;
-  if (s) {
-    const hay = [f.flightNumber, f.pnr, f.seat, f.airline, f.depAirport, f.arrAirport, f.location, f.status]
-      .filter(Boolean).join(' ').toLowerCase();
-    if (!hay.includes(s)) return false;
-  }
-  return true;
-}
-
 function FlightModalForm({ initial, onClose, onSave }) {
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     id: initial?.id || null,
-    airline: initial?.airline || 'AirAsia',
+    airline: initial?.airline || 'Malaysia Airlines',
     flightNumber: initial?.flightNumber || '',
-    location: initial?.location || '',
     pnr: initial?.pnr || '',
     depAirport: initial?.depAirport || 'KUL',
-    arrAirport: initial?.arrAirport || 'BKI',
+    arrAirport: initial?.arrAirport || 'PEN',
     depDate: initial?.depDate || '2027-06-01',
     depTime: initial?.depTime || '09:00',
     arrDate: initial?.arrDate || '2027-06-01',
-    arrTime: initial?.arrTime || '11:30',
-    terminal: initial?.terminal || 'Terminal 2 (klia2)',
-    seat: initial?.seat || '14A',
+    arrTime: initial?.arrTime || '10:00',
+    terminal: initial?.terminal || 'Terminal 1',
+    seat: initial?.seat || '12A',
     baggage: initial?.baggage || '20kg',
+    price: initial?.price || 250,
     status: initial?.status || 'Confirmed',
-    price: initial?.price ?? 0,
     notes: initial?.notes || ''
   });
 
-  const labelCls = 'block text-[11px] font-bold text-[#374151] dark:text-[#D1D5DB] mb-1';
-  const inputCls = 'w-full px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32] border border-black/[0.08] dark:border-white/[0.1] text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] placeholder:text-[#86868B] focus:outline-none focus:border-[#FF0000] transition-colors';
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
-      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-lg shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C] max-h-[92vh] overflow-y-auto overflow-hidden">
-        <div className="px-6 py-4 bg-[#FF0000] text-white flex justify-between items-center">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-white/85">AirAsia Style Flight</p>
-            <h3 className="font-bold text-base leading-tight">
-              {form.id ? 'Edit Penerbangan' : 'Tambah Penerbangan'}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup"
-            className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+      <div className="bg-white dark:bg-[#1E2026] rounded-3xl w-full max-w-md p-6 space-y-3 shadow-2xl border border-[#E5E7EB] dark:border-[#2E323C] max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center">
+          <h3 className="font-bold text-base">{form.id ? 'Edit Penerbangan' : 'Tambah Penerbangan'}</h3>
+          <button onClick={onClose}><X className="w-5 h-5" /></button>
         </div>
-
-        <div className="p-6 grid grid-cols-2 gap-3.5 text-xs">
-          <div>
-            <label className={labelCls}>Jenis Airlines</label>
-            <AirlineBrandSelect
-              value={form.airline}
-              onChange={e => setForm({ ...form, airline: e.target.value })}
-            />
-          </div>
-
-          <div>
-            <label className={labelCls}>No. Flight</label>
-            <input
-              placeholder="cth: AK 5110 / MH 2610"
-              value={form.flightNumber}
-              onChange={e => setForm({ ...form, flightNumber: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-
-          <div>
-            <label className={labelCls}>Destinasi (Daripada)</label>
-            <AirportSelect
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <AirlineBrandSelect
+                value={form.airline}
+                onChange={e => setForm({ ...form, airline: e.target.value })}
+              />
+          <input placeholder="No. Flight (cth: AK 5110)" value={form.flightNumber} onChange={e => setForm({ ...form, flightNumber: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <AirportSelect
               value={form.depAirport}
               onChange={(code) => setForm({ ...form, depAirport: code })}
-              placeholder="Daripada (cth: KUL)..."
+              placeholder="Pilih / cari lapangan terbang berlepas (cth: KUL)..."
               align="left"
             />
-          </div>
-          <div>
-            <label className={labelCls}>Destinasi (Ke)</label>
-            <AirportSelect
+          <AirportSelect
               value={form.arrAirport}
               onChange={(code) => setForm({ ...form, arrAirport: code })}
-              placeholder="Ke (cth: BKI)..."
+              placeholder="Pilih / cari lapangan terbang tiba (cth: BKI)..."
               align="right"
             />
-          </div>
-
-          <div>
-            <label className={labelCls}>Tarikh (Berlepas)</label>
-            <input
-              type="date"
-              value={form.depDate}
-              onChange={e => setForm({ ...form, depDate: e.target.value, arrDate: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Masa (Berlepas)</label>
-            <input
-              type="time"
-              value={form.depTime}
-              onChange={e => setForm({ ...form, depTime: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-
-          <div>
-            <label className={labelCls}>Tarikh (Tiba)</label>
-            <input
-              type="date"
-              value={form.arrDate}
-              onChange={e => setForm({ ...form, arrDate: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Masa (Tiba)</label>
-            <input
-              type="time"
-              value={form.arrTime}
-              onChange={e => setForm({ ...form, arrTime: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-
-          <div>
-            <label className={labelCls}>Booking References</label>
-            <input
-              placeholder="cth: MY7X9K / PNR"
-              value={form.pnr}
-              onChange={e => setForm({ ...form, pnr: e.target.value.toUpperCase() })}
-              className={inputCls}
-            />
-          </div>
-
-          <div>
-            <label className={labelCls}>Seat</label>
-            <input
-              placeholder="cth: 14A"
-              value={form.seat}
-              onChange={e => setForm({ ...form, seat: e.target.value.toUpperCase() })}
-              className={inputCls}
-            />
-          </div>
-
-          <div className="col-span-2">
-            <label className={labelCls}>Status</label>
-            <select
-              value={form.status}
-              onChange={e => setForm({ ...form, status: e.target.value })}
-              className={inputCls}
-            >
-              {['Confirmed', 'Checked-In', 'Delayed', 'Completed', 'Manual Update'].map(s => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-
-          {error && (
-            <p className="col-span-2 text-[11px] font-semibold text-[#FF0000]">
-              {error}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (!form.flightNumber.trim()) {
-                setError('Sila masukkan No. Flight.');
-                return;
-              }
-              onSave({
-                ...form,
-                depAirport: extractAirportCode(form.depAirport),
-                arrAirport: extractAirportCode(form.arrAirport),
-                arrDate: (form.arrDate || form.depDate) < form.depDate ? form.depDate : (form.arrDate || form.depDate),
-              });
-            }}
-            className="col-span-2 w-full py-3 rounded-xl bg-[#FF0000] hover:bg-[#E00000] text-white text-xs font-extrabold tracking-wide shadow-sm transition cursor-pointer"
-          >
-            Simpan Penerbangan
-          </button>
+          <input type="date" value={form.depDate} onChange={e => setForm({ ...form, depDate: e.target.value, arrDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="time" value={form.depTime} onChange={e => setForm({ ...form, depTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input placeholder="PNR / Booking Ref" value={form.pnr} onChange={e => setForm({ ...form, pnr: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]">
+            {['Confirmed', 'Checked-In', 'Delayed', 'Completed', 'Manual Update'].map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+          <input placeholder="Seat" value={form.seat} onChange={e => setForm({ ...form, seat: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <input type="number" placeholder="Harga (RM)" value={form.price} onChange={e => setForm({ ...form, price: Number(e.target.value) })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
         </div>
+        {error && <p className="text-[11px] font-semibold text-[#B65148]">{error}</p>}
+        <button
+          onClick={() => {
+            if (!form.flightNumber.trim()) { setError('Sila masukkan nombor penerbangan.'); return; }
+            onSave({ ...form, depAirport: extractAirportCode(form.depAirport), arrAirport: extractAirportCode(form.arrAirport), arrDate: (form.arrDate || form.depDate) < form.depDate ? form.depDate : (form.arrDate || form.depDate) });
+          }}
+          className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
+        >
+          Simpan Penerbangan
+        </button>
       </div>
     </div>
   );
