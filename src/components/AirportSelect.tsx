@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import {
   AIRPORTS,
-  AirportEntry,
   extractAirportCode,
   findAirportByCode,
   formatAirportLabel,
+  type AirportEntry,
 } from '../config/airports';
 
 interface AirportSelectProps {
@@ -13,19 +13,16 @@ interface AirportSelectProps {
   onChange: (code: string) => void;
   placeholder?: string;
   className?: string;
+  align?: 'left' | 'right';
 }
 
-/**
- * Dropdown carian lapangan terbang (309 lapangan terbang Asia & ASEAN).
- * Memaparkan Singkatan (IATA) + Nama Penuh dalam borang, tetapi menyimpan & mengembalikan
- * kod singkatan 3-huruf (cth: KUL, BKI) sahaja supaya kad tiket luar kekal singkatan sahaja.
- */
-export const AirportSelect: React.FC<AirportSelectProps> = ({
+export function AirportSelect({
   value,
   onChange,
   placeholder = 'Cari kod atau nama lapangan terbang (cth: KUL, Kota Kinabalu)...',
   className = '',
-}) => {
+  align = 'left',
+}: AirportSelectProps) {
   const [open, setOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,14 +37,14 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
       : currentCode;
 
   useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
         setSearchText('');
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
   }, []);
 
   const filtered = useMemo<readonly AirportEntry[]>(() => {
@@ -121,8 +118,8 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
               type="button"
               tabIndex={-1}
               aria-label="Kosongkan lapangan terbang"
-              onMouseDown={(e) => {
-                e.preventDefault();
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
                 onChange('');
                 setSearchText('');
                 setOpen(true);
@@ -137,8 +134,8 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
             type="button"
             tabIndex={-1}
             aria-label="Buka senarai lapangan terbang"
-            onMouseDown={(e) => {
-              e.preventDefault();
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
               if (open) {
                 setOpen(false);
                 setSearchText('');
@@ -156,7 +153,7 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
       </div>
 
       {open && (
-        <div className="absolute z-40 mt-1.5 w-full max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] shadow-xl py-1">
+        <div className={`absolute z-40 mt-1.5 w-full min-w-[260px] max-w-[calc(100vw-3rem)] ${align === 'right' ? 'right-0' : 'left-0'} max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-[#1E2026] border border-[#E5E7EB] dark:border-[#2E323C] shadow-xl py-1`}>
           {filtered.length > 0 ? (
             filtered.slice(0, 80).map((airport) => {
               const isSelected = airport.code === currentCode;
@@ -164,10 +161,8 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
                 <button
                   key={airport.code}
                   type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
-                    handleSelect(airport);
-                  }}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleSelect(airport)}
                   className={`w-full px-3 py-2 text-left transition-colors cursor-pointer flex items-start gap-2.5 ${
                     isSelected
                       ? 'bg-[#F2F3F6] dark:bg-[#2A2E38]'
@@ -197,8 +192,8 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
               {customCodeCandidate && (
                 <button
                   type="button"
-                  onMouseDown={(e) => {
-                    e.preventDefault();
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
                     onChange(customCodeCandidate);
                     setSearchText('');
                     setOpen(false);
@@ -219,4 +214,4 @@ export const AirportSelect: React.FC<AirportSelectProps> = ({
       )}
     </div>
   );
-};
+}

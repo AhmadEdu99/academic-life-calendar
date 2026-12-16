@@ -3,6 +3,8 @@ import { PwaStatusBanner } from './modules/pwa/PwaStatusBanner';
 import { getAirlineUiTokens } from './config/airlineBrands';
 import { syncFlightReminders, checkDueFlightNotifications } from './config/flightReminders';
 import { AirlineBrandSelect } from './components/AirlineBrandUI';
+import { AirportSelect } from './components/AirportSelect';
+import { extractAirportCode } from './config/airports';
 import React, { useState, useEffect, useMemo } from 'react';
 import { TerraAmbientBackdrop, TerraDigitalClock } from './modules/terra-ui';
 import { ALC_IDB_VERSION, runSafeSchemaMigration } from './modules/malaysia-state/dbConfig';
@@ -900,7 +902,7 @@ function Phase1AppInner() {
         id: `flt-cal-${f.id}`,
         refId: f.id,
         sourceType: 'flight',
-        title: `✈️ ${f.airline} ${f.flightNumber} (${f.depAirport} → ${f.arrAirport})`,
+        title: `✈️ ${f.airline} ${f.flightNumber} (${extractAirportCode(f.depAirport)} → ${extractAirportCode(f.arrAirport)})`,
         category: 'Flight',
         startDate: f.depDate,
         endDate: f.arrDate || f.depDate,
@@ -3033,7 +3035,7 @@ function Phase1AppInner() {
                           </div>
                           <div className="flex items-center justify-between my-4">
                             <div>
-                              <p className="text-3xl font-black">{f.depAirport}</p>
+                              <p className="text-3xl font-black">{extractAirportCode(f.depAirport)}</p>
                               <p className="text-xs opacity-90">{formatDisplayDate(f.depDate)} • {f.depTime}</p>
                             </div>
                             <div className="text-center">
@@ -3041,7 +3043,7 @@ function Phase1AppInner() {
                               <p className="text-[10px] mt-1 font-semibold">{daysLeft} hari lagi</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-3xl font-black">{f.arrAirport}</p>
+                              <p className="text-3xl font-black">{extractAirportCode(f.arrAirport)}</p>
                               <p className="text-xs opacity-90">{formatDisplayDate(f.arrDate || f.depDate)} • {f.arrTime}</p>
                             </div>
                           </div>
@@ -4082,8 +4084,18 @@ function FlightModalForm({ initial, onClose, onSave }) {
                 onChange={e => setForm({ ...form, airline: e.target.value })}
               />
           <input placeholder="No. Flight (cth: AK 5110)" value={form.flightNumber} onChange={e => setForm({ ...form, flightNumber: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
-          <input placeholder="Berlepas (KUL)" value={form.depAirport} onChange={e => setForm({ ...form, depAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
-          <input placeholder="Tiba (BKI)" value={form.arrAirport} onChange={e => setForm({ ...form, arrAirport: e.target.value.toUpperCase() })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
+          <AirportSelect
+              value={form.depAirport}
+              onChange={(code) => setForm({ ...form, depAirport: code })}
+              placeholder="Pilih / cari lapangan terbang berlepas (cth: KUL)..."
+              align="left"
+            />
+          <AirportSelect
+              value={form.arrAirport}
+              onChange={(code) => setForm({ ...form, arrAirport: code })}
+              placeholder="Pilih / cari lapangan terbang tiba (cth: BKI)..."
+              align="right"
+            />
           <input type="date" value={form.depDate} onChange={e => setForm({ ...form, depDate: e.target.value, arrDate: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input type="time" value={form.depTime} onChange={e => setForm({ ...form, depTime: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
           <input placeholder="PNR / Booking Ref" value={form.pnr} onChange={e => setForm({ ...form, pnr: e.target.value })} className="px-3 py-2 rounded-xl bg-[#F2F3F6] dark:bg-[#272A32]" />
@@ -4097,7 +4109,7 @@ function FlightModalForm({ initial, onClose, onSave }) {
         <button
           onClick={() => {
             if (!form.flightNumber.trim()) { setError('Sila masukkan nombor penerbangan.'); return; }
-            onSave({ ...form, arrDate: (form.arrDate || form.depDate) < form.depDate ? form.depDate : (form.arrDate || form.depDate) });
+            onSave({ ...form, depAirport: extractAirportCode(form.depAirport), arrAirport: extractAirportCode(form.arrAirport), arrDate: (form.arrDate || form.depDate) < form.depDate ? form.depDate : (form.arrDate || form.depDate) });
           }}
           className="w-full py-2.5 rounded-xl bg-[#B65148] text-white text-xs font-bold"
         >

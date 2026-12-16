@@ -322,9 +322,12 @@ export const AIRPORTS: readonly AirportEntry[] = [
   { code: "VVO", name: "Vladivostok International Airport", city: "Vladivostok", country: "Russia", region: "Eurasia" },
 ];
 
-export const AIRPORT_BY_CODE: Record<string, AirportEntry> = Object.fromEntries(
-  AIRPORTS.map((a) => [a.code, a])
-);
+export const AIRPORT_BY_CODE: Record<string, AirportEntry> = AIRPORTS.reduce<
+  Record<string, AirportEntry>
+>((acc, a) => {
+  acc[a.code] = a;
+  return acc;
+}, {});
 
 export function extractAirportCode(raw?: string | null): string {
   const cleaned = (raw || '').trim().toUpperCase();
